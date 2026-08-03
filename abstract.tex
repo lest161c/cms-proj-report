@@ -1,20 +1,20 @@
 Transformer-based cell tracking has achieved state-of-the-art performance, but two practical
-limitations remain: (1) the dense masked attention mechanism materializes a full N$\times$N
-score matrix despite a structurally sparse spatial-cutoff pattern, silently disabling FlashAttention
-and incurring O(N$^2$) cost; (2) annotated tracking data is scarce and expensive to produce.
-We systematically investigate both directions. For attention efficiency, we benchmark gather-based
-sparse KNN attention, scatter-based KNN masking, and a cached-distance variant on the Trackastra
-architecture, profiling per-operation CUDA time. At real dataset sizes
-(N $\approx$ 200--300 cells), the gather approach is 10$\times$ slower than no-mask dense FlashAttention
-due to irreducible gather copy and single-query kernel overhead. A scatter-based KNN mask is 11$\times$ faster
-than gather but still 1.3$\times$ slower than no-mask Flash. Crucially, we identify that the true bottleneck
-is not the N$^2$ attention but per-layer pairwise distance computation (82\% of attention time), leading to
-CachedDistAttention --- computing pairwise distances once and sharing across layers ---
-which yields $\sim$2$\times$ speedup with identical semantics and no approximation. For accuracy,
-sparse K=16 achieves the best tracking metrics (TRA 0.9972, AOGM 37.7) without degrading
-per-epoch training time. For self-supervised pretraining, we explore geometric-distortion
-identity BCE and NT-Xent contrastive objectives. Both fail --- identity BCE does not improve
-over a from-scratch baseline, and contrastive learning collapses (inter-cell cosine similarity 0.89).
-We trace the failure to the 7-dimensional regionprops feature space, which is too low-dimensional
-to support any SSL objective. Our findings provide concrete guidance: attention efficiency should
-target the pairwise distance computation bottleneck, and SSL for cell tracking requires richer feature representations.
+limitations remain: the dense masked attention mechanism materializes a full N$\times$N score
+matrix despite a structurally sparse spatial-cutoff pattern, silently disabling FlashAttention
+and incurring O(N$^2$) cost, while annotated tracking data is scarce and expensive to produce.
+We investigate both directions. For attention efficiency, we benchmark gather-based sparse KNN
+attention, scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
+On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window before
+cropping), gather is 10$\times$ slower than no-mask dense FlashAttention; a scatter-based KNN mask
+is 11$\times$ faster than gather but still 1.3$\times$ slower than no-mask Flash. We find that the
+true bottleneck is not the N$^2$ attention but per-layer pairwise distance computation (82\% of
+attention time), leading to CachedDistAttention --- computing pairwise distances once and sharing
+across layers --- which yields $\sim$2$\times$ speedup with identical semantics and no approximation.
+Sparse K=16 achieves the best tracking metrics (TRA 0.9972, AOGM 37.7) without degrading per-epoch
+training time. For self-supervised pretraining, we explore geometric-distortion identity BCE and
+NT-Xent objectives; both fail, with identity BCE not improving over a from-scratch baseline and
+contrastive learning collapsing (inter-cell cosine similarity 0.89). Edge probing (DINOv2 0.896
+vs.\ 7D regionprops 0.860) and CNN feature-injection (concat) variants (all worse than baseline)
+suggest the failure is not one of feature dimensionality; consistent with a node-centric
+architectural bottleneck (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\%
+linear-probe analogue), we attribute the dominant cause to the node-centric architecture.

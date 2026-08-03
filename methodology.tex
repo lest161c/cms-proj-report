@@ -1,4 +1,14 @@
-We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is for the $N \approx 200$--$300$ regime of cell tracking. Second, we investigate whether we can pretrain the association head from unlabeled single frames via geometric distortion, and whether this improves data efficiency in the low-label regime.
+We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is for the cell-count regime spanned by the datasets analysed in this work, vanvliet~\cite{vanvliet2018} and DeepCell~\cite{schwartz2023}, which we characterize statistically in Section~\ref{sec:dataset_stats}. Second, we investigate whether we can pretrain the association head from unlabeled single frames via geometric distortion, and whether this improves data efficiency in the low-label regime, as stated in the original proposal.
+
+\subsection{Dataset Statistics}
+\label{sec:dataset_stats}
+
+To ground the regime choice made throughout this report, we analyse the datasets used for training and evaluation statistically, focusing on the per-sample number of cells $N$ that the attention mechanism must process. The vanvliet bacteria dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances in total. The number of cells per frame is heavily right-skewed---colonies start sparse and grow dense over time---with a minimum of $0$, a median of $16$, a mean of $44.9$, and a maximum of $460$ cells per frame ($p_{90}=129$, $p_{95}=190.5$). Since training consumes temporal windows of four frames, the relevant quantity is the number of cells $N$ per sample. For full-frame windows this ranges from a median of $62$ to a mean of $165.7$ and a maximum of $1{,}618$ ($p_{75}=222.5$, $p_{90}=484$), with $9.3\%$ of samples exceeding $N>500$. After the $320\times320$ spatial crop applied during training, the distribution narrows considerably to a median of roughly $53$ and a mean of roughly $87$ cells per sample, and the fraction of samples exceeding $N>500$ drops to approximately $0.4\%$.
+
+The DeepCell dataset~\cite{schwartz2023} lives on the HPC cluster, so its per-sample $N$ statistics cannot be verified from the local workspace; \pending{DeepCell per-sample $N$ statistics (data only on the HPC cluster, not verifiable locally)}. The full statistical table for both datasets is given in the appendix.
+
+% TODO(appendix): add the full dataset-statistics table (vanvliet + DeepCell) to appendix.tex
+% (see REWORK_REPORT_TODOS.md §5 / §12).
 
 \subsection{Efficient Sparse Attention Architectures}
 \label{sec:sparse_attn}
@@ -16,7 +26,7 @@ We compare six attention architectures in a controlled benchmark:
 
 \item \textbf{CachedDistAttention:} Computes the 2D pairwise distance matrix once and shares it across all $L$ transformer layers. This has identical semantics to the baseline since the spatial-cutoff mask depends only on cell centroids, which are invariant across layers.
 
-\item \textbf{NSA (Native Sparse Attention):} Combines compression, top-$n$ token selection, and sliding window with learned gating. Included for completeness; designed for autoregressive LLM decoding at $64\,000+$ tokens.
+\item \textbf{NSA (Native Sparse Attention):}~\cite{yuan2025native} Combines compression, top-$n$ token selection, and sliding window with learned gating. Included for completeness; designed for autoregressive LLM decoding at $64\,000+$ tokens.
 \end{enumerate}
 
 For a detailed mathematical treatment of each architecture including forward and backward equations, complexity analysis, and hardware considerations, we refer the reader to Section~\ref{sec:attn_math}.
@@ -28,12 +38,15 @@ For a detailed mathematical treatment of each architecture including forward and
 
 Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic ``next frame'' with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. We obtain this label for free from the transformation itself, requiring no tracking annotations.
 
-We explore two self-supervised objectives:
+Because the pretext signal is defined entirely by the transformation, the distortions must be \emph{biologically meaningful}: they should emulate plausible physical and acquisition processes rather than arbitrary augmentations, a design principle shared by other contrastive-learning pipelines for microscopy that apply similar transformation families~\cite{hirata2025dynacl,han2025ascent}. Concretely, per-cell jitter emulates the Brownian motion of cells, and detection dropout emulates segmentation failures. The distortion families we test are therefore geometric: affine transformations (translation, rotation, scale, shear), per-cell jitter (independent positional perturbations simulating local cell motion), and detection dropout. We did not evaluate photometric distortions (intensity shifts, noise) because the current feature set does not include image-based features.
 
-\medskip\noindent\textbf{Identity BCE.}
+We explore two self-supervised objectives, described below.
+
+\paragraph{Identity BCE.}
 The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$. The ground-truth matrix $A$ is identity (cell $i$ in frame 1 corresponds to cell $i$ in the warped frame). The loss is standard binary cross-entropy with the same parental softmax formulation as supervised Trackastra training.
 
-\medskip\noindent\textbf{NT-Xent Contrastive.}
+\paragraph{NT-Xent contrastive objective.}
 Tokens from corresponding cells across the two views form positive pairs; all other token pairs are negatives. We apply the normalized temperature-scaled cross-entropy loss (NT-Xent) to the token embeddings after the transformer encoder, pulling positive pairs together and pushing negatives apart in the embedding space.
 
-Both objectives use the standard $7$-dimensional regionprops features as input. The distortion families we test include affine transformations (translation, rotation, scale, shear) and per-cell jitter (independent positional perturbations simulating local cell motion). We did not evaluate photometric distortions (intensity shifts, noise) because the current feature set does not include image-based features.
+\paragraph{Input features.}
+Both objectives operate on the standard $7$-dimensional regionprops feature vector per cell: area, perimeter, eccentricity, solidity, extent, mean intensity, and standard deviation of intensity. These are the same shallow per-cell features used throughout this report; no image-based features enter either objective.
