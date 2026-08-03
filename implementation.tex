@@ -1,0 +1,23 @@
+We conducted all experiments on a single NVIDIA RTX A500 Laptop GPU (4\,GB VRAM, Ampere architecture) using PyTorch 2.6.0, CUDA 12.4, and Python 3.12. We built our implementation on the Trackastra codebase using PyTorch Lightning.
+
+\subsection{Model Configuration}
+
+The transformer model follows the standard Trackastra configuration: embedding dimension $d_{\text{model}} = 320$, $L = 6$ encoder and decoder layers, $n_{\text{head}} = 8$ attention heads, temporal window size of $4$ frames, and dropout of $0.05$. We use the standard $7$-dimensional regionprops vector as input features. We construct the KNN neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying $K$ across $\{-1, 4, 16, 32, 64\}$ (where $K = -1$ denotes the dense baseline without KNN restriction).
+
+\subsection{Training Protocol}
+
+We trained all models with identical hyperparameters, differing only in the number of nearest neighbors $K$ (we verified that $60$ of $63$ configuration parameters are identical across all five training configurations). We used the AdamW optimizer with $\beta_1 = 0.9$, $\beta_2 = 0.999$, weight decay of $10^{-4}$, a maximum of $500$ epochs with early stopping (patience $83$), and a fixed random seed of $42$.
+
+We used the vanvliet bacteria dataset~\cite{vanvliet2018} consisting of $31$ training sequences and $2$ validation sequences. For evaluation, we used the traccuracy pipeline with a greedy linker on $32$ test experiments, training $5$ independently seeded models per configuration to account for training variance.
+
+\subsection{Profiling}
+
+We performed CUDA kernel-level profiling with memory and stack tracing enabled. All profiling runs used fp16 tensor types and measured forward-pass wall-clock time aggregated per operation. We analyzed the profiler output per kernel to attribute time to specific operations: pairwise distance computation, attention dot products, indexed gather operations, scatter-based mask construction, and linear projections.
+
+\subsection{Equivalence Validation}
+
+We validated output equivalence between gather-KNN and mask-KNN across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, $3$ seeds each) in float16 on CUDA. We measured forward output cosine similarity, forward max absolute difference $|\Delta|$, and gradient relative error across all parameters with significant gradient norms ($\|\nabla\| > 10^{-6}$). The validation required only $2$ GPU-minutes compared to $600+$ GPU-minutes for full training --- a $300\times$ reduction in experimental cost.
+
+\subsection{SSL Pretraining Protocol}
+
+We performed SSL pretraining for $5$ epochs on unlabeled single frames from the vanvliet training set. We applied geometric distortions within the following parameter ranges: translation $\pm 50$ pixels, rotation $\pm 30^\circ$, scale $[0.7, 1.3]$, shear $\pm 10^\circ$, and per-cell position jitter $\sigma = 10$ pixels. After pretraining, we fine-tuned the association head on $10\%$ of labeled tracking data for $100$ epochs and compared it to a from-scratch baseline trained on the same subset. For the NT-Xent objective, we set the temperature parameter to $\tau = 0.1$ and used a $2$-layer MLP projection head ($7 \rightarrow 128 \rightarrow 64$).

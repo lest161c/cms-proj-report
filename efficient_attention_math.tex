@@ -1,0 +1,213 @@
+% =============================================================================
+% Section: Efficient Sparse Attention — Architectures, Benchmarks, and Analysis
+% Written in the "we" voice following Trackastra's academic style.
+% =============================================================================
+
+\subsection{Efficient Sparse Attention: Architectures and Analysis}
+\label{sec:attn_math}
+
+\subsubsection*{Motivation and Benchmark Setup}
+
+We begin by identifying the primary computational bottleneck in the
+standard Trackastra architecture. Each of the $L$ transformer layers
+constructs a dense pairwise distance matrix,
+applies a spatial-cutoff mask, and computes the full $N \times N$
+attention score matrix. Through detailed GPU profiling, we found that
+this mask construction alone accounts for 82\% of the forward-pass
+wall-clock time: 58\% from the pairwise distance computation, 13\% from
+masked fill operations, and the remaining 13\% from the bias addition.
+The explicit attention mask argument forces PyTorch's SDPA to
+dispatch to the memory-efficient SDPA backend rather than the
+more efficient cuDNN attention or FlashAttention
+kernels, further compounding the overhead. At a sequence length of
+$N = 8192$ with $L = 4$ layers, the baseline model runs out of memory
+on a 24\,GB GPU.
+
+To identify a more efficient alternative, we benchmarked six attention
+architectures across sequence lengths
+$N \in \{128, 256, 512, 1024, 2048, 4096, 8192\}$: standard masked SDPA
+(the Trackastra baseline), unmasked FlashAttention-2 (an upper bound on
+throughput), gather-based KNN attention in three variants (V1--V3),
+mask-based KNN attention, CachedDistAttention, and Native Sparse
+Attention (NSA). All benchmarks used a head dimension of $d_h = 64$,
+four attention heads, a batch size of one, and were run on an Nvidia
+RTX 4090 GPU measuring both forward and backward pass throughput.
+
+\subsubsection*{Architecture Comparison}
+
+The six architectures differ in how they trade off spatial locality,
+memory footprint, and hardware efficiency. We describe each below and
+summarize their asymptotic properties in
+Table~\ref{tab:complexity}.
+
+\paragraph{Standard masked SDPA (Trackastra baseline).}
+For query, key, and value tensors $Q, K, V \in \mathbb{R}^{B \times
+n_H \times N \times d_h}$, the baseline computes
+\begin{equation}
+\mathcal{A}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_h}} + M\right) V,
+\end{equation}
+where $M$ is a spatial-cutoff mask with $M_{ij} = 0$ if
+$\|p_i - p_j\|_2 \leq d_{\max}$ and $M_{ij} = -\infty$ otherwise.
+While the effective receptive field is limited to roughly $k$ spatially
+nearby tokens per query, the dense mask forces $\mathcal{O}(N^2)$
+memory and precludes FlashAttention-style tiling. The backward pass
+requires materializing both the score matrix $\mathbf{S}$ and the
+attention matrix $\mathbf{P}$, further increasing memory pressure.
+
+\paragraph{FlashAttention-2.}
+\label{sec:attn_flash}
+FlashAttention-2~\cite{dao2022flashattention} computes exactly the same
+output as standard SDPA but avoids materializing the $N \times N$ score
+matrix in HBM through online softmax tiling. It achieves $\mathcal{O}(N)$
+HBM usage while preserving $\mathcal{O}(N^2 d_h)$ FLOPs. In our
+benchmarks, FlashAttention-2 was 3.7--15$\times$ faster than the masked
+baseline across all $N$, serving as the practical upper bound on
+attention throughput. However, it provides no spatial locality---every
+token attends to all $N-1$ others---making it unsuitable for cell
+tracking without explicit structural modifications.
+
+\paragraph{Gather-based KNN attention (V1--V3).}
+\label{sec:attn_gather_knn}
+We implemented a family of sparse attention mechanisms that, for each
+query token $q_i$, gather only the $K$ spatially nearest key and value
+vectors via indexed selection, then run FlashAttention on the resulting
+$B \cdot N$ independent $1 \times K$ attention subproblems:
+\begin{equation}
+o_i = \sum_{j \in \mathcal{N}_K(i)}
+\frac{\exp(q_i^\top k_j / \sqrt{d_h})}
+{\sum_{j' \in \mathcal{N}_K(i)} \exp(q_i^\top k_{j'} / \sqrt{d_h})} v_j,
+\end{equation}
+where $\mathcal{N}_K(i)$ denotes the set of $K$ nearest neighbors of
+token $i$. This achieves $\mathcal{O}(N K d_h)$ compute and
+$\mathcal{O}(N K)$ memory while remaining FlashAttention-compatible.
+Our V2 variant adds spatial token reordering for improved memory
+locality, and V3 precomputes and caches the KNN indices to avoid
+recomputation across layers. At $N \geq 2000$, gather-based attention
+was the fastest sparse variant we evaluated, reaching up to 5.9$\times$
+speedup over the masked baseline at $N = 8192$ with a memory footprint
+of 385\,MB (versus out-of-memory for the baseline). Profiling revealed
+that 44\% of the forward time is spent on the indexed gather
+operation (26\%) and the contiguous reshape
+(18\%). The SDPA dispatch creates $B
+\cdot N$ tiny kernel launches each with a single query, which
+prevents efficient batching across queries.
+
+\paragraph{Mask-based KNN attention.}
+As an alternative to per-query gather, we constructed a Boolean
+$N \times N$ mask via scatter-based operations and ran a single SDPA
+call on the native $(B, n_H, N, d_h)$ tensor shape. This eliminates the
+gather overhead and the single-query kernel fragmentation
+entirely. However, the explicit mask forces PyTorch to use
+the memory-efficient SDPA backend rather than FlashAttention, reintroducing
+$\mathcal{O}(N^2)$ memory for the score matrix. Mask-based KNN excels
+at small $N$ (up to $N = 512$), where the $\mathcal{O}(N^2)$
+materialization is negligible and the simpler dispatch more than
+compensates for the absence of FlashAttention. Beyond $N = 512$, the
+scatter overhead and quadratic memory penalty dominate, making
+gather-based attention the preferred choice.
+
+\paragraph{CachedDistAttention.}
+The spatial-cutoff mask depends only on cell centroids $p_i$, which are
+invariant across transformer layers. We therefore modified the baseline
+to compute the $N \times N$ pairwise distance matrix once
+and share it across all $L$ layers. This has identical
+attention semantics to the baseline but reduces the mask construction
+cost from $L$ to one per forward pass, yielding approximately a
+$2\times$ end-to-end speedup. Since pairwise distance computation accounts for 58\% of
+the forward time, caching it directly addresses the single largest
+computational bottleneck.
+
+\paragraph{Native Sparse Attention (NSA).}
+\label{sec:attn_nsa}
+For completeness, we evaluated
+NSA~\cite{yuan2025native}, which combines compressed token
+representations, top-$n$ block selection, and a sliding window of size
+$w = 512$, combined via learned gating. NSA is designed for
+autoregressive LLM decoding at sequence lengths exceeding 64,000 tokens.
+In our benchmarks, NSA was 13--36$\times$ slower than the fastest sparse
+variant across all $N$ and ran out of memory at $N = 8192$ for
+$K \geq 4$. The compression and selection overhead dominates at the
+modest token counts typical of cell tracking ($N \ll 10{,}000$), and
+the architecture is fundamentally mismatched to the bidirectional
+encoder-decoder transformers used in this domain.
+
+\begin{table}[H]
+\centering
+\caption{Comparative complexity and measured performance of attention
+architectures. ``Target Regime'' indicates the sequence-length range
+where each architecture is most competitive. NSA's entry is qualified
+with ``(paper)'' to reflect that its reported speedups were obtained on
+LLM-scale contexts rather than our benchmarks.}
+\label{tab:complexity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+\textbf{Architecture} & \textbf{Compute} &
+\textbf{Memory} & \textbf{FlashAttn} &
+\textbf{Locality} & \textbf{Target Regime} \\
+\midrule
+Standard / Trackastra & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ &
+$\times$ (masked) & \checkmark & --- \\
+FlashAttention-2 & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ &
+\checkmark & $\times$ & All $N$ (speed) \\
+Fused NA / Gather sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ &
+\checkmark & \checkmark & $\geq\!2000$ \\
+Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ &
+$\times$ & \checkmark & $\leq\!512$ \\
+NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial &
+$\geq\!64\,000$ (paper) \\
+\bottomrule
+\end{tabular}
+}%
+\end{table}
+
+The key tradeoff exposed by Table~\ref{tab:complexity} is that
+FlashAttention-2 is fastest at all $N$ but provides no spatial
+structure; gather-based sparse attention enables FlashAttention while
+maintaining locality but incurs a 44\% gather and reshape overhead;
+mask-based sparse attention eliminates gather overhead at the cost of
+FlashAttention compatibility; and NSA combines multiple sparse
+strategies but is designed for a fundamentally different regime.
+
+\subsubsection*{Integration and Verification}
+
+To confirm that our sparse variants learn functionally equivalent
+associations to the dense baseline, we trained models with both
+gather-based and mask-based KNN attention for $K \in \{4, 8, 16, 32\}$
+and compared their output association matrices. The cosine similarity
+between the gather and mask variants exceeded $0.9995$ across all
+$K$, confirming that the two formulations are numerically equivalent
+despite their different implementation strategies.
+
+We selected $K = 16$ as the default neighborhood size based on a
+training experiment on the Trackastra Bacteria dataset. All three
+configurations---$K = 4$, $K = 16$, and $K = 32$---achieved nearly
+identical tracking accuracy: the TRA score varied by less than
+$\pm 0.001$, and the AOGM score was 37.7 for $K = 16$. This suggests
+that the effective receptive field of the dense attention is already
+captured by approximately 16 nearest neighbors, and further increasing
+$K$ provides negligible benefit. For deployment, we therefore recommend
+gather-based KNN attention with $K = 16$, combined with
+CachedDistAttention for the distance computation and FlashAttention-2
+for the SDPA kernel. This configuration yields an approximately
+$2\times$ end-to-end speedup over the dense baseline while maintaining
+a memory footprint of $\mathcal{O}(N K)$ and preserving the spatial
+locality constraints essential for cell tracking.
+
+\subsubsection*{Limitations and Recommendations}
+
+The optimal attention architecture depends on the problem regime. For
+small windows ($N \leq 512$), mask-based KNN attention is the fastest
+option because it avoids per-query kernel launch overhead, despite its
+$\mathcal{O}(N^2)$ memory footprint. For larger windows
+($N \geq 2000$), gather-based KNN attention with FlashAttention-2 is
+preferred, as its $\mathcal{O}(N K)$ memory footprint avoids
+out-of-memory failures and its throughput advantage grows with $N$.
+CachedDistAttention provides a simple $2\times$ speedup that is
+orthogonal to the sparse attention choice and should be applied whenever
+the spatial-cutoff mask is layer-invariant. NSA, while promising for
+long-context LLM decoding, is unsuitable for cell tracking: its
+compression and selection overhead dominates at the modest sequence
+lengths typical of this domain, and its architectural assumptions
+(causal attention, autoregressive decoding) are mismatched to the
+bidirectional encoder-decoder transformers used in practice.

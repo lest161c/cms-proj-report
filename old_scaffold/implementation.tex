@@ -1,0 +1,22 @@
+\textbf{[SKETCH]}
+
+\subsection*{Known}
+\begin{itemize}
+    \item Built on Trackastra codebase (PyTorch, Lightning)
+    \item Model: \texttt{TrackingTransformer}, config: d\_model=320, L=6, n\_head=8, window=4, dropout=0.05
+    \item Training: 500 max epochs, early stopping (patience=83), AdamW, seed=42
+    \item Dataset: vanvliet (bacteria, 31 train / 2 val sequences)
+    \item Features: 7-dim regionprops (area, perimeter, ecc, sol, extent, mean\_int, std\_int)
+    \item Evaluation: traccuracy pipeline, greedy linker, 32 test experiments $\times$ 5 models
+    \item Profiling: \texttt{torch.profiler} with CUDA activity tracing
+\end{itemize}
+
+\subsection*{Missing}
+\begin{itemize}
+    \item Hardware specification (GPU model)
+    \item Software versions (PyTorch, CUDA)
+    \item Hyperparameter justification
+    \item Data preprocessing details
+    \item Training time / resource usage
+    \item Code availability statement
+\end{itemize}

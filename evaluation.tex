@@ -1,0 +1,175 @@
+In this section, we present our experimental results. We benchmark forward-pass time for all attention variants, analyze per-operation costs via CUDA profiling, compare training convergence and tracking accuracy across KNN configurations, evaluate SSL pretraining objectives, assess CNN feature injection strategies, test cross-dataset generalization, and probe which features encode cell identity.
+
+\subsection{Attention Speed}
+
+We benchmarked forward-pass time for all attention variants across sequence lengths $N = 128, 256, 512, 2048, 8192$, as shown in Figure~\ref{fig:speed_vs_n}. Dense FlashAttention (without spatial mask) is fastest across all measured $N$. Sparse gather attention only crosses over at $N \approx 2000$, which is far above the real dataset range of $N \approx 200$--$300$ (shaded region in the figure). At $N=8192$, sparse $K=4$ achieves a $5.87\times$ speedup against the masked dense baseline, but against dense FlashAttention it remains $2.3\times$ slower.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{01_speed_vs_n.pdf}
+    \caption{Attention forward time as a function of sequence length $N$ for $L=1$. The shaded region indicates the real dataset range ($N \approx 200$--$300$). Dense FlashAttention is fastest across all measured $N$.}
+    \label{fig:speed_vs_n}
+\end{figure}
+
+\subsection{Profiler Analysis}
+
+We profiled each attention variant using CUDA kernel profiling at $N=256$, as shown in Figure~\ref{fig:profiler}. The gather approach spends $49\%$ of its time on single-query SDPA kernel launches and $26\%$ on the indexed gather of key-value pairs ($277\,\mu$s alone). The scatter approach avoids both costs: scatter-based mask construction completes in $11\,\mu$s, and the native $(B, n_H, N, d_h)$ shape avoids the single-query penalty. Dense FlashAttention runs in $54\,\mu$s total ($69\%$ linear projections, $31\%$ FlashAttn kernel).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{11_profiler_breakdown.pdf}
+    \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s. The scatter-based mask construction accounts for only $11\,\mu$s of the total.}
+    \label{fig:profiler}
+\end{figure}
+
+\subsection{Training Convergence}
+\label{sec:eval_convergence}
+
+We trained five models ($K = -1, 4, 16, 32, 64$) with identical hyperparameters, differing only in the neighborhood size $K$ (we verified that $60$ of $63$ configuration parameters are identical). All models converge identically, as shown in Figure~\ref{fig:convergence}, with overlapping validation loss curves and final validation loss of $\sim 0.005 \pm 0.002$. Per-epoch time is identical across all models at $1.62$--$1.64$\,min/epoch, confirming that at $N \approx 200$ the attention mechanism constitutes a small fraction of total training time.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{05_convergence.pdf}
+    \caption{Validation loss over training for all five KNN configurations. Bold lines show the rolling mean (window of 21 epochs); faint lines show raw per-epoch values. All five models produce overlapping curves, demonstrating that the choice of $K$ does not affect convergence behavior at this scale.}
+    \label{fig:convergence}
+\end{figure}
+
+\subsection{Tracking Accuracy}
+
+Sparse $K=16$ achieves the best overall tracking accuracy: TRA of $0.9972$ and AOGM of $37.7$, compared to the baseline ($K = -1$) at $0.9963$ and $51.0$, as shown in Figure~\ref{fig:tra_aogm}. All sparse variants remain within $\pm 0.001$ TRA of the baseline.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{06_tra.pdf}
+        \caption{TRA}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{07_aogm.pdf}
+        \caption{AOGM}
+    \end{subfigure}
+    \caption{Tracking accuracy across KNN configurations. $K=16$ achieves the best TRA and lowest AOGM among all variants.}
+    \label{fig:tra_aogm}
+\end{figure}
+
+\subsection{SSL Pretraining}
+
+We evaluated two SSL objectives for pretraining the association head on unlabeled frames: identity BCE (predicting correspondence through random geometric warps) and NT-Xent contrastive learning. As shown in Figure~\ref{fig:ssl}, both approaches failed to improve over a from-scratch baseline. Identity BCE produced no improvement in the low-label regime (validation loss of $0.404$ vs.\ $0.416$ after $100$ epochs of fine-tuning). NT-Xent collapsed: inter-cell cosine similarity reached $0.89$, and downstream TRA was $65.1\%$ (vs.\ a random baseline of $64.8\%$). We identify the $7$-dimensional regionprops feature space as the root cause: it cannot support any SSL objective due to insufficient representational capacity. This indicates a feature representation bottleneck rather than a pretraining objective problem.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{13_ssl_negative.pdf}
+    \caption{SSL pretraining results. Left: identity BCE vs.\ baseline after fine-tuning on $10\%$ of labels. Right: identity BCE convergence during $5$-epoch pretraining. Both objectives fail to improve over the from-scratch baseline.}
+    \label{fig:ssl}
+\end{figure}
+
+\subsection{CNN Feature Injection}
+
+We evaluated whether injecting CNN features (a ScaledCNN encoder pretrained with NT-Xent on cell patches) into the Trackastra transformer improves tracking accuracy. We tested eight variants on H100 over two weeks, varying frozen vs.\ trainable CNN encoder, additive vs.\ concatenation (CONCAT) injection, and feature dropout at $p \in \{0.2, 0.5\}$.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
+\midrule
+Baseline (no CNN) & \textbf{0.003} & -- & 152 \\
+CNN CONCAT + dropout $p{=}0.2$ & 0.011 & $3.8\times$ worse & 82 \\
+CNN additive + dropout $p{=}0.2$ & 0.016 & $5.3\times$ worse & 53 \\
+CNN additive + trainable + dropout $p{=}0.2$ & 0.024 & $8\times$ worse & 48 \\
+Vanilla CNN (frozen, no dropout) & 0.035 & $11.7\times$ worse & 51 \\
+CNN trainable (no dropout) & 0.036 & $12\times$ worse & 8 \\
+$\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
+$\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
+\bottomrule
+\end{tabular}
+}%
+\caption{CNN feature injection variants, ranked by best validation loss. The baseline using only $7$-dimensional regionprops features outperforms all CNN-augmented models by a factor of $3.8$--$25.7\times$.}
+\label{tab:cnn_variants}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{cnn_convergence.pdf}
+    \caption{Convergence comparison between the baseline ($7$D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$: $15$--$43\%$ faster initial convergence) but stalls at epoch $51$, while the baseline continues improving to epoch $152$.}
+    \label{fig:cnn_convergence}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{cnn_variant_ranking.pdf}
+    \caption{Validation loss ranking across all CNN injection variants. CONCAT with dropout is the best CNN variant but remains $3.8\times$ worse than the baseline.}
+    \label{fig:cnn_ranking}
+\end{figure}
+
+The CONCAT configuration, which injects CNN features \emph{before} the LayerNorm projection and uses a learnable fusion layer, achieves the best performance among all CNN variants (validation loss $0.011$), improving $29\%$ over the best additive variant ($0.016$). This supports the hypothesis that concatenation-based fusion avoids the post-LayerNorm entanglement that traps additive injection. However, no CNN variant reaches the baseline ($0.003$) --- the regionprops-only model converges to a lower loss basin that SGD cannot escape once CNN features are introduced.
+
+\medskip\noindent\textbf{$\lambda(t)$ Scheduled Decay.} We attempted to escape the CNN trap by gradually reducing the CNN contribution via a cosine schedule $\lambda(t)$ from $1$ to $0$ over $500$ epochs, but this approach failed: the decay was too slow ($\lambda = 0.95$ at epoch $68$), and the model never trained without full CNN contamination. An accelerated step schedule ($1.0 \rightarrow 0.5$ at epoch $30$, $0.5 \rightarrow 0.1$ at epoch $60$, $0.1 \rightarrow 0.0$ at epoch $100$) also failed, with a best validation loss of $0.077$ --- worse even than vanilla CNN ($0.035$). We conclude that additive CNN injection creates an irreversible local minimum trap.
+
+\subsection{Cross-Dataset Generalization (DeepCell)}
+
+To test whether CNN features improve generalization to held-out data, we evaluated all six checkpoints on the DeepCell dataset~\cite{schwartz2023} (12 sequences, 42--71 frames each), which was not seen during training. We report TRA, cHOTA, and AOGM computed via the traccuracy pipeline.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & TRA & cHOTA & AOGM \\
+\midrule
+Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
+Vanilla CNN & 0.988 & 0.913 & 861 \\
+CNN both (additive + trainable + dropout) & 0.985 & 0.876 & 1087 \\
+CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
+CNN additive + dropout & 0.982 & 0.858 & 1142 \\
+CNN trainable & 0.909 & 0.708 & 7094 \\
+\bottomrule
+\end{tabular}
+}%
+\caption{Cross-dataset evaluation on DeepCell. The baseline dominates across all metrics. The trainable CNN variant degrades catastrophically.}
+\label{tab:deepcell}
+\end{table}
+
+The baseline generalizes best across all three metrics (TRA $0.990$, cHOTA $0.956$, AOGM $592$). CNN variants cluster at TRA $0.982$--$0.988$ with consistently worse cHOTA and AOGM. The trainable CNN variant degrades catastrophically on DeepCell (AOGM $7094$, $12\times$ worse than baseline), confirming that fine-tuning the CNN encoder on the source domain causes severe overfitting. Small but consistent TRA degradation ($0.002$--$0.008$) across all CNN variants suggests that CNN features introduce domain-specific inductive biases that do not transfer to unseen microscopy modalities.
+
+\subsection{Edge Probing: Which Features Encode Cell Identity?}
+
+We trained linear and MLP probes on frozen encoder embeddings for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, we predict whether they form a valid association. We compared five feature types using $5$-fold cross-validation on the vanvliet dataset.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Feature Type (MLP probe) & bal\_acc (mean $\pm$ std) & F1 (mean $\pm$ std) \\
+\midrule
+DINOv2 (384D) & \textbf{0.896} $\pm$ 0.044 & \textbf{0.571} $\pm$ 0.121 \\
+HOCT 19D handcrafted & 0.873 $\pm$ 0.021 & 0.394 $\pm$ 0.052 \\
+Regionprops 7D & 0.860 $\pm$ 0.014 & 0.396 $\pm$ 0.056 \\
+CNN NT-Xent (128D) & 0.703 $\pm$ 0.056 & 0.289 $\pm$ 0.127 \\
+CNN end-to-end (128D) & 0.500 $\pm$ 0.000 & 0.000 $\pm$ 0.000 \\
+\bottomrule
+\end{tabular}
+\caption{Edge probing results across feature types. DINOv2 achieves the best separation, but only $+0.036$ balanced accuracy over $7$D regionprops.}
+\label{tab:edge_probe}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{edge_probe_bal_acc.pdf}
+    \caption{Edge probe balanced accuracy from $5$-fold cross-validation. Error bars show $\pm 1$ standard deviation.}
+    \label{fig:edge_bal_acc}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{edge_probe_f1.pdf}
+    \caption{Edge probe F1 score from $5$-fold cross-validation. Error bars show $\pm 1$ standard deviation.}
+    \label{fig:edge_f1}
+\end{figure}
+
+DINOv2 MLP achieves the best edge prediction (balanced accuracy $0.896$, F1 $0.571$), but only marginally above regionprops 7D (balanced accuracy $0.860$, a difference of $+0.036$). Expanding regionprops from 7D to HOCT-style 19D features (full intensity statistics, full inertia tensor, border distance) improves balanced accuracy to $0.873$, closing approximately one-third of the gap to DINOv2. The remaining $+0.023$ advantage does not justify the $384$D ViT overhead per cell patch. Linear probes fail universally (balanced accuracy $0.50$--$0.57$), confirming that cell association is a non-linear separation problem. The CNN NT-Xent probe (balanced accuracy $0.703$, F1 $0.289$) and end-to-end CNN collapse ($0.500$, $0.000$) reveal that the NT-Xent pretrained CNN features encode limited discriminative signal for cross-frame identity matching, despite their strong within-frame cell separation ($6.2\times$ gap over regionprops).
+
+\input{argumentation.tex}

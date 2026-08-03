@@ -1,0 +1,46 @@
+{
+    "latex-workshop.view.pdf.viewer": "external",
+    "latex-workshop.view.pdf.external.viewer.command": "sioyek",
+    "latex-workshop.view.pdf.external.viewer.args": [
+        "--forward-search",
+        "%TEX%",
+        "%LINE%",
+        "%PDF%"
+    ],
+    "latex-workshop.view.pdf.external.synctex.command": "sioyek",
+    "latex-workshop.view.pdf.external.synctex.args": [
+        "--forward-search",
+        "%TEX%",
+        "%LINE%",
+        "%PDF%"
+    ],
+    "latex-workshop.latex.autoBuild.run": "never",
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "latexmk (pdflatex)",
+            "tools": [
+                "latexmk"
+            ]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk",
+            "command": "latexmk",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-pdf",
+                "%DOC%"
+            ]
+        }
+    ],
+    "latex-workshop.latex.clean.fileTypes": [
+        "*.aux", "*.bbl", "*.blg", "*.brf", "*.idx", "*.ilg", "*.ind",
+        "*.lof", "*.log", "*.lol", "*.lot", "*.out", "*.toc", "*.synctex.gz",
+        "*.fls", "*.fdb_latexmk", "*.bcf", "*.run.xml"
+    ],
+    "latex-workshop.latex.magic.rootFile.enabled": true,
+    "latex-workshop.latex.rootFile.doNotPrompt": false
+}

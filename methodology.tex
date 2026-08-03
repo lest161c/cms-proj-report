@@ -1,0 +1,39 @@
+We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is for the $N \approx 200$--$300$ regime of cell tracking. Second, we investigate whether we can pretrain the association head from unlabeled single frames via geometric distortion, and whether this improves data efficiency in the low-label regime.
+
+\subsection{Efficient Sparse Attention Architectures}
+\label{sec:sparse_attn}
+
+We compare six attention architectures in a controlled benchmark:
+
+\begin{enumerate}
+\item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory for the mask and score matrix. This represents the current Trackastra regime.
+
+\item \textbf{Dense FlashAttention:} Standard SDPA \textit{without} any mask, dispatching to the cuDNN or FlashAttention backend in fp16. This serves as the upper bound on throughput but provides no spatial structure.
+
+\item \textbf{Gather-KNN (V1, V2, V3):} Gathers selected key and value vectors via indexed selection, reshapes to $(B \cdot N, n_H, 1, d_h)$, and runs FlashAttention on $1 \times k$ tensors. V2 adds spatial token reordering for memory locality. V3 adds precomputed cached KNN indices.
+
+\item \textbf{Mask-KNN (scatter-based):} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native $(B, n_H, N, d_h)$ shape. This avoids gather overhead and single-query fragmentation but uses the memory-efficient SDPA backend.
+
+\item \textbf{CachedDistAttention:} Computes the 2D pairwise distance matrix once and shares it across all $L$ transformer layers. This has identical semantics to the baseline since the spatial-cutoff mask depends only on cell centroids, which are invariant across layers.
+
+\item \textbf{NSA (Native Sparse Attention):} Combines compression, top-$n$ token selection, and sliding window with learned gating. Included for completeness; designed for autoregressive LLM decoding at $64\,000+$ tokens.
+\end{enumerate}
+
+For a detailed mathematical treatment of each architecture including forward and backward equations, complexity analysis, and hardware considerations, we refer the reader to Section~\ref{sec:attn_math}.
+
+\input{efficient_attention_math.tex}
+
+\subsection{SSL Pretraining via Geometric Distortion}
+\label{sec:ssl}
+
+Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic ``next frame'' with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. We obtain this label for free from the transformation itself, requiring no tracking annotations.
+
+We explore two self-supervised objectives:
+
+\medskip\noindent\textbf{Identity BCE.}
+The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$. The ground-truth matrix $A$ is identity (cell $i$ in frame 1 corresponds to cell $i$ in the warped frame). The loss is standard binary cross-entropy with the same parental softmax formulation as supervised Trackastra training.
+
+\medskip\noindent\textbf{NT-Xent Contrastive.}
+Tokens from corresponding cells across the two views form positive pairs; all other token pairs are negatives. We apply the normalized temperature-scaled cross-entropy loss (NT-Xent) to the token embeddings after the transformer encoder, pulling positive pairs together and pushing negatives apart in the embedding space.
+
+Both objectives use the standard $7$-dimensional regionprops features as input. The distortion families we test include affine transformations (translation, rotation, scale, shear) and per-cell jitter (independent positional perturbations simulating local cell motion). We did not evaluate photometric distortions (intensity shifts, noise) because the current feature set does not include image-based features.

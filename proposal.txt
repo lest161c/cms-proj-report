@@ -1,0 +1,130 @@
+CMS-PRO
+Title: Efficient sparse attention and self-supervised pretraining for transformer-based cell tracking
+• Program: CMS-PRO (Computational Modeling and Simulation, Research Project)
+• Duration: 1 semester (summer), ~1-2 days/week
+• Deliverables: written report + final presentation
+• Contact: Ziwen Liu (ziwen.liu@tu-dresden.de), Martin Weigert (martin.weigert@tu-dresden.de)
+
+1. Background
+Cell tracking in microscopy videos is typically framed as a two-stage problem:
+• (1) per-frame segmentation,
+• (2) linking segments across frames.
+Trackastra (from our lab) addresses stage (2) with a transformer that predicts associations between
+detected cells using shallow features (centroid, area, mean intensity, etc.), trained in a fully supervised
+way on annotated tracking datasets.
+Two practical limitations of the current Trackastra setup motivate this project. First, it uses dense
+scaled-dot-product attention with an explicit additive attn_mask encoding a spatial-distance cutoff, which
+silently disables FlashAttention and incurs O(N 2 ) memory/compute even though the induced attention
+pattern is sparse. Second, annotated tracking data is scarce and expensive, and the value of self-supervised
+pretraining for association learning in a transformer tracker is unexplored.
+
+2. Research question
+Can we make transformer-based cell tracking more efficient and more data-efficient, by
+(a) exploiting the sparsity of the spatial-cutoff attention pattern and (b) pretraining the
+association head from unlabeled data via geometric distortion?
+Sub-questions:
+• How much throughput/memory can be recovered by replacing dense masked SDPA with a gatherbased sparse attention over the cutoff graph, and does token reordering for memory locality yield
+further gains?
+• Can we construct SSL association labels for free by geometrically distorting single frames (identity
+correspondence through the warp)?
+• Which families of distortions (affine, elastic, photometric, partial occlusion, dropout of detections)
+produce the most transferable representations?
+• Does SSL pretraining help more in the low-label regime than in the full-label regime?
+
+3. Baseline
+• Trackastra without pretraining as the primary baseline
+• datasets bacteria and deepcell
+
+4. Method (proposed)
+4.1 Efficient sparse attention
+Trackastra currently calls F.scaled_dot_product_attention with an explicit additive float attn_mask
+that encodes a spatial-distance cutoff (entries outside the cutoff set to a large negative value) plus a
+1
+
+distance-weighted bias and an optional positional bias. Passing any explicit attn_mask disables the
+FlashAttention backend in PyTorch and materializes the full N × N score matrix, so a structurally O(N k)
+problem (with k the average number of neighbors within the cutoff) runs in O(N 2 ) time and memory.
+The benchmark is self-contained and does not require Trackastra: a standalone benchmark with eg
+L ≈ 12 plain transformer layers, random Q, K, V , and a synthetic sparse neighborhood graph is enough to
+compare variants. Only the optional port step touches Trackastra.
+• Benchmark dense masked SDPA (current Trackastra regime) against a gather-based sparse
+attention: precompute idx ∈ ZN ×k once from the cutoff graph (either padded to a fixed k or use a
+k nearest neighbor graph), form Ksel = K[idx], Vsel = V [idx], and run SDPA on the resulting N × k
+tensors without a mask. This avoids the full N × N matrix, enables FlashAttention, and should
+scale as O(N kd).
+• Add a token-reordering variant for memory locality so gather loads hit contiguous memory across
+layers (Hassani et al. 2024).
+• Produce throughput/memory benchmark plots across N , k, and depth L (always in float16 tensor
+types)
+• Port the winning variant into Trackastra and re-run a baseline training to verify parity (optional).
+4.2 SSL pretraining via geometric distortion
+Given a single frame with segmentations {si }, apply a random transformation T to produce a synthetic
+“next frame” with segmentations {T (si )}. The ground-truth association is then the identity i → i (modulo
+dropped/occluded cells). Train Trackastra’s association head on these synthetic pairs.
+Distortion candidates:
+• Affine (translation, rotation, scale, shear)
+• Elastic / thin-plate-spline warps
+• Per-cell jitter (simulate independent cell motion)
+• Detection dropout (simulate segmentation failures)
+• Photometric (intensity shifts, noise): likely only relevant if image features are used
+• Other physics-based motion priors?
+Relation to existing Trackastra augmentations. Trackastra already applies a rich geometric
+augmentation stack during supervised training (flips, RandomAffine, RandomTemporalAffine that ramps
+an affine across the time dimension, plus intensity/noise). The distinction is not the type of warp but
+where the supervision comes from: existing augmentations perturb already-annotated tracking windows
+(links come from real tracking labels), while the proposed SSL pretext derives the ground-truth association
+for free from the warp itself (i → T (i)), so no tracking annotations are required. This makes the approach
+applicable to datasets that only have segmentation masks (or even just detections), a much larger pool
+than annotated tracking data, and directly targets the low-label regime.
+4.3 Fine-tuning
+Fine-tune the pretrained model on real annotated tracking data and compare to a from-scratch Trackastra
+trained on the same labeled data.
+4.4 Feature ablations (optional)
+Trackastra currently uses shallow per-cell features. Candidates to add:
+• Shape descriptors (eccentricity, perimeter, Hu moments)
+• Local image crops around each cell (small CNN encoder)
+2
+
+5. Datasets
+• Primary datasets (eg on workstation)
+– bacteria
+– deepcell
+
+6. Evaluation
+• Standard tracking metrics: TRA, cHOTA
+• Report on at least one held-out dataset.
+• Ablations: distortion family, label fraction, etc
+
+7. Milestones (tentative, ~14 weeks)
+• Literature review, cluster setup
+• Benchmark dense vs sparse+gather attention (standalone harness)
+• Reproduce Trackastra baseline
+• Implement geometric-distortion SSL pretraining pipeline
+• Pretraining + fine-tuning experiments, distortion ablations
+• Feature ablations or low-label regime study
+• Final experiments, figures, writeup, presentation
+
+8. Prerequisites
+• Python, torch, lightning
+• Basic familiarity with transformers
+• Comfortable on a SLURM cluster
+
+9. Literature
+Background/Cell Tracking:
+• The cell tracking challenge: 10 years of objective benchmarking (Maska et al. 2023)
+• Ultrack: pushing the limits of cell tracking across biological scales (Bragantini et al. 2025)
+• DynaCLR: Contrastive Learning of Cellular Dynamics with Temporal Regularization (Hirata-Miyasaki
+et al. 2025)
+Tracking Transformers:
+• Trackastra: Transformer-based cell tracking for live-cell microscopy (Gallusser and Weigert 2024)
+Efficient Attention:
+• Faster Neighborhood Attention: Reducing the O(nˆ2) Cost of Self Attention at the Threadblock Level
+(Hassani et al. 2024)
+Self-supervised tracking:
+• ASCENT: Annotation-free Self-supervised Contrastive Embeddings for 3D Neuron Tracking in
+Fluorescence Microscopy (Han and Lu 2025)
+• An Investigation of Unsupervised Cell Tracking and Interactive Fine-Tuning (Lalit and Funke 2025)
+
+3
+
+

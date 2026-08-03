@@ -1,0 +1,20 @@
+Cell tracking in live-cell microscopy is a fundamental task in quantitative biology, enabling the study of cell lineage, migration, and division dynamics over time. The problem is typically framed as a two-stage pipeline: first, per-frame instance segmentation detects individual cells, and second, detected cells are linked across consecutive frames to form trajectories. Recent transformer-based approaches, notably Trackastra~\cite{gallusser2024trackastra,loeffler2024trackastra}, have achieved state-of-the-art performance on the linking stage by casting association prediction as a set-to-set problem over shallow per-cell features such as centroid, area, and mean intensity.
+
+Two practical limitations of the current Trackastra setup motivate this work. First, Trackastra employs dense scaled-dot-product attention with an explicit additive attention mask encoding a spatial-distance cutoff. While the induced attention pattern is structurally sparse --- each cell only attends to neighbors within a biologically meaningful radius $d_{\max}$ --- the explicit mask disables PyTorch's FlashAttention backend and materializes the full $N \times N$ score matrix, incurring $\mathcal{O}(N^2)$ memory and compute even though the problem is intrinsically $\mathcal{O}(Nk)$ where $k$ is the average neighborhood size. Second, annotated tracking data is scarce and expensive to produce, while large volumes of unlabeled microscopy data with only segmentation masks are readily available. The potential of self-supervised pretraining for the association head of a transformer tracker remains unexplored.
+
+In this work, we systematically investigate both directions. For attention efficiency, we benchmark gather-based sparse KNN attention, scatter-based KNN masking, and a novel cached-distance variant against the Trackastra baseline, using CUDA profiling to identify the true computational bottlenecks. For data efficiency, we explore two self-supervised pretraining objectives --- identity BCE through geometric warps and NT-Xent contrastive learning --- that derive ground-truth associations for free from single-frame distortions, requiring no tracking annotations. We report all findings on the vanvliet bacteria dataset~\cite{vanvliet2018} and provide a concrete architecture recommendation for the Trackastra domain.
+
+\subsection{Contributions}
+
+Our contributions are as follows:
+\begin{raggedright}
+\emph{i)} We provide a comprehensive throughput and memory benchmark of six attention architectures across $N \in \{128, 256, 512, 2048, 8192\}$, $k \in \{4, 16, 64\}$, and $L \in \{1, 4\}$ layers, identifying per-operation costs via CUDA kernel profiling.
+\end{raggedright}
+
+\emph{ii)} We identify that $82\%$ of Trackastra's attention forward time is spent on per-layer pairwise distance computation, not the attention operation itself, and propose CachedDistAttention --- computing pairwise distances once and sharing across layers --- yielding $\sim 2\times$ speedup with identical semantics.
+
+\emph{iii)} We prove forward and backward equivalence between gather-KNN and mask-KNN sparse attention across $18$ configurations, enabling mask-KNN to inherit gather-KNN's validated tracking accuracy without retraining, at $3$--$8\times$ lower latency for $N \leq 512$.
+
+\emph{iv)} We demonstrate that both identity BCE and NT-Xent contrastive pretraining on $7$-dimensional regionprops features fail to improve over a from-scratch baseline, and identify the low-dimensional feature space as the root cause --- a finding that provides concrete guidance for future SSL efforts in cell tracking.
+
+\emph{v)} We provide a regime-dependent architecture recommendation: mask-KNN with CachedDistAttention and $K=16$ for $N \leq 512$, and gather-KNN for $N \geq 2048$, achieving the best tracking accuracy (TRA $0.9972$, AOGM $37.7$) while maintaining spatial locality.

@@ -1,0 +1,65 @@
+% !TEX root = main.tex
+% !TEX program = pdflatex
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\graphicspath{{resources/figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+% --- Justification and alignment fixes ---
+\usepackage[htt]{hyphenat}          % Allow hyphenation inside \texttt{}
+\usepackage{microtype}              % Micro-typographic adjustments
+\setlength{\emergencystretch}{3em}  % Emergency stretch for overfull lines 
+
+\title{Efficient sparse attention and self-supervised pretraining for transformer-based cell tracking}
+\author{Leonard Starke}
+\date{\today}
+
+\begin{document}
+
+\nocite{*}
+
+\maketitle
+
+\begin{abstract}
+    \input{abstract.tex}
+\end{abstract}
+
+\section{Introduction}
+\input{introduction.tex}
+
+\section{Background and Related Work}
+\input{background.tex}
+
+\section{Methodology}
+\input{methodology.tex}
+
+\section{Implementation Details}
+\input{implementation.tex}
+
+\section{Evaluation and Discussion}
+\input{evaluation.tex}
+
+\section{Conclusion and Perspectives}
+\input{conclusion.tex}
+
+\appendix
+\input{appendix.tex}
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

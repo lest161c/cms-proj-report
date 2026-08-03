@@ -1,0 +1,147 @@
+\section{CNN Feature Injection --- Full Results}
+
+We present the complete results of our CNN feature injection experiments. Figure~\ref{fig:app_cnn_conv} compares the convergence behavior of the baseline model with vanilla CNN injection.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{cnn_convergence.pdf}
+    \caption{Training convergence comparison between the baseline (7D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$) but stalls, while the baseline continues improving.}
+    \label{fig:app_cnn_conv}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{cnn_variant_ranking.pdf}
+    \caption{Ranking of all CNN injection variants by validation loss. The baseline (dashed line) at $0.003$ outperforms all CNN-augmented variants.}
+    \label{fig:app_cnn_rank}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
+\midrule
+Baseline (no CNN) & 0.003 & -- & 152 \\
+CNN CONCAT + dropout & 0.011 & $3.8\times$ worse & 82 \\
+CNN additive + dropout & 0.016 & $5.3\times$ worse & 53 \\
+CNN additive + trainable + dropout & 0.024 & $8\times$ worse & 48 \\
+Vanilla CNN (frozen) & 0.035 & $11.7\times$ worse & 51 \\
+CNN trainable & 0.036 & $12\times$ worse & 8 \\
+$\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
+$\lambda(t)$ step decay + dropout & 0.040 & $13.3\times$ worse & 47 \\
+\bottomrule
+\end{tabular}
+}%
+\caption{All CNN injection variants ranked by best validation loss. The baseline outperforms every CNN-augmented model.}
+\label{tab:app_cnn}
+\end{table}
+
+\section{Cross-Dataset Evaluation --- DeepCell}
+
+We report the full cross-dataset evaluation on the DeepCell dataset~\cite{schwartz2023} in Table~\ref{tab:app_deepcell}.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & TRA & cHOTA & AOGM \\
+\midrule
+Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
+Vanilla CNN & 0.988 & 0.913 & 861 \\
+CNN both & 0.985 & 0.876 & 1087 \\
+CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
+CNN additive + dropout & 0.982 & 0.858 & 1142 \\
+CNN trainable & 0.909 & 0.708 & 7094 \\
+\bottomrule
+\end{tabular}
+}%
+\caption{Cross-dataset evaluation on DeepCell (12 sequences, held-out). The baseline model generalizes best across all metrics.}
+\label{tab:app_deepcell}
+\end{table}
+
+\section{Edge Probing --- 5-Fold Cross-Validation}
+
+We present detailed edge probing results from $5$-fold cross-validation. Balanced accuracy and F1 scores are shown in Figures~\ref{fig:app_edge_bal} and~\ref{fig:app_edge_f1}, respectively.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{edge_probe_bal_acc.pdf}
+    \caption{Edge probe balanced accuracy across five feature types. Error bars show $\pm 1$ standard deviation across $5$ folds.}
+    \label{fig:app_edge_bal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{edge_probe_f1.pdf}
+    \caption{Edge probe F1 score across five feature types. Error bars show $\pm 1$ standard deviation across $5$ folds.}
+    \label{fig:app_edge_f1}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Feature (MLP probe, 5-fold CV) & bal\_acc & F1 \\
+\midrule
+DINOv2 (384D) & $0.896 \pm 0.044$ & $0.571 \pm 0.121$ \\
+HOCT 19D handcrafted & $0.873 \pm 0.021$ & $0.394 \pm 0.052$ \\
+Regionprops 7D & $0.860 \pm 0.014$ & $0.396 \pm 0.056$ \\
+CNN NT-Xent (128D) & $0.703 \pm 0.056$ & $0.289 \pm 0.127$ \\
+CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
+\bottomrule
+\end{tabular}
+\caption{Edge probing results across feature types. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
+\label{tab:app_edge}
+\end{table}
+
+\section{Sparse Attention Benchmarks}
+
+We provide additional benchmarking results for sparse attention variants. Figure~\ref{fig:app_sp_speed} shows forward-pass time by sequence length, and Figure~\ref{fig:app_sp_memory} shows GPU memory consumption.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sparse_attention_speed.pdf}
+    \caption{Attention forward time as a function of sequence length $N$. The shaded region indicates the real dataset range ($N \approx 200$--$300$).}
+    \label{fig:app_sp_speed}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{sparse_attention_memory.pdf}
+    \caption{GPU memory consumption by sequence length. Sparse variants save memory at large $N$ compared to the dense baseline.}
+    \label{fig:app_sp_memory}
+\end{figure}
+
+\section{Pipeline Analysis}
+
+We provide additional pipeline profiling results. Figure~\ref{fig:app_pipeline} shows the training pipeline breakdown, and Figure~\ref{fig:app_backward} shows the backward pass profile.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{pipeline_breakdown.pdf}
+    \caption{Training pipeline time breakdown at real dataset scale. The attention mechanism constitutes a small fraction of total training time.}
+    \label{fig:app_pipeline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{backward_pass.pdf}
+    \caption{Backward pass CUDA time breakdown by operation type at $N=512$ and $K=16$.}
+    \label{fig:app_backward}
+\end{figure}
+
+\section{Hardware and Software}
+
+We conducted all attention benchmarks and training runs on the vanvliet dataset using a single NVIDIA RTX A500 Laptop GPU (4\,GB VRAM, Ampere architecture). CNN injection and cross-dataset experiments used NVIDIA H100 GPUs (80\,GB VRAM, Hopper architecture) on the Capella cluster at TU Dresden. Our software stack consisted of PyTorch 2.6.0, CUDA 12.4, and Python 3.12. We performed profiling using CUDA kernel tracing. We computed tracking metrics (TRA, cHOTA, AOGM) via the traccuracy pipeline (v0.4.4.dev15). We accelerated region property extraction using fast-regionprops~\cite{weigert2025fastregionprops}, a vectorized drop-in replacement for scikit-image's regionprops implementation, providing $10$--$80\times$ speedup.
+
+\section{Reproducibility}
+
+We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document. All training runs used a fixed random seed of $42$ and identical hyperparameters across all variants (we verified that $60$ of $63$ configuration parameters are identical). The code is available at
+\begin{raggedright}
+\url{https://github.com/lest161c/bench-transformer-cell-tracking}
+\end{raggedright}
+(on the master branch).
