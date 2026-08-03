@@ -33,8 +33,9 @@ spatial structure.
 NSA's compression, selection, and sliding-window pipeline is optimized for autoregressive
 LLM decoding with 64k+ token contexts. At the sequence lengths that arise in cell
 tracking (Section~\ref{sec:dataset_stats}), the compression overhead dominates: across
-all measured $N$, NSA was 13--36$\times$ slower than the fastest sparse variant, and it
-ran out of memory at $N=8192$ for $K \geq 4$. The bidirectional (non-causal) attention
+all measured $N$, NSA was $8$--$30\times$ slower than the fastest sparse variant (e.g.\
+$29\times$ at $N=512$, $8\times$ at $N=8192$, both $K=2$), and it ran out of memory at
+$N=8192$ for $K \geq 4$. The bidirectional (non-causal) attention
 requirement further conflicts with NSA's causal design. We therefore reject NSA as
 architecturally mismatched to the domain.
 
@@ -48,7 +49,7 @@ tensors. The choice between them is driven by the operating regime rather than b
 global ranking. At $N \leq 512$, mask-KNN is 3--8$\times$ faster than gather-KNN, because
 it avoids the 44\% indexed-gather and reshape overhead that dominates the gather variant
 at small $N$; since its output is numerically equivalent to gather-KNN's
-(Section~8.4), the comparison at small $N$ reduces to speed alone, not accuracy. At
+(Section~\ref{sec:equiv_val}), the comparison at small $N$ reduces to speed alone, not accuracy. At
 $N \geq 2048$, in contrast, mask-KNN's explicit mask forces the memory-efficient SDPA
 backend and materializes $\mathcal{O}(N^2)$ memory, so gather-KNN---FlashAttention-
 compatible and $\mathcal{O}(N K)$ in memory---is the only sparse variant with benchmark
@@ -58,7 +59,7 @@ data in this regime.
 For the small-$N$ regime ($N \leq 512$), which covers the large majority of samples in the
 vanvliet training data (Section~\ref{sec:dataset_stats}), we recommend mask-KNN sparse
 attention with $K=16$: it is 3--8$\times$ faster than gather-KNN, and because numerical
-equivalence to gather-KNN has been established (Section~8.4), it inherits gather-KNN's
+equivalence to gather-KNN has been established (Section~\ref{sec:equiv_val}), it inherits gather-KNN's
 validated tracking accuracy at $K=16$ (TRA 0.9972, AOGM 37.7; single seed,
 Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq 2048$), mask-KNN was
 measured only up to $N=512$; its $\mathcal{O}(N^2)$ Boolean mask scales quadratically in
@@ -73,7 +74,7 @@ the out-of-memory failure of the dense baseline at $N=8192$ ($L=4$) and achieves
 385\,MB footprint versus out-of-memory for the dense baseline.
 
 \paragraph{Equivalence validation.}
-Numerical equivalence between mask-KNN and gather-KNN was established in Section~8.4:
+Numerical equivalence between mask-KNN and gather-KNN was established in Section~\ref{sec:equiv_val}:
 across 18 configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16
 on CUDA) the two implementations agree in both the forward and backward passes up to
 float16 SDPA kernel rounding, at a cost of roughly 2 GPU-minutes rather than the
