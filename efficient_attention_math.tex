@@ -28,9 +28,8 @@ the $\mathcal{O}(N^2)$ scaling rather than a direct measurement.
 
 To identify a more efficient alternative, we benchmarked six attention
 architectures across sequence lengths
-$N \in \{128, 256, 512, 2048, 8192\}$ (the $N \in \{1024, 4096\}$
-points were not measured%
-\pending{benchmarks at $N \in \{1024, 4096\}$}): standard masked SDPA
+$N \in \{128, 256, 512, 1024, 2048, 4096, 8192\}$:
+standard masked SDPA
 (the Trackastra baseline), unmasked FlashAttention-2 (an upper bound on
 throughput), gather-based KNN attention in three variants (V1--V3),
 mask-based KNN attention, CachedDistAttention, and Native Sparse
@@ -38,16 +37,21 @@ Attention (NSA). All benchmarks used a head dimension of $d_h = 64$,
 four attention heads, a batch size of one, measuring both forward and
 backward pass throughput, and were run on an NVIDIA RTX A500 Laptop GPU
 (4\,GB VRAM, Ampere); larger-scale runs additionally used an NVIDIA H100
-(80\,GB VRAM, Hopper) on the TU Dresden Capella cluster.
+(80\,GB VRAM, Hopper) on the TU Dresden Capella cluster. The follow-up
+forward-pass measurements for CachedDistAttention and the gather
+variants reported below were taken on the same A500 in fp16 with
+$d_{\mathrm{model}} = 320$, $n_H = 8$ heads, a batch size of two, and
+$L = 12$ layers.
 Figure~\ref{fig:speed_vs_n} reports forward-pass times for the
 configurations for which measured data exists (the dense baselines and
 gather-based KNN); mask-based KNN, CachedDistAttention, and NSA are
-discussed here but are absent from that figure, and the $N \in \{1024,
-4096\}$ data points were not measured. A full remeasurement and
-regenerated figure covering all configurations discussed in this
-section is therefore still outstanding
+discussed here but are absent from that figure. Measured forward-pass
+data now exists at every enumerated $N$---including $N \in \{1024,
+4096\}$---for the dense, gather-based, mask-based KNN, and NSA variants
+as well as for CachedDistAttention; a regenerated figure covering all
+configurations discussed in this section is therefore still outstanding
 \pending{a regenerated speed-vs-$N$ figure covering all sparse
-configurations (mask-KNN, cached-dist, NSA) and the missing
+configurations (mask-KNN, cached-dist, NSA) and the newly measured
 $N \in \{1024, 4096\}$ data points}.
 
 \subsubsection*{Architecture Comparison}
@@ -101,13 +105,23 @@ token $i$. This achieves $\mathcal{O}(N K d_h)$ compute and
 $\mathcal{O}(N K)$ memory while remaining FlashAttention-compatible.
 Our V2 variant adds spatial token reordering for improved memory
 locality, and V3 precomputes and caches the KNN indices to avoid
-recomputation across layers. At $N \geq 2048$, gather-based attention was the only
+recomputation across layers, replacing the SDPA call with a manual
+\texttt{torch.matmul}. Across every measured $N$ and $K$
+($N \in \{128, \dots, 2048\}$, $K \in \{4, 16, 64\}$), V3 was the
+fastest gather variant: its latency ratio to V1 ranged from $0.83\times$
+at $N = 128$, $K = 4$ down to $0.20\times$ at $N \geq 1024$, $K = 4$,
+that is, from $1.2\times$ faster at small $N$ up to $\sim5\times$ faster
+at large $N$, with intermediate ratios of $0.38\times$--$0.60\times$
+for the remaining $N$--$K$ combinations. V3's memory footprint is also
+slightly lower than V1's (e.g., $50.6$\,MB versus $63.8$\,MB at
+$N = 2048$, $K = 16$). At $N \geq 2048$, gather-based attention was the only
 FlashAttention-compatible sparse variant we could benchmark at this
-scale (mask-based KNN has only been characterized at $N \leq 512$),
+scale (mask-based KNN is not FlashAttention-compatible, as its explicit
+mask forces the memory-efficient SDPA backend),
 reaching up to 5.9$\times$ speedup over the masked dense baseline at
 $N = 8192$ with a memory footprint of 385\,MB (versus out-of-memory for
-the baseline). This is not a global ranking: at the small $N$ where both
-variants were measured ($N \leq 512$), the newer mask-based KNN variant
+the baseline). This is not a global ranking: at small and moderate
+$N$ (up to $N = 4096$), the newer mask-based KNN variant
 is faster than the gather-based one, so the comparison is
 regime-dependent. Profiling revealed
 that 44\% of the forward time is spent on the indexed gather
@@ -126,11 +140,12 @@ the memory-efficient SDPA backend rather than FlashAttention, reintroducing
 $\mathcal{O}(N^2)$ memory for the score matrix. Mask-based KNN excels
 at the small $N$ at which it has been measured ($N \leq 512$), where
 the $\mathcal{O}(N^2)$ materialization is negligible and the simpler
-dispatch more than compensates for the absence of FlashAttention. Its
-behavior at $N > 512$ has not been measured
-\pending{a mask-based KNN benchmark at $N > 512$, e.g.\
-$N \in \{1024, 2048, 8192\}$, to determine whether the scatter overhead
-and quadratic memory penalty dominate at larger sequence lengths}.
+dispatch more than compensates for the absence of FlashAttention. We
+benchmarked it across the full range $N \in \{128, \dots, 8192\}$: at
+$K = 4$ it remains faster than gather-based KNN up to $N = 4096$, but at
+$N = 8192$ the quadratic memory footprint ($532$\,MB versus $60$\,MB at
+$K = 4$) and the scatter overhead dominate, and gather-based attention
+becomes clearly faster ($24.9$\,ms versus $12.2$\,ms).
 
 \paragraph{CachedDistAttention.}
 The spatial-cutoff mask depends only on cell centroids $p_i$, which are
@@ -138,10 +153,21 @@ invariant across transformer layers. We therefore modified the baseline
 to compute the $N \times N$ pairwise distance matrix once
 and share it across all $L$ layers. This has identical
 attention semantics to the baseline but reduces the mask construction
-cost from $L$ to one per forward pass, yielding approximately a
-$2\times$ end-to-end speedup. Since pairwise distance computation accounts for 58\% of
-the forward time, caching it directly addresses the single largest
-computational bottleneck.
+cost from $L$ to one per forward pass. Measured per-layer (and
+end-to-end with $L = 12$ layers) speedups of the cached variant over
+the dense baseline are strongly regime-dependent: $1.68\times$
+($1.61\times$ end-to-end) at $N = 128$, $1.90\times$ ($1.82\times$) at
+$N = 256$, $1.03\times$ ($1.02\times$) at $N = 512$, $1.07\times$
+($1.05\times$) at $N = 1024$, $1.07\times$ ($1.06\times$) at $N = 2048$,
+and $1.22\times$ ($1.20\times$) at $N = 4096$; at $N = 8192$ both
+variants run out of memory. The frequently cited approximately $2\times$
+speedup therefore holds only in the small-$N$ regime ($N \leq 256$),
+which dominates the vanvliet dataset: at intermediate sizes the benefit
+collapses to near parity ($N \in \{512, 1024, 2048\}$) before partially
+recovering at $N = 4096$. Since pairwise distance computation accounts
+for 58\% of the forward time, caching it still directly addresses the
+single largest computational bottleneck in the regime relevant to this
+work.
 
 \paragraph{Native Sparse Attention (NSA).}
 \label{sec:attn_nsa}
@@ -178,9 +204,9 @@ $\times$ (masked) & \checkmark & --- \\
 FlashAttention-2 & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ &
 \checkmark & $\times$ & All $N$ (speed) \\
 Fused NA / Gather sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ &
-\checkmark & \checkmark & $\geq\!2048$ \\
+\checkmark & \checkmark & $\geq\!8192$ \\
 Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ &
-$\times$ & \checkmark & $\leq\!512$ \\
+$\times$ & \checkmark & $\leq\!4096$ \\
 NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial &
 $\geq\!64\,000$ (paper) \\
 \bottomrule
@@ -230,22 +256,26 @@ the Limitations and Recommendations subsection below.
 The optimal attention architecture depends on the problem regime, as
 shown by the measured forward-pass times in
 Figure~\ref{fig:speed_vs_n} and the per-operation breakdown in
-Figure~\ref{fig:profiler}. For small windows ($N \leq 512$), mask-based
-KNN attention is the fastest option we measured because it avoids
-per-query kernel launch overhead, despite its $\mathcal{O}(N^2)$ memory
-footprint. For larger windows ($N \geq 2048$), gather-based KNN
-attention with FlashAttention-2 is preferred, as its $\mathcal{O}(N K)$
-memory footprint avoids out-of-memory failures and its throughput
-advantage grows with $N$ (Figure~\ref{fig:speed_vs_n}). On this basis
-we recommend gather-based KNN attention with $K = 16$ as the default
-for the large-window regime, combined with CachedDistAttention for the
-distance computation and FlashAttention-2 for the SDPA kernel; this
-configuration yields an approximately $2\times$ end-to-end speedup over
-the dense baseline while maintaining a memory footprint of
-$\mathcal{O}(N K)$ and preserving the spatial locality constraints
-essential for cell tracking. CachedDistAttention provides a simple
-$2\times$ speedup that is orthogonal to the sparse attention choice and
-should be applied whenever the spatial-cutoff mask is layer-invariant.
+Figure~\ref{fig:profiler}. For small to moderate windows ($N \leq
+4096$), mask-based KNN attention is the fastest sparse option we
+measured because it avoids per-query kernel launch overhead, despite
+its $\mathcal{O}(N^2)$ memory footprint. At the largest measured scale
+($N = 8192$), gather-based KNN attention with FlashAttention-2 is
+preferred: its $\mathcal{O}(N K)$ memory footprint avoids the quadratic
+growth of the mask-based variant ($60$\,MB versus $532$\,MB at $K = 4$)
+and it is then the faster of the two (Figure~\ref{fig:speed_vs_n}). On
+this basis we recommend gather-based KNN attention with $K = 16$ as the
+default for the large-window regime, combined with FlashAttention-2 for
+the SDPA kernel and CachedDistAttention for the distance computation;
+this configuration maintains a memory footprint of $\mathcal{O}(N K)$
+while preserving the spatial locality constraints essential for cell
+tracking. The approximately $2\times$ end-to-end speedup commonly
+associated with CachedDistAttention is measured only in the small-$N$
+regime ($1.61\times$--$1.82\times$ at $N \leq 256$ with $L = 12$
+layers), which dominates the vanvliet dataset; at larger $N$ the benefit
+drops to near parity. CachedDistAttention therefore remains an
+orthogonal optimization to the sparse-attention choice and should be
+applied whenever the spatial-cutoff mask is layer-invariant.
 NSA, while promising for long-context LLM decoding, is unsuitable for
 cell tracking: its compression and selection overhead dominates at the
 modest sequence lengths typical of this domain, and its architectural

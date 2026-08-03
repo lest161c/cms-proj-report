@@ -9,7 +9,9 @@ cropping), gather is 10$\times$ slower than no-mask dense FlashAttention; a scat
 is 11$\times$ faster than gather but still 1.3$\times$ slower than no-mask Flash. We find that the
 true bottleneck is not the N$^2$ attention but per-layer pairwise distance computation (82\% of
 attention time), leading to CachedDistAttention --- computing pairwise distances once and sharing
-across layers --- which yields $\sim$2$\times$ speedup with identical semantics and no approximation.
+across layers --- which yields a $\sim$1.6--1.9$\times$ speedup in the small-cell regime (N$\le$256)
+that dominates the vanvliet dataset, with identical semantics and no approximation, though the
+benefit fades at larger N.
 Sparse K=16 achieves the best tracking metrics (TRA 0.9972, AOGM 37.7) without degrading per-epoch
 training time. For self-supervised pretraining, we explore geometric-distortion identity BCE and
 NT-Xent objectives; both fail, with identity BCE not improving over a from-scratch baseline and
