@@ -1,42 +1,47 @@
-In this section, we present our experimental results. We benchmark forward-pass time for all attention variants, analyze per-operation costs via CUDA profiling, compare training convergence and tracking accuracy across KNN configurations, evaluate SSL pretraining objectives, assess CNN feature injection strategies, test cross-dataset generalization, and probe which features encode cell identity.
+In this section, we present our experimental results. We benchmark forward-pass time for all attention variants, analyze per-operation costs via CUDA profiling, compare training convergence and tracking accuracy across KNN configurations, evaluate SSL pretraining objectives, probe which features encode cell identity, assess CNN feature injection strategies, and test cross-dataset generalization.
 
 \subsection{Attention Speed}
+\label{sec:eval_speed}
 
-We benchmarked forward-pass time for all attention variants across sequence lengths $N = 128, 256, 512, 2048, 8192$, as shown in Figure~\ref{fig:speed_vs_n}. Dense FlashAttention (without spatial mask) is fastest across all measured $N$. Sparse gather attention only crosses over at $N \approx 2000$, which is far above the real dataset range of $N \approx 200$--$300$ (shaded region in the figure). At $N=8192$, sparse $K=4$ achieves a $5.87\times$ speedup against the masked dense baseline, but against dense FlashAttention it remains $2.3\times$ slower.
+We benchmarked forward-pass time for all attention variants across sequence lengths $N = 128, 256, 512, 2048, 8192$, as shown in Figure~\ref{fig:speed_vs_n}. Dense FlashAttention (without spatial mask) is fastest across all measured $N$; sparse gather attention crosses over only at $N \approx 2000$. This crossover is far above the cell counts typical of the datasets used in this work. As the statistical analysis in Section~\ref{sec:dataset_stats} shows, the vanvliet per-sample cell counts $N$ are right-skewed with a median of $62$ and a mean of $165.7$ for full-frame windows (median $\approx 53$ after the $320\times320$ training crop, with $\approx 0.4\%$ of samples exceeding $N > 500$); the DeepCell statistics are not verifiable locally \pending{DeepCell per-sample $N$ statistics (data only on the HPC cluster)}. At $N=8192$, sparse $K=4$ achieves a $5.87\times$ speedup against the masked dense baseline, but against dense FlashAttention it remains $2.3\times$ slower.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n.pdf}
-    \caption{Attention forward time as a function of sequence length $N$ for $L=1$. The shaded region indicates the real dataset range ($N \approx 200$--$300$). Dense FlashAttention is fastest across all measured $N$.}
+    \caption{Attention forward time as a function of sequence length $N$ for $L=1$. Dense FlashAttention is fastest across all measured $N$. The shaded region marks the interval $100 \le N \le 600$, which covers the per-sample cell counts of the analysis datasets (vanvliet and DeepCell; Section~\ref{sec:dataset_stats}). \pending{Figure 01\_speed\_vs\_n must be regenerated: it does not include all measured configurations (mask-KNN, cached-dist, and NSA are absent) and the benchmark data lack $N \in \{1024, 4096\}$; the shaded region should be relabelled by dataset range or removed.}}
     \label{fig:speed_vs_n}
 \end{figure}
 
 \subsection{Profiler Analysis}
+\label{sec:eval_profiler}
 
-We profiled each attention variant using CUDA kernel profiling at $N=256$, as shown in Figure~\ref{fig:profiler}. The gather approach spends $49\%$ of its time on single-query SDPA kernel launches and $26\%$ on the indexed gather of key-value pairs ($277\,\mu$s alone). The scatter approach avoids both costs: scatter-based mask construction completes in $11\,\mu$s, and the native $(B, n_H, N, d_h)$ shape avoids the single-query penalty. Dense FlashAttention runs in $54\,\mu$s total ($69\%$ linear projections, $31\%$ FlashAttn kernel).
+We profiled each attention variant using CUDA kernel profiling at $N=256$, as shown in Figure~\ref{fig:profiler}. The gather approach spends $49\%$ of its time on single-query SDPA kernel launches and $26\%$ on the indexed gather of key-value pairs ($277\,\mu$s alone), for a total of $1084\,\mu$s. The scatter approach avoids both costs: scatter-based mask construction completes in $11\,\mu$s, and the native $(B, n_H, N, d_h)$ shape avoids the single-query penalty, bringing the total to $97\,\mu$s. Dense FlashAttention runs in $54\,\mu$s total ($69\%$ linear projections, $31\%$ FlashAttn kernel). These numbers are consistent with the per-kernel profiler table reported in the implementation chapter. For a relative comparison of the same measurements, we refer to the pie-chart breakdown in the appendix; a doughnut chart of this data (\texttt{chStepBreakdown}) already exists in \texttt{progress\_roadmap.html}, and a matplotlib pie variant is produced by \texttt{scripts/progress\_report.py} (pairwise distance $58\%$, masked fill $13\%$, distance-decay bias addition $13\%$, SDPA kernel $18\%$) \pending{a pie-chart figure must be added to the appendix and referenced from here}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{11_profiler_breakdown.pdf}
-    \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s. The scatter-based mask construction accounts for only $11\,\mu$s of the total.}
+    \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s. The scatter-based mask construction accounts for only $11\,\mu$s of the total. \pending{The legend of Figure 11\_profiler\_breakdown currently overlaps the SPARSE Gather bar in the top-left corner; the figure must be regenerated with the legend moved to the top-right corner.}}
     \label{fig:profiler}
 \end{figure}
 
 \subsection{Training Convergence}
 \label{sec:eval_convergence}
 
-We trained five models ($K = -1, 4, 16, 32, 64$) with identical hyperparameters, differing only in the neighborhood size $K$ (we verified that $60$ of $63$ configuration parameters are identical). All models converge identically, as shown in Figure~\ref{fig:convergence}, with overlapping validation loss curves and final validation loss of $\sim 0.005 \pm 0.002$. Per-epoch time is identical across all models at $1.62$--$1.64$\,min/epoch, confirming that at $N \approx 200$ the attention mechanism constitutes a small fraction of total training time.
+We trained five models with identical hyperparameters, differing only in the neighborhood size $K$: the full baseline ($K = \mathrm{all}$, i.e.\ no KNN restriction) and four sparse configurations ($K = 4, 16, 32, 64$). All models converge identically, as shown in Figure~\ref{fig:convergence}, with overlapping validation loss curves and a final validation loss of $\sim 0.005 \pm 0.002$. Per-epoch time is identical across all models at $1.62$--$1.64$\,min/epoch, confirming that in the cell-count regime of the datasets analysed here (Section~\ref{sec:dataset_stats}) the attention mechanism constitutes a small fraction of total training time.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{05_convergence.pdf}
-    \caption{Validation loss over training for all five KNN configurations. Bold lines show the rolling mean (window of 21 epochs); faint lines show raw per-epoch values. All five models produce overlapping curves, demonstrating that the choice of $K$ does not affect convergence behavior at this scale.}
+    \caption{Validation loss over training for all five KNN configurations. Bold lines show the rolling mean (window of 21 epochs); faint lines show raw per-epoch values. All five models produce overlapping curves, demonstrating that the choice of $K$ does not affect convergence behavior.}
     \label{fig:convergence}
 \end{figure}
 
 \subsection{Tracking Accuracy}
+\label{sec:eval_tracc}
 
-Sparse $K=16$ achieves the best overall tracking accuracy: TRA of $0.9972$ and AOGM of $37.7$, compared to the baseline ($K = -1$) at $0.9963$ and $51.0$, as shown in Figure~\ref{fig:tra_aogm}. All sparse variants remain within $\pm 0.001$ TRA of the baseline.
+Sparse $K=16$ achieves the best overall tracking accuracy: TRA of $0.9972$ and AOGM of $37.7$, compared to the full baseline ($K = \mathrm{all}$) at $0.9963$ and $51.0$, as shown in Figure~\ref{fig:tra_aogm}. All sparse variants remain within $\pm 0.001$ TRA of the baseline.
+
+Both accuracy figures are measured on a single run (single seed $42$)---we did not train multiple independently seeded replicates---and on the in-sample vanvliet evaluation (training and validation sequences), so they are not representative of population variance. Within this single run, $K=16$ lowers AOGM by $\approx 26\%$ relative to the baseline ($37.7$ vs.\ $51.0$), a much larger gap than the $\pm 0.001$ TRA spread, so we do not interpret it as a systematic advantage of $K=16$ over the other configurations. For context, HOCT~\cite{bragantini2026hoct} reports a $59\%$ relative AOGM reduction achieved through a different, edge-centric architecture; that figure, too, is a relative reduction, computed from a different baseline AOGM ($4951$ vs.\ $1418$ in the two settings), and is therefore not directly comparable to our within-architecture result.
 
 \begin{figure}[H]
     \centering
@@ -54,19 +59,80 @@ Sparse $K=16$ achieves the best overall tracking accuracy: TRA of $0.9972$ and A
 \end{figure}
 
 \subsection{SSL Pretraining}
+\label{sec:eval_ssl}
 
-We evaluated two SSL objectives for pretraining the association head on unlabeled frames: identity BCE (predicting correspondence through random geometric warps) and NT-Xent contrastive learning. As shown in Figure~\ref{fig:ssl}, both approaches failed to improve over a from-scratch baseline. Identity BCE produced no improvement in the low-label regime (validation loss of $0.404$ vs.\ $0.416$ after $100$ epochs of fine-tuning). NT-Xent collapsed: inter-cell cosine similarity reached $0.89$, and downstream TRA was $65.1\%$ (vs.\ a random baseline of $64.8\%$). We identify the $7$-dimensional regionprops feature space as the root cause: it cannot support any SSL objective due to insufficient representational capacity. This indicates a feature representation bottleneck rather than a pretraining objective problem.
+We evaluated two SSL objectives for pretraining the association head on unlabeled frames: identity BCE (predicting correspondence through random geometric warps) and NT-Xent contrastive learning. As shown in Figure~\ref{fig:ssl}, both failed to improve over a from-scratch baseline, and the measured failures point to the architecture rather than the feature representation as the bottleneck.
+
+\paragraph{Measured results.}
+Identity BCE produced no improvement: after fine-tuning on $10\%$ of labeled data for $100$ epochs, the SSL-fine-tuned model reached a validation loss of $0.404$ versus $0.416$ for the from-scratch baseline, with indistinguishable training trajectories. NT-Xent collapsed as well: the inter-cell cosine similarity reached $0.89$, and the downstream TRA was $65.1\%$ (frozen-embedding + Hungarian label-sweep proxy) versus $64.8\%$ for a random baseline ($64.3\%$ for a dense random baseline)---no improvement over chance.
+
+\paragraph{Why each objective fails.}
+Four mechanisms, taken together, explain the failures:
+\begin{enumerate}
+\item \emph{Coordinate shortcut / positional dominance.} The positional embedding is $96$-dimensional (Fourier features of $t, y, x$) while the feature embedding is $56$-dimensional, so of the $152$ dimensions $63\%$ encode position and only $37\%$ encode features. Identity BCE is solvable by learning the inverse of the distortion $T^{-1}$ from coordinate pairs alone, so the features contribute nothing.
+\item \emph{Representational mismatch.} Contrastive objectives produce embeddings that are optimal for cosine separation, but association requires embeddings that can be \emph{cross-attended}. A frozen SSL encoder paired with a randomly initialized decoder reaches $65.1\%$ TRA, essentially equal to the $64.8\%$ random baseline.
+\item \emph{Decoder gap.} The encoder and decoder each contain $\approx 1.2$M parameters ($45\%$ each) and the heads less than $2\%$ each; roughly $50\%$ of the model therefore starts randomly initialized, so pretraining only the input features leaves most of the association machinery untouched.
+\item \emph{Distortions $\neq$ biological motion.} Under the applied jitter ($\sigma = 2$--$8$), $T(pos) \approx pos$, so the objective is solvable by positional similarity; affine distortions are invertible and enable memorization; and per-cell jitter has no inverse at all.
+\end{enumerate}
+
+\paragraph{Convergent evidence.}
+Edge probing (Section~\ref{sec:edge_probing}) shows that the features themselves are not the limiting factor: an MLP probe reaches a balanced accuracy of $0.896$ with DINOv2 (384D), $0.873$ with HOCT 19D features, and $0.860$ with 7D regionprops---a feature-engineering ceiling of only $+0.036$ over 7D. Moreover, DINOv2 features collapse under the full SSL distortion pipeline (gap $0.292 \rightarrow 0.040$), i.e.\ features alone do not fix the SSL signal. Cross-architecture evidence is consistent with this reading: the HOCT authors report a $\sim 30\times$ gap (exactly $59/2.2 \approx 26.8\times$) between the relative AOGM reduction of their edge-centric model with a logistic-regression head ($59\%$) and the node-centric linear-probe analogue of Trackastra ($\approx 2.2\%$), though these are relative reductions from different baselines ($1418$ vs.\ $4951$) and are reported by the HOCT authors themselves.
+
+\paragraph{Interpretation.}
+We attribute the dominant cause to the node-centric architecture, which aggregates per-cell tokens into associations; the failures above are consistent with this reading, and they suggest that future SSL efforts in cell tracking should target architectural change rather than feature enrichment. We emphasize that this conclusion is hedged: the decisive coordinate-free in-architecture experiment was never run, and the DINOv2-feature SSL run never completed, so we cannot exclude an interaction between objective and features in the node-centric setting.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{13_ssl_negative.pdf}
-    \caption{SSL pretraining results. Left: identity BCE vs.\ baseline after fine-tuning on $10\%$ of labels. Right: identity BCE convergence during $5$-epoch pretraining. Both objectives fail to improve over the from-scratch baseline.}
+    \caption{SSL pretraining results. Left: identity BCE vs.\ the from-scratch baseline after fine-tuning on $10\%$ of labels. Right: identity BCE convergence during $5$-epoch pretraining. Both objectives fail to improve over the from-scratch baseline; the final losses are not better than from-scratch. \pending{Figure 13\_ssl\_negative is only weakly informative and should be replaced by a more meaningful graph (e.g., final validation loss of SSL vs.\ from-scratch, or downstream TRA of frozen embeddings vs.\ random), or kept with the explicit note that the final losses are not better than from-scratch.}}
     \label{fig:ssl}
 \end{figure}
 
-\subsection{CNN Feature Injection}
+\subsection{Edge Probing: Which Features Encode Cell Identity?}
+\label{sec:edge_probing}
 
-We evaluated whether injecting CNN features (a ScaledCNN encoder pretrained with NT-Xent on cell patches) into the Trackastra transformer improves tracking accuracy. We tested eight variants on H100 over two weeks, varying frozen vs.\ trainable CNN encoder, additive vs.\ concatenation (CONCAT) injection, and feature dropout at $p \in \{0.2, 0.5\}$.
+We trained linear and MLP probes on frozen encoder embeddings for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, we predict whether they form a valid association. We compared five feature types using $5$-fold cross-validation on the vanvliet dataset.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Feature Type (MLP probe) & bal\_acc (mean $\pm$ std) & F1 (mean $\pm$ std) \\
+\midrule
+DINOv2 (384D) & \textbf{0.896} $\pm$ 0.044 & \textbf{0.571} $\pm$ 0.121 \\
+HOCT 19D handcrafted & 0.873 $\pm$ 0.021 & 0.394 $\pm$ 0.052 \\
+Regionprops 7D & 0.860 $\pm$ 0.014 & 0.396 $\pm$ 0.056 \\
+CNN NT-Xent (128D) & 0.703 $\pm$ 0.056 & 0.289 $\pm$ 0.127 \\
+CNN end-to-end (128D) & 0.500 $\pm$ 0.000 & 0.000 $\pm$ 0.000 \\
+\bottomrule
+\end{tabular}
+\caption{Edge probing results across feature types. DINOv2 achieves the best separation, but only $+0.036$ balanced accuracy over $7$D regionprops. Linear probes fail universally (balanced accuracy $0.50$--$0.57$; not shown).}
+\label{tab:edge_probe}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{edge_probe_bal_acc.pdf}
+    \caption{Edge probe balanced accuracy from $5$-fold cross-validation. Error bars show $\pm 1$ standard deviation. The corresponding F1 scores are shown in the appendix (Figure~\ref{fig:app_edge_f1}).}
+    \label{fig:edge_bal_acc}
+\end{figure}
+
+DINOv2 MLP achieves the best edge prediction (balanced accuracy $0.896$, F1 $0.571$), but only marginally above regionprops 7D (balanced accuracy $0.860$, a difference of $+0.036$). Expanding regionprops from 7D to HOCT-style 19D features (full intensity statistics, full inertia tensor, border distance) improves balanced accuracy to $0.873$, closing approximately one-third of the gap to DINOv2. The remaining $+0.023$ advantage does not justify the $384$D ViT overhead per cell patch. Linear probes fail universally (balanced accuracy $0.50$--$0.57$), confirming that cell association is a non-linear separation problem. The CNN NT-Xent probe (balanced accuracy $0.703$, F1 $0.289$) and end-to-end CNN collapse ($0.500$, $0.000$) reveal that the NT-Xent-pretrained CNN features encode limited discriminative signal for cross-frame identity matching, despite their strong within-frame cell separation.
+
+The overall picture is one of diminishing returns from feature engineering: moving from $7$D to $19$D to $384$D features yields at most $+0.036$ balanced accuracy. The ceiling is architectural rather than representational---the model's way of aggregating per-cell tokens into associations, not the quality of the per-cell features, bounds the achievable edge-prediction performance. These results motivate the CNN feature-injection experiments of Section~\ref{sec:cnn_injection}: given that handcrafted and pretrained features saturate at a common ceiling, we asked whether injecting learned visual embeddings into the transformer could push beyond it, and whether the probe results (in which the CNN encoder underperforms) transfer to the tracking setting. \pending{The edge-probe table and figure rendered with a cutoff border/grey lines in an earlier draft; the table now uses \texttt{\textbackslash small} (not \texttt{\textbackslash resizebox}) and the figure width is set to $0.85$\,textwidth---the rendering should be re-verified once the probe figures are regenerated (the probe results file is currently missing).}
+
+\subsection{CNN Feature Injection}
+\label{sec:cnn_injection}
+
+The edge-probing results in Section~\ref{sec:edge_probing} provide the motivation for this experiment. The probe showed which features are suitable for the association task and which are not: handcrafted regionprops (7D/19D) and DINOv2 embeddings separate valid from invalid associations well in the probe (balanced accuracy $0.860$--$0.896$), while the NT-Xent-pretrained CNN encoder does not ($0.703$). Given that handcrafted feature engineering has reached a ceiling ($+0.036$ from $7$D to $384$D), we asked the converse question: can \emph{learned} visual embeddings---which in principle carry strictly more information than handcrafted regionprops---bootstrap tracking when injected directly into the transformer?
+
+This direction is motivated by ASCENT-style claims that SSL-pretrained visual embeddings can bootstrap tracking: ASCENT~\cite{han2025ascent} trains a DINO-pretrained ChannelViT with an NT-Xent objective on $64\times64\times3$ patches for 3D neuron tracking in fluorescence microscopy, and Cell-DINO~\cite{moutakanni2025celldino} demonstrates that SSL on cell microscopy patches yields transferable cell representations. We therefore tested whether such an encoder could improve the Trackastra association head.
+
+The injected encoder is a lightweight $128$-dimensional ConvNet (the class \texttt{ScaledCNN} in \texttt{benchmark\_ssl/cnn\_encoder/cnn\_ssl.py}, a project-internal codename) that maps a $64\times64$ grayscale patch at each cell centroid to a $128$-dimensional embedding through three to four convolutional layers; the production variant ($\approx 1.47$M parameters) was pretrained with NT-Xent ($\tau = 0.05$) on cell patches from the vanvliet training set under geometric distortions (Section~\ref{sec:ssl}). We then fine-tuned the full model on the tracking task, testing eight variants.
+
+\paragraph{Why each variant was chosen.}
+We started from the simplest injection---a frozen CNN embedding added to the token features (vanilla CNN)---which reached a validation loss of $0.035$. Unfreezing the encoder did not help ($0.036$), so we added feature dropout at $p \in \{0.2, 0.5\}$, following HOCT-style feature dropout as a regularizer; this improved the additive variants to $0.016$ (frozen) and $0.024$ (trainable). We then moved from additive injection after LayerNorm to concatenation before the LayerNorm projection, which yielded the best CNN result ($0.011$). Finally, we attempted to schedule the CNN contribution down over training with a decay $\lambda(t)$, which failed ($0.077$ and $0.040$). All variants are listed in Table~\ref{tab:cnn_variants}; the per-variant ranking is reproduced in the appendix (Figure~\ref{fig:app_cnn_rank}), together with the full results table (Table~\ref{tab:app_cnn}).
 
 \begin{table}[H]
 \centering
@@ -86,35 +152,31 @@ $\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
 \bottomrule
 \end{tabular}
 }%
-\caption{CNN feature injection variants, ranked by best validation loss. The baseline using only $7$-dimensional regionprops features outperforms all CNN-augmented models by a factor of $3.8$--$25.7\times$.}
+\caption{CNN feature injection variants, ranked by best validation loss. All runs used early stopping (patience $83$, max $500$ epochs); the CNN-augmented runs converged more slowly and were stopped early (epochs $8$--$82$, roughly half the baseline's $152$ epochs), so the reported best validation losses are not directly comparable to the baseline's full training budget. The baseline using only $7$-dimensional regionprops features outperforms all CNN-augmented models by a factor of $3.8$--$25.7\times$.}
 \label{tab:cnn_variants}
 \end{table}
 
+\paragraph{The post-LayerNorm injection trap.}
+The architectural reason no CNN variant reaches the baseline is the injection placement. The CNN features are injected after the LayerNorm inside the encoder's token embedding; under this placement, the projection weight norm of the injection layer remained stuck at $\approx 10.81$ (ratio $1.0034$ over training) and none of the $320$ output dimensions were suppressed in any variant. The baseline (validation loss $0.003$) beats all eight CNN variants ($0.011$--$0.077$), which is consistent with the injected branch being effectively neutralized rather than actively harmful: the projection saturates and the model learns to ignore the CNN input.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{cnn_convergence.pdf}
-    \caption{Convergence comparison between the baseline ($7$D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$: $15$--$43\%$ faster initial convergence) but stalls at epoch $51$, while the baseline continues improving to epoch $152$.}
+    \includegraphics[width=0.85\textwidth]{cnn_convergence.pdf}
+    \caption{Validation-loss convergence of the full baseline (7D regionprops, validation loss $0.003$) and the vanilla CNN injection ($0.035$). The CNN variant improves faster during the first epochs but then stalls, while the baseline continues improving to epoch $152$. The early lead is not a sign of a better asymptotic solution; it reflects the injected CNN prior being useful only while the injection projection has not yet saturated. The figure is reproduced in the appendix (Figure~\ref{fig:app_cnn_conv}).}
     \label{fig:cnn_convergence}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{cnn_variant_ranking.pdf}
-    \caption{Validation loss ranking across all CNN injection variants. CONCAT with dropout is the best CNN variant but remains $3.8\times$ worse than the baseline.}
-    \label{fig:cnn_ranking}
-\end{figure}
-
-The CONCAT configuration, which injects CNN features \emph{before} the LayerNorm projection and uses a learnable fusion layer, achieves the best performance among all CNN variants (validation loss $0.011$), improving $29\%$ over the best additive variant ($0.016$). This supports the hypothesis that concatenation-based fusion avoids the post-LayerNorm entanglement that traps additive injection. However, no CNN variant reaches the baseline ($0.003$) --- the regionprops-only model converges to a lower loss basin that SGD cannot escape once CNN features are introduced.
-
-\medskip\noindent\textbf{$\lambda(t)$ Scheduled Decay.} We attempted to escape the CNN trap by gradually reducing the CNN contribution via a cosine schedule $\lambda(t)$ from $1$ to $0$ over $500$ epochs, but this approach failed: the decay was too slow ($\lambda = 0.95$ at epoch $68$), and the model never trained without full CNN contamination. An accelerated step schedule ($1.0 \rightarrow 0.5$ at epoch $30$, $0.5 \rightarrow 0.1$ at epoch $60$, $0.1 \rightarrow 0.0$ at epoch $100$) also failed, with a best validation loss of $0.077$ --- worse even than vanilla CNN ($0.035$). We conclude that additive CNN injection creates an irreversible local minimum trap.
+\medskip\noindent\textbf{$\lambda(t)$ scheduled decay.}
+The idea of gradually fading an auxiliary input stream is not new; it is the principle of scheduled modality fading. TextTeacher~\cite{nauen2026textteacher} shows that auxiliary text embeddings act as feature-space preconditioners, shaping representation geometry early in training before being discarded at inference, and MSNN-LINet~\cite{clinger2026linet} proposes progressive modality dropout to prevent the auxiliary pathway from suppressing the primary modality. We transferred this principle to the CNN injection: weighting the CNN contribution with a deterministic schedule $\lambda(t)$ that decreases over training, so that the model converges to a solution that relies on the primary (regionprops) modality it will use at inference. The schedule and the full methodology are detailed in the appendix \pending{a dedicated appendix subsection detailing the CNN injection variants and the $\lambda(t)$ schedule must be written; the full variant table already exists as Table~\ref{tab:app_cnn} in the appendix}. The experiment failed: a cosine schedule from $1$ to $0$ over $500$ epochs decayed too slowly ($\lambda = 0.95$ at epoch $68$), so the model never trained without full CNN contamination; an accelerated step schedule (reducing the weight from $1$ to $0.5$ at epoch $30$, from $0.5$ to $0.1$ at epoch $60$, and from $0.1$ to $0$ at epoch $100$) also failed, with a best validation loss of $0.077$---worse than vanilla CNN ($0.035$). We interpret the combination of the neutralized projection and the failed scheduling as evidence that additive CNN injection, at least under post-LayerNorm placement, cannot escape the baseline's loss basin.
 
 \subsection{Cross-Dataset Generalization (DeepCell)}
+\label{sec:deepcell}
 
-To test whether CNN features improve generalization to held-out data, we evaluated all six checkpoints on the DeepCell dataset~\cite{schwartz2023} (12 sequences, 42--71 frames each), which was not seen during training. We report TRA, cHOTA, and AOGM computed via the traccuracy pipeline.
+To test whether the CNN feature-injection checkpoints generalize, we evaluated all checkpoints from Section~\ref{sec:cnn_injection} on a completely different dataset---DeepCell, a fluorescence-microscopy dataset~\cite{schwartz2023} (12 sequences, 42--71 frames each)---which was not seen during training. Note that this section therefore evaluates the CNN feature-injection checkpoints only; the sparse KNN attention results are covered in Sections~\ref{sec:eval_convergence} and~\ref{sec:eval_tracc}, and those checkpoints were not transferred to DeepCell. We report TRA, cHOTA, and AOGM computed via the traccuracy pipeline.
 
 \begin{table}[H]
 \centering
-\resizebox{\textwidth}{!}{%
+\small
 \begin{tabular}{lccc}
 \toprule
 Variant & TRA & cHOTA & AOGM \\
@@ -127,49 +189,12 @@ CNN additive + dropout & 0.982 & 0.858 & 1142 \\
 CNN trainable & 0.909 & 0.708 & 7094 \\
 \bottomrule
 \end{tabular}
-}%
-\caption{Cross-dataset evaluation on DeepCell. The baseline dominates across all metrics. The trainable CNN variant degrades catastrophically.}
+\caption{Cross-dataset evaluation on DeepCell (fluorescence microscopy). The baseline dominates across all metrics; the trainable CNN variant degrades catastrophically.}
 \label{tab:deepcell}
 \end{table}
 
 The baseline generalizes best across all three metrics (TRA $0.990$, cHOTA $0.956$, AOGM $592$). CNN variants cluster at TRA $0.982$--$0.988$ with consistently worse cHOTA and AOGM. The trainable CNN variant degrades catastrophically on DeepCell (AOGM $7094$, $12\times$ worse than baseline), confirming that fine-tuning the CNN encoder on the source domain causes severe overfitting. Small but consistent TRA degradation ($0.002$--$0.008$) across all CNN variants suggests that CNN features introduce domain-specific inductive biases that do not transfer to unseen microscopy modalities.
 
-\subsection{Edge Probing: Which Features Encode Cell Identity?}
-
-We trained linear and MLP probes on frozen encoder embeddings for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, we predict whether they form a valid association. We compared five feature types using $5$-fold cross-validation on the vanvliet dataset.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{lcc}
-\toprule
-Feature Type (MLP probe) & bal\_acc (mean $\pm$ std) & F1 (mean $\pm$ std) \\
-\midrule
-DINOv2 (384D) & \textbf{0.896} $\pm$ 0.044 & \textbf{0.571} $\pm$ 0.121 \\
-HOCT 19D handcrafted & 0.873 $\pm$ 0.021 & 0.394 $\pm$ 0.052 \\
-Regionprops 7D & 0.860 $\pm$ 0.014 & 0.396 $\pm$ 0.056 \\
-CNN NT-Xent (128D) & 0.703 $\pm$ 0.056 & 0.289 $\pm$ 0.127 \\
-CNN end-to-end (128D) & 0.500 $\pm$ 0.000 & 0.000 $\pm$ 0.000 \\
-\bottomrule
-\end{tabular}
-\caption{Edge probing results across feature types. DINOv2 achieves the best separation, but only $+0.036$ balanced accuracy over $7$D regionprops.}
-\label{tab:edge_probe}
-\end{table}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{edge_probe_bal_acc.pdf}
-    \caption{Edge probe balanced accuracy from $5$-fold cross-validation. Error bars show $\pm 1$ standard deviation.}
-    \label{fig:edge_bal_acc}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{edge_probe_f1.pdf}
-    \caption{Edge probe F1 score from $5$-fold cross-validation. Error bars show $\pm 1$ standard deviation.}
-    \label{fig:edge_f1}
-\end{figure}
-
-DINOv2 MLP achieves the best edge prediction (balanced accuracy $0.896$, F1 $0.571$), but only marginally above regionprops 7D (balanced accuracy $0.860$, a difference of $+0.036$). Expanding regionprops from 7D to HOCT-style 19D features (full intensity statistics, full inertia tensor, border distance) improves balanced accuracy to $0.873$, closing approximately one-third of the gap to DINOv2. The remaining $+0.023$ advantage does not justify the $384$D ViT overhead per cell patch. Linear probes fail universally (balanced accuracy $0.50$--$0.57$), confirming that cell association is a non-linear separation problem. The CNN NT-Xent probe (balanced accuracy $0.703$, F1 $0.289$) and end-to-end CNN collapse ($0.500$, $0.000$) reveal that the NT-Xent pretrained CNN features encode limited discriminative signal for cross-frame identity matching, despite their strong within-frame cell separation ($6.2\times$ gap over regionprops).
+The cross-dataset picture is therefore broader than the CNN experiment alone: it confirms that the strongest representation is still the handcrafted regionprops baseline, and that the learned visual features neither help in-domain (Section~\ref{sec:cnn_injection}) nor transfer across domains. Because only the CNN-feature checkpoints were transferred---the sparse KNN attention variants were not evaluated on DeepCell---this section makes a claim specifically about feature transfer, not about which attention architecture generalizes best.
 
 \input{argumentation.tex}

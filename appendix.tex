@@ -1,3 +1,50 @@
+\section{Dataset Statistics}
+\label{sec:app_dataset_stats}
+
+The per-sample number of cells $N$ is the sequence length the attention mechanism has to process and therefore determines the relevant computational regime of the model. Table~\ref{tab:app_dataset_stats} provides the full statistics underlying the summary in Section~\ref{sec:dataset_stats} of the main text.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Quantity & vanvliet & DeepCell \\
+\midrule
+Sequences & $33$ & \pending{unverifiable} \\
+Frames & $1{,}690$ & -- \\
+Cell instances & $75{,}828$ & -- \\
+\midrule
+\multicolumn{3}{l}{\textit{Cells per frame}} \\
+\quad min / median / mean & $0$ / $16$ / $44.9$ & -- \\
+\quad max & $460$ & -- \\
+\quad $p_{90}$ / $p_{95}$ & $129$ / $190.5$ & -- \\
+\midrule
+\multicolumn{3}{l}{\textit{$N$ per sample (window $= 4$, full frame)}} \\
+\quad min / $p_{25}$ / median / $p_{75}$ & $4$ / $16$ / $62$ / $222.5$ & -- \\
+\quad mean & $165.7$ & -- \\
+\quad $p_{90}$ / $p_{95}$ / $p_{99}$ & $484$ / $668$ / $1074$ & -- \\
+\quad max & $1{,}618$ & -- \\
+\quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & -- \\
+\midrule
+\multicolumn{3}{l}{\textit{$N$ per sample after $320\times320$ crop (window $= 4$)}} \\
+\quad median / mean / max & $\sim 53$ / $\sim 87$ / $\sim 672$ & -- \\
+\quad frac.\ $N>500$ & $\approx 0.4\%$ & -- \\
+\midrule
+\multicolumn{3}{l}{\textit{Training + validation split (25 sequences)}} \\
+\quad windows & $1{,}171$ & -- \\
+\quad mean / median / max & $162.3$ / $61$ / $1{,}618$ & -- \\
+\quad frac.\ $N>500$ & $9.05\%$ & -- \\
+\quad pooled & $191{,}808$ objects in $1{,}187$ windows & -- \\
+\quad objects per window & $161.6$ & -- \\
+\bottomrule
+\end{tabular}
+}%
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}, summarising the analysis in Section~\ref{sec:dataset_stats}. The number of cells per frame and the per-sample $N$ are heavily right-skewed: colonies start sparse and grow dense over time.}
+\label{tab:app_dataset_stats}
+\end{table}
+
+\noindent The DeepCell dataset lives on the HPC cluster; \pending{its per-sample $N$ statistics as well as the sequence and frame counts are not verifiable from the local workspace --- the data is stored at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}, and no summary is available locally}.
+
 \section{CNN Feature Injection --- Full Results}
 
 We present the complete results of our CNN feature injection experiments. Figure~\ref{fig:app_cnn_conv} compares the convergence behavior of the baseline model with vanilla CNN injection.
@@ -5,7 +52,7 @@ We present the complete results of our CNN feature injection experiments. Figure
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{cnn_convergence.pdf}
-    \caption{Training convergence comparison between the baseline (7D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$) but stalls, while the baseline continues improving.}
+    \caption{Training convergence comparison between the baseline ($7$D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$) but stalls, while the baseline continues improving.}
     \label{fig:app_cnn_conv}
 \end{figure}
 
@@ -23,18 +70,18 @@ We present the complete results of our CNN feature injection experiments. Figure
 \toprule
 Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
 \midrule
-Baseline (no CNN) & 0.003 & -- & 152 \\
-CNN CONCAT + dropout & 0.011 & $3.8\times$ worse & 82 \\
-CNN additive + dropout & 0.016 & $5.3\times$ worse & 53 \\
-CNN additive + trainable + dropout & 0.024 & $8\times$ worse & 48 \\
-Vanilla CNN (frozen) & 0.035 & $11.7\times$ worse & 51 \\
-CNN trainable & 0.036 & $12\times$ worse & 8 \\
+Baseline (no CNN) & \textbf{0.003} & -- & 152 \\
+CNN CONCAT + dropout $p{=}0.2$ & 0.011 & $3.8\times$ worse & 82 \\
+CNN additive + dropout $p{=}0.2$ & 0.016 & $5.3\times$ worse & 53 \\
+CNN additive + trainable + dropout $p{=}0.2$ & 0.024 & $8\times$ worse & 48 \\
+Vanilla CNN (frozen, no dropout) & 0.035 & $11.7\times$ worse & 51 \\
+CNN trainable (no dropout) & 0.036 & $12\times$ worse & 8 \\
 $\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
-$\lambda(t)$ step decay + dropout & 0.040 & $13.3\times$ worse & 47 \\
+$\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
 \bottomrule
 \end{tabular}
 }%
-\caption{All CNN injection variants ranked by best validation loss. The baseline outperforms every CNN-augmented model.}
+\caption{All CNN injection variants ranked by best validation loss (the same variants as Table~\ref{tab:cnn_variants} in the main text). The baseline outperforms every CNN-augmented model.}
 \label{tab:app_cnn}
 \end{table}
 
@@ -44,39 +91,38 @@ We report the full cross-dataset evaluation on the DeepCell dataset~\cite{schwar
 
 \begin{table}[H]
 \centering
-\resizebox{\textwidth}{!}{%
+\small
 \begin{tabular}{lccc}
 \toprule
 Variant & TRA & cHOTA & AOGM \\
 \midrule
 Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
 Vanilla CNN & 0.988 & 0.913 & 861 \\
-CNN both & 0.985 & 0.876 & 1087 \\
+CNN both (additive + trainable + dropout) & 0.985 & 0.876 & 1087 \\
 CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
 CNN additive + dropout & 0.982 & 0.858 & 1142 \\
 CNN trainable & 0.909 & 0.708 & 7094 \\
 \bottomrule
 \end{tabular}
-}%
-\caption{Cross-dataset evaluation on DeepCell (12 sequences, held-out). The baseline model generalizes best across all metrics.}
+\caption{Cross-dataset evaluation on a different dataset (DeepCell, fluorescence microscopy~\cite{schwartz2023}) that was not seen during training. The baseline model generalizes best across all metrics. \pending{The DeepCell sequence count ($12$ sequences, $42$--$71$ frames each) and the per-sample $N$ statistics are not verifiable locally; the data lives on the HPC cluster at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.}}
 \label{tab:app_deepcell}
 \end{table}
 
 \section{Edge Probing --- 5-Fold Cross-Validation}
 
-We present detailed edge probing results from $5$-fold cross-validation. Balanced accuracy and F1 scores are shown in Figures~\ref{fig:app_edge_bal} and~\ref{fig:app_edge_f1}, respectively.
+We present detailed edge probing results from $5$-fold cross-validation on the vanvliet dataset. Balanced accuracy and F1 scores for the five feature types (DINOv2 $384$D, HOCT $19$D handcrafted, Regionprops $7$D, CNN NT-Xent $128$D, CNN end-to-end $128$D) are shown in Figures~\ref{fig:app_edge_bal} and~\ref{fig:app_edge_f1}, respectively; the exact numbers are listed in Table~\ref{tab:app_edge}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{edge_probe_bal_acc.pdf}
-    \caption{Edge probe balanced accuracy across five feature types. Error bars show $\pm 1$ standard deviation across $5$ folds.}
+    \caption{Edge-probe balanced accuracy from $5$-fold cross-validation on the vanvliet dataset for five feature types (DINOv2 $384$D, HOCT $19$D, Regionprops $7$D, CNN NT-Xent $128$D, CNN end-to-end $128$D). Error bars show $\pm 1$ standard deviation across the $5$ folds; the corresponding numbers are given in Table~\ref{tab:app_edge}.}
     \label{fig:app_edge_bal}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{edge_probe_f1.pdf}
-    \caption{Edge probe F1 score across five feature types. Error bars show $\pm 1$ standard deviation across $5$ folds.}
+    \caption{Edge-probe F1 score from $5$-fold cross-validation on the vanvliet dataset for the same five feature types as in Figure~\ref{fig:app_edge_bal}. Error bars show $\pm 1$ standard deviation across the $5$ folds; the corresponding numbers are given in Table~\ref{tab:app_edge}.}
     \label{fig:app_edge_f1}
 \end{figure}
 
@@ -94,7 +140,7 @@ CNN NT-Xent (128D) & $0.703 \pm 0.056$ & $0.289 \pm 0.127$ \\
 CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \bottomrule
 \end{tabular}
-\caption{Edge probing results across feature types. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
+\caption{Edge probing results across feature types from $5$-fold cross-validation on the vanvliet dataset. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
 \label{tab:app_edge}
 \end{table}
 
@@ -105,7 +151,7 @@ We provide additional benchmarking results for sparse attention variants. Figure
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{sparse_attention_speed.pdf}
-    \caption{Attention forward time as a function of sequence length $N$. The shaded region indicates the real dataset range ($N \approx 200$--$300$).}
+    \caption{Attention forward time as a function of sequence length $N$. The per-sample cell counts $N$ occurring in the vanvliet and DeepCell datasets are characterised in Section~\ref{sec:dataset_stats}; no dataset range is shaded in the figure.}
     \label{fig:app_sp_speed}
 \end{figure}
 
@@ -123,7 +169,7 @@ We provide additional pipeline profiling results. Figure~\ref{fig:app_pipeline} 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{pipeline_breakdown.pdf}
-    \caption{Training pipeline time breakdown at real dataset scale. The attention mechanism constitutes a small fraction of total training time.}
+    \caption{Training pipeline time breakdown at the sequence lengths occurring in the datasets analysed in this work (vanvliet and DeepCell; see Section~\ref{sec:dataset_stats}). The attention mechanism constitutes a small fraction of total training time at this scale.}
     \label{fig:app_pipeline}
 \end{figure}
 
@@ -140,7 +186,7 @@ We conducted all attention benchmarks and training runs on the vanvliet dataset 
 
 \section{Reproducibility}
 
-We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document. All training runs used a fixed random seed of $42$ and identical hyperparameters across all variants (we verified that $60$ of $63$ configuration parameters are identical). The code is available at
+We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document. All training runs used a fixed seed of $42$, with one model per $K$ configuration. The code is available at
 \begin{raggedright}
 \url{https://github.com/lest161c/bench-transformer-cell-tracking}
 \end{raggedright}

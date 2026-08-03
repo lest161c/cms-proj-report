@@ -5,11 +5,17 @@
 \subsection{Which Sparse Attention Architecture is Best for Cell Tracking?}
 
 We evaluate each architecture against the functional requirements of Trackastra-style
-cell tracking (Gallusser \& Weigert, ECCV 2024): (i)~spatial locality enforcement --- cells
-only interact within a biologically meaningful cutoff radius $d_{\max}$, (ii)~handling of
-$N \approx 200$--$300$ cells per frame in typical microscopy videos, scaling to $N \approx 8000$
-for high-throughput imaging, (iii)~bidirectional (non-causal) self/cross-attention in an
-encoder-decoder transformer, and (iv)~compatibility with fp16 FlashAttention for training
+cell tracking~\cite{gallusser2024trackastra}. First, sparse attention must enforce
+spatial locality: cells should only interact within a biologically meaningful cutoff
+radius $d_{\max}$. Second, it must handle the cell counts $N$ that arise in the datasets
+analysed in this report---vanvliet~\cite{vanvliet2018} and deepcell~\cite{schwartz2023}---which
+we characterize statistically in Section~\ref{sec:dataset_stats}. In the vanvliet training
+data, four-frame windows contain a median of $62$ and a mean of roughly $166$ cells per
+sample ($9.3\%$ of samples exceed $N>500$), and the $320\times320$ crop applied during
+training lowers the mean to roughly $87$; beyond this, the architecture must also scale to
+the $N \geq 2048$ range benchmarked in this work for high-throughput screening. Third, it
+must provide bidirectional (non-causal) self/cross-attention in an encoder-decoder
+transformer. Fourth, it must remain compatible with fp16 FlashAttention for training
 throughput.
 
 \paragraph{Dense FlashAttention (Section~\ref{sec:attn_flash}).}
@@ -24,69 +30,74 @@ than local cell-identity features. We therefore reject dense FlashAttention for 
 spatial structure.
 
 \paragraph{NSA (Section~\ref{sec:attn_nsa}).}
-NSA's compression, selection, and sliding window pipeline is optimized for autoregressive
-LLM decoding with 64k+ token contexts. At the $N = 200$--$8000$ scale of cell tracking,
-compression overhead dominates: at $N=512$, NSA is 29$\times$ slower than dense FlashAttention
-and 12$\times$ slower than mask-KNN sparse attention. NSA OOMs at $N=8192$ for $K \geq 4$
-(gather-KNN survives to $K=16$). The bidirectional attention requirement further conflicts
-with NSA's causal design. We therefore reject NSA as architecturally mismatched to the
-domain.
+NSA's compression, selection, and sliding-window pipeline is optimized for autoregressive
+LLM decoding with 64k+ token contexts. At the sequence lengths that arise in cell
+tracking (Section~\ref{sec:dataset_stats}), the compression overhead dominates: across
+all measured $N$, NSA was 13--36$\times$ slower than the fastest sparse variant, and it
+ran out of memory at $N=8192$ for $K \geq 4$. The bidirectional (non-causal) attention
+requirement further conflicts with NSA's causal design. We therefore reject NSA as
+architecturally mismatched to the domain.
 
 \paragraph{Gather-KNN versus Mask-KNN.}
-Two KNN-based sparse attention approaches exist, each with complementary strengths.
-Mask-KNN (Section~\ref{sec:attn_gather_knn}) constructs a sparse $N \times N$ Boolean mask
-via scatter-based operations (11\,$\mu$s) and runs a single SDPA call on the native
-$(B, n_H, N, d_h)$ tensor shape. At $N \leq 512$, it is 3--8$\times$ faster than
-gather-KNN. The explicit attention mask forces the memory-efficient SDPA backend rather
-than FlashAttention, and the $N \times N$ Boolean mask scales as $\mathcal{O}(N^2)$.
-We have validated output equivalence with gather-KNN (see below), so mask-KNN inherits
-gather-KNN's proven TRA/AOGM scores (0.9972/37.7) without retraining.
-Gather-KNN (Section~\ref{sec:attn_gather_knn}) gathers $K_{\text{sel}}, V_{\text{sel}}$
-into $(B, n_H, N, k, d_h)$ tensors and runs FlashAttention without any mask. It incurs
-44\% gather/reshape overhead, making it slower at $N \leq 512$. However, it is
-FlashAttention-compatible and scales to $N=8192$ (where dense OOMs at $L=4$). Its
-real-data validation ($K=16$: TRA 0.9972, AOGM 37.7) now extends to mask-KNN via the
-proven equivalence.
-This creates a regime-dependent tradeoff: at $N < 512$, mask-KNN is faster and inherits
-gather-KNN's validated accuracy; at $N \geq 2048$, gather-KNN is FlashAttention-compatible
-and avoids $\mathcal{O}(N^2)$ memory.
+Both KNN variants realize the same sparse pattern---attend only to the $K$ nearest
+cells---but through different mechanisms, whose mathematical formulation is given in
+Section~\ref{sec:attn_math}: mask-KNN scatters the neighborhood into an $N \times N$
+Boolean mask and runs a single SDPA call on the native tensor shape, whereas gather-KNN
+indexes the $K$ nearest keys and values per query and runs FlashAttention on the gathered
+tensors. The choice between them is driven by the operating regime rather than by a
+global ranking. At $N \leq 512$, mask-KNN is 3--8$\times$ faster than gather-KNN, because
+it avoids the 44\% indexed-gather and reshape overhead that dominates the gather variant
+at small $N$; since its output is numerically equivalent to gather-KNN's
+(Section~8.4), the comparison at small $N$ reduces to speed alone, not accuracy. At
+$N \geq 2048$, in contrast, mask-KNN's explicit mask forces the memory-efficient SDPA
+backend and materializes $\mathcal{O}(N^2)$ memory, so gather-KNN---FlashAttention-
+compatible and $\mathcal{O}(N K)$ in memory---is the only sparse variant with benchmark
+data in this regime.
 
 \paragraph{Decision.}
-We select Mask-KNN sparse attention with $K=16$ as the recommended architecture for
-$N \leq 512$, where it is 3--8$\times$ faster than gather-KNN and output-equivalence has
-been proven. The speed advantage is substantial: at $N=256$, mask-KNN forward is
-97\,$\mu$s versus gather-KNN's 1033\,$\mu$s --- a 7.85$\times$ speedup, and at $N=512$
-this reaches 7.99$\times$. The scatter-based mask construction is 10$\times$ cheaper than
-the indexed gather overhead. Mask-KNN is 2.1$\times$ slower than dense FlashAttention but
-3.1$\times$ faster than the original dense-masked baseline with pairwise distance masking.
-For the large-$N$ regime, mask-KNN has only been measured at $N \leq 512$; the
-$\mathcal{O}(N^2)$ Boolean mask has not been tested at $N \geq 2048$. Gather-KNN is the
-only variant with benchmark data at scale: it avoids OOM at $N=8192, L=4$ where dense
-attention fails, and achieves 6$\times$ speedup over dense at $N=8192$ ($K=4$). Whether
-mask-KNN's scatter-based mask construction remains viable at $N \geq 2048$ is an open
-question for future benchmarking.
+For the small-$N$ regime ($N \leq 512$), which covers the large majority of samples in the
+vanvliet training data (Section~\ref{sec:dataset_stats}), we recommend mask-KNN sparse
+attention with $K=16$: it is 3--8$\times$ faster than gather-KNN, and because numerical
+equivalence to gather-KNN has been established (Section~8.4), it inherits gather-KNN's
+validated tracking accuracy at $K=16$ (TRA 0.9972, AOGM 37.7; single seed,
+Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq 2048$), mask-KNN was
+measured only up to $N=512$; its $\mathcal{O}(N^2)$ Boolean mask scales quadratically in
+memory, and it was never benchmarked at scale because no VRAM/RAM budget was allocated for
+such a run (the H100 was available, but the benchmark was not executed)
+\pending{a mask-KNN benchmark at $N \geq 2048$ (e.g.\ $N \in \{2048, 8192\}$, $K \in
+\{4, 16\}$) to determine whether the scatter-based mask construction and its
+$\mathcal{O}(N^2)$ memory remain viable at scale}. Gather-KNN is therefore the only
+FlashAttention-compatible sparse variant with measured data at $N \geq 2048$: it avoids
+the out-of-memory failure of the dense baseline at $N=8192$ ($L=4$) and achieves a
+5.9$\times$ speedup over the masked dense baseline at $N=8192$ ($K=4$), with a
+385\,MB footprint versus out-of-memory for the dense baseline.
 
 \paragraph{Equivalence validation.}
-We validated the output equivalence of mask-KNN and gather-KNN with a dedicated script
-testing 18 configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, 3 seeds each)
-in float16 on CUDA. Output cosine similarity is 0.9995--1.0010, forward max
-$|\Delta| < 5 \cdot 10^{-4}$, and gradient relative error $< 8 \cdot 10^{-4}$ across
-all parameters with significant gradient norms. Mask-KNN and gather-KNN are therefore
-equivalent in both forward and backward passes (modulo float16 SDPA kernel rounding),
-and mask-KNN inherits gather-KNN's TRA 0.9972 and AOGM 37.7 without retraining.
-The validation procedure required only 2 GPU-minutes versus 600+ GPU-minutes for full
-training --- a 300$\times$ reduction in experimental cost. Importantly, KNN indices must
-be unique per query (as real KNN via nearest-neighbor selection guarantees); random
-indices with duplicates would cause false divergence since the mask approach correctly
-deduplicates while gather-KNN double-counts.
+Numerical equivalence between mask-KNN and gather-KNN was established in Section~8.4:
+across 18 configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16
+on CUDA) the two implementations agree in both the forward and backward passes up to
+float16 SDPA kernel rounding, at a cost of roughly 2 GPU-minutes rather than the
+600+ GPU-minutes a full training run would require. The full numerical details are
+reported there; here we rely only on the consequence that tracking accuracy established
+for one variant transfers to the other.
 
-\paragraph{Caveat.}
-At the real dataset scale ($N \approx 200$--$300$), the attention mechanism is a
-negligible fraction of total training time (1.62\,min/epoch identical across all $K$,
-Section~\ref{sec:eval_convergence}). The speedup from any sparse attention variant only
-materializes at $N \geq 2048$, which occurs in high-throughput screening or multi-well
-plate imaging. For current practice, the primary value of sparse attention is
-\emph{regularization} (better convergence and generalization), not throughput. The KNN
-precomputation cost (pairwise distance computation and nearest-neighbor selection per
-frame, $\mathcal{O}(N^2 d_{\text{coord}})$) is not included in our benchmarks and
-represents a practical overhead for all KNN-based variants.
+\paragraph{Practical impact: when do the speedups materialize?}
+At the cell counts that dominate the vanvliet training data---median $62$, mean roughly
+$166$ cells per four-frame window, and roughly $87$ after cropping
+(Section~\ref{sec:dataset_stats})---the attention mechanism occupies only a negligible
+fraction of the total training time: all five KNN configurations trained at
+1.62--1.64\,min/epoch, identical across all $K$ (Section~\ref{sec:eval_convergence}).
+The total training-time speedup obtained from the sparse attention choice is therefore
+negligible at this scale; the throughput advantages of the sparse variants materialize
+only at $N \geq 2048$, a regime that occurs in high-throughput screening or multi-well
+plate imaging but not in the vanvliet or deepcell datasets analysed here. At dataset
+scale, the primary value of sparse attention is therefore not throughput: training with
+the $K$ nearest neighbours performs as well as the full dense baseline in tracking
+accuracy, which is consistent with---but does not prove---a mild regularizing effect of
+restricting attention to a fixed number of neighbors
+\pending{a controlled experiment to test whether the KNN neighborhood size acts as a
+regularizer (e.g.\ convergence and generalization across $K$ under multiple seeds),
+rather than a throughput mechanism}. Finally, the KNN precomputation cost (pairwise
+distance computation and nearest-neighbor selection per frame,
+$\mathcal{O}(N^2 d_{\text{coord}})$) is not included in our benchmarks and represents a
+practical overhead for all KNN-based variants.
