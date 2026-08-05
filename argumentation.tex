@@ -61,14 +61,12 @@ vanvliet training data (Section~\ref{sec:dataset_stats}), we recommend mask-KNN 
 attention with $K=16$: it is 3--8$\times$ faster than gather-KNN, and because numerical
 equivalence to gather-KNN has been established (Section~\ref{sec:equiv_val}), it inherits gather-KNN's
 validated tracking accuracy at $K=16$ (TRA 0.9972, AOGM 37.7; single seed,
-Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq 2048$), mask-KNN was
-measured only up to $N=512$; its $\mathcal{O}(N^2)$ Boolean mask scales quadratically in
-memory, and it was never benchmarked at scale because no VRAM/RAM budget was allocated for
-such a run (the H100 was available, but the benchmark was not executed)
-\pending{a mask-KNN benchmark at $N \geq 2048$ (e.g.\ $N \in \{2048, 8192\}$, $K \in
-\{4, 16\}$) to determine whether the scatter-based mask construction and its
-$\mathcal{O}(N^2)$ memory remain viable at scale}. Gather-KNN is therefore the only
-FlashAttention-compatible sparse variant with measured data at $N \geq 2048$: it avoids
+Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq 2048$), mask-KNN
+was benchmarked up to $N=8192$: at $K=4$ it remains the faster sparse variant up to $N=4096$
+($1.4$\,ms/$37$\,MB at $N=2048$, $5.2$\,ms/$138$\,MB at $N=4096$), but at $N=8192$ its
+$\mathcal{O}(N^2)$ Boolean mask and scatter overhead dominate ($24.9$\,ms, $532$\,MB versus
+$12.2$\,ms/$60$\,MB for gather-KNN). Gather-KNN is therefore the FlashAttention-compatible
+sparse variant of choice at the largest measured scale: it avoids
 the out-of-memory failure of the dense baseline at $N=8192$ ($L=4$) and achieves a
 5.9$\times$ speedup over the masked dense baseline at $N=8192$ ($K=4$), with a
 385\,MB footprint versus out-of-memory for the dense baseline.
