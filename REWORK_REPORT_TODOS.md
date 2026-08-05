@@ -2,20 +2,28 @@
 
 Tracked rework of the report based on `remarks_on_report.md`.
 
-## Status (2026-08-03)
+## Status (2026-08-05)
 
 All `[TEXT]` and `[INVESTIGATE]` items in sections 1–13 are **done**: the report was
 reworked by worker agents in two parallel batches (abstract/introduction/background/
 methodology/math/implementation, then evaluation/argumentation/conclusion/appendix),
 each edit verified against `REWORK_RESEARCH_NOTES.md` and checked by the coordinator
-(clean `latexmk` build, 39 pages, no undefined refs/citations, no overfull boxes).
-Remaining open items are exclusively `[DATA-MISSING]` (section 14 experiments) and
-figure-regeneration work, which are flagged **inline in the report** with the
-`\pending{...}` convention (18 markers). `\pending{}` markers and their rationale are
-itemised per file in the section checkboxes above. Before final submission, resolve
-every `\pending{}` (see main.tex) — most require the future experiments listed in
-section 14 or figure regeneration (see `REWORK_RESEARCH_NOTES.md` §6 for generator
-commands).
+(clean `latexmk` build, no undefined refs/citations, no overfull boxes).
+
+Follow-up (2026-08-05): all **locally-resolvable** `\pending{}` markers were resolved
+against measured data — mask-KNN at N≥2048 (from `benchmark_attn/results/full_bench_a500.csv`),
+the SSL augmentation ranges (verified against `cnn_ssl.py` "strong" distortion level),
+the pretraining duration/fine-tune schedule (labbook 2026-06-01 identity-BCE result,
+1000 pretrain steps / 10% labels / 100 epochs), and the profiler configuration
+(`profiler_out/profile_gather_results.json`, sparse gather, N∈{128,256,512}, K=16).
+Report builds clean at 42 pages.
+
+Remaining open items are exclusively `[DATA-MISSING]` (section 14 experiments, all
+cluster-dependent) and figure-regeneration work, which are flagged **inline in the
+report** with the `\pending{...}` convention. Before final submission, resolve every
+remaining `\pending{}` (see main.tex) — the DeepCell statistics, the KNN-as-regularizer
+controlled experiment, the regenerated speed-vs-N figure, and the figure-caption/appendix
+items require the cluster (multi-seed K-sweep, DeepCell eval) or figure regeneration.
 
 ## Legend
 
