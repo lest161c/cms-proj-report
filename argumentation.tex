@@ -56,20 +56,19 @@ compatible and $\mathcal{O}(N K)$ in memory---is the only sparse variant with be
 data in this regime.
 
 \paragraph{Decision.}
-For the small-$N$ regime ($N \leq 512$), which covers the large majority of samples in the
-vanvliet training data (Section~\ref{sec:dataset_stats}), we recommend mask-KNN sparse
-attention with $K=16$: it is 3--8$\times$ faster than gather-KNN, and because numerical
-equivalence to gather-KNN has been established (Section~\ref{sec:equiv_val}), it inherits gather-KNN's
-validated tracking accuracy at $K=16$ (TRA 0.9972, AOGM 37.7; single seed,
-Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq 2048$), mask-KNN
-was benchmarked up to $N=8192$: at $K=4$ it remains the faster sparse variant up to $N=4096$
-($1.4$\,ms/$37$\,MB at $N=2048$, $5.2$\,ms/$138$\,MB at $N=4096$), but at $N=8192$ its
-$\mathcal{O}(N^2)$ Boolean mask and scatter overhead dominate ($24.9$\,ms, $532$\,MB versus
-$12.2$\,ms/$60$\,MB for gather-KNN). Gather-KNN is therefore the FlashAttention-compatible
-sparse variant of choice at the largest measured scale: it avoids
-the out-of-memory failure of the dense baseline at $N=8192$ ($L=4$) and achieves a
-5.9$\times$ speedup over the masked dense baseline at $N=8192$ ($K=4$), with a
-385\,MB footprint versus out-of-memory for the dense baseline.
+At the cell counts that dominate the vanvliet training data (median $62$, mean roughly $166$
+cells per four-frame window, Section~\ref{sec:dataset_stats}), the corrected benchmark shows
+that dense masked attention (CachedDistAttention, pre-computed $\texttt{dist\_2d}$) is
+$1.7\times$ faster than mask-KNN sparse attention at $N \approx 140$. The crossover where
+sparse becomes faster is at $N \approx 4000$, well above the cell-tracking scale. We
+therefore recommend dense masked attention with CachedDistAttention as the default
+architecture for cell tracking: it is faster than mask-KNN at all $N \leq 2048$ and
+inherits the validated tracking accuracy of the Trackastra baseline (TRA $0.9963$, AOGM $51.0$;
+single seed, Figure~\ref{fig:tra_aogm}). For the large-$N$ regime ($N \geq 2048$), mask-KNN
+was benchmarked up to $N=8192$ with the corrected harness: at $N=8192$ mask-KNN K=4
+($2.914$\,ms/$1049$\,MB) becomes $1.75\times$ faster than dense masked ($5.113$\,ms/$1487$\,MB),
+while gather-KNN K=4 ($2.268$\,ms/$269$\,MB) is $2.25\times$ faster---but at the cell counts of
+the vanvliet dataset, this crossover is not reached.
 
 \paragraph{Equivalence validation.}
 Numerical equivalence between mask-KNN and gather-KNN was established in Section~\ref{sec:equiv_val}:
@@ -87,16 +86,23 @@ $166$ cells per four-frame window, and roughly $87$ after cropping
 fraction of the total training time: all five KNN configurations trained at
 1.62--1.64\,min/epoch, identical across all $K$ (Section~\ref{sec:eval_convergence}).
 The total training-time speedup obtained from the sparse attention choice is therefore
-negligible at this scale; the throughput advantages of the sparse variants materialize
-only at $N \geq 2048$, a regime that occurs in high-throughput screening or multi-well
-plate imaging but not in the vanvliet or deepcell datasets analysed here. At dataset
-scale, the primary value of sparse attention is therefore not throughput: training with
-the $K$ nearest neighbours performs as well as the full dense baseline in tracking
+negligible at this scale. The corrected benchmark (using CachedDistAttention and
+including KNN index cost in timing) confirms this: at $N \approx 140$, dense masked
+attention is $1.7\times$ faster than mask-KNN sparse attention, so sparse attention
+is strictly slower at the cell-tracking scale. The throughput advantages of the sparse
+variants materialize only at $N \geq 4096$, a regime that occurs in high-throughput
+screening or multi-well plate imaging but not in the vanvliet or deepcell datasets
+analysed here. At dataset scale, the primary value of sparse attention is therefore
+not throughput but rather the question of whether the $\mathcal{O}(N^2)$ memory footprint
+of dense attention becomes prohibitive---and at $N \leq 2048$ it does not. Training
+with the $K$ nearest neighbours performs as well as the full dense baseline in tracking
 accuracy, which is consistent with---but does not prove---a mild regularizing effect of
 restricting attention to a fixed number of neighbors
 \pending{a controlled experiment to test whether the KNN neighborhood size acts as a
 regularizer (e.g.\ convergence and generalization across $K$ under multiple seeds),
 rather than a throughput mechanism}. Finally, the KNN precomputation cost (pairwise
 distance computation and nearest-neighbor selection per frame,
-$\mathcal{O}(N^2 d_{\text{coord}})$) is not included in our benchmarks and represents a
-practical overhead for all KNN-based variants.
+$\mathcal{O}(N^2 d_{\text{coord}})$) is included in our corrected benchmarks and
+represents a practical overhead for all KNN-based variants; the cost is amortized
+over all attention layers in CachedDistAttention, but for sparse attention it is
+recomputed per layer because the KNN index cannot be reused across the $12$ layers.
