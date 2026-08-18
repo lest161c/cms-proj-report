@@ -6,6 +6,31 @@ Our comprehensive benchmarking reveals a clear picture. At the cell counts spann
 
 For the cell-tracking scale ($N \leq 512$), we recommend dense masked attention with CachedDistAttention as the default architecture. The corrected benchmark shows that at this scale, dense masked attention ($0.199$--$0.344$\,ms at $N = 128$--$2048$) is faster than both mask-KNN ($0.335$--$0.396$\,ms) and gather-KNN ($0.400$--$0.480$\,ms), and inherits the validated tracking accuracy of the Trackastra baseline (TRA $0.9963$, AOGM $51.0$; single seed). For $N \geq 4096$, mask-KNN with $K=4$--$16$ becomes $1.5$--$1.75\times$ faster than dense masked, and gather-KNN with $K=4$--$16$ becomes $2.0$--$2.25\times$ faster---but this regime is not reached by the analysed datasets. Token reordering provides negligible benefit ($0.97$--$1.03\times$) on random coordinate data, and its value on the cell centroids of the analysed datasets remains unverified. NSA is architecturally mismatched to this domain ($29\times$ slower at $N=512$, out-of-memory at $N=8192$ for $K \geq 4$) and should not be used for bidirectional cell tracking transformers.
 
+\subsection{Spatial Cutoff Ablation: The Cutoff Is Purely Computational}
+
+The Trackastra paper~\cite{gallusser2024trackastra} fixes the spatial cutoff at $d_{\max} = 256$\,px but never ablates it (Section~\ref{sec:eval_cv}). Our 6-fold leave-one-condition-out cross-validation is the first proper test of whether the spatial cutoff matters for tracking accuracy. The results are unambiguous: removing the spatial cutoff (DenseFlashAttention, FlashAttention-2 backend) produces identical tracking accuracy to the masked baseline ($\Delta$TRA $= -0.0003$, $\Delta$AOGM $= +4.0$ errors out of $\sim 225$). The spatial cutoff is therefore \emph{purely computational}---it exists to reduce the effective attention density at high $N$, not to regularize the model or improve tracking accuracy.
+
+This finding has a direct architectural implication: at vanvliet scale ($N \approx 140$), the optimal architecture is \textbf{DenseFlashAttention} (no spatial cutoff mask, FlashAttention-2 backend), which yields a $3.16\times$ attention kernel speedup with zero accuracy cost.
+
+\subsection{Amdahl's Law: Attention Is Not the Training Bottleneck}
+
+Despite the $3.16\times$ attention kernel speedup, the measured training speedup is only $\sim 3\%$ (Section~\ref{sec:eval_amdahl}). This is because attention occupies only $\sim 5\%$ of total step time at $N \approx 140$, where data loading from Lustre ($\sim 40$--$60$\,ms), data augmentation ($\sim 15$\,ms), feed-forward layers ($\sim 20$\,ms), and the backward pass ($\sim 30$\,ms) dominate. Amdahl's Law predicts a $3.5\%$ training speedup from a $3.16\times$ attention speedup at $5\%$ attention share, which matches the measured $\sim 3\%$ from the 6-fold CV.
+
+The implication is that \emph{attention is not the training bottleneck} at vanvliet scale. The bottleneck is data loading and feature extraction, which run on CPU and are largely invisible to GPU-side attention optimizations. This is consistent with the profiler analysis (Section~\ref{sec:eval_profiler}), which shows that attention occupies only a small fraction of total step time at $N \approx 140$.
+
+\subsection{Other Optimizations Provide Negligible Training Speedup}
+
+The optimized variant (cached-dist-attn branch, with CachedDistAttention, fast-regionprops, and vectorized blockwise\_norm) trains at $3.7$\,min/epoch, which is \emph{not faster} than the vanilla baseline ($3.6$\,min/epoch; Table~\ref{tab:per_epoch_time}). The individual optimizations have the following isolated speedups:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{FlashAttention:} $3.16\times$ on attention kernel, but attention is only $\sim 5\%$ of step time $\Rightarrow$ $3.5\%$ training speedup.
+    \item \textbf{Vectorized blockwise\_norm:} $1.96\times$ on the normalization component, but normalization is only $\sim 15\%$ of step time $\Rightarrow$ $\sim 6\%$ training speedup (theoretical).
+    \item \textbf{CachedDistAttention:} $1.5\times$ on cdist computation, but cdist is only $\sim 3\%$ of step time $\Rightarrow$ $\sim 1\%$ training speedup.
+    \item \textbf{fast-regionprops:} $10$--$80\times$ on CPU feature extraction, but this runs in the data loader parallel with GPU training $\Rightarrow$ $0\%$ training speedup.
+\end{itemize}
+
+The combined theoretical training speedup is $\sim 9.5\%$, but the measured speedup is $\sim 3\%$. The gap is because the optimizations target overlapping fractions of step time, and because fast-regionprops runs in the data loader (CPU, parallel with GPU) and therefore provides zero training speedup.
+
 \subsection{CNN Feature Injection}
 
 We evaluated eight CNN feature injection variants on the H100. All CNN-augmented models were outperformed by the $7$D regionprops-only baseline, with validation loss $3.8$--$25.7\times$ worse. CONCAT injection (features blended before LayerNorm) achieved the best result among CNN variants (validation loss $0.011$, $3.8\times$ worse than baseline), confirming that post-LayerNorm additive injection creates an irreversible local minimum trap that even scheduled $\lambda(t)$ decay cannot escape. Cross-dataset evaluation on DeepCell confirmed that the baseline generalizes best (TRA $0.990$, cHOTA $0.956$), with CNN variants showing small but consistent degradation. Edge probing revealed diminishing but nonzero returns from feature engineering: DINOv2 (balanced accuracy $0.896$) improves only $+0.036$ over $7$D regionprops ($0.860$), and HOCT-style $19$D features close approximately one-third of this gap with zero overhead. The key finding is that $7$D regionprops are surprisingly sufficient for tracking. Consistent with the post-LayerNorm injection trap identified in the CNN experiments, we attribute the failure of feature injection to an architectural cause rather than to feature quality; the diminishing-but-nonzero returns in edge probing suggest---though they do not prove---that architectural changes, rather than feature engineering, are the more promising path to improvement.

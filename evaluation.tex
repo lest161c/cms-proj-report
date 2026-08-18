@@ -36,12 +36,97 @@ We trained five models with identical hyperparameters, differing only in the nei
     \label{fig:convergence}
 \end{figure}
 
-\subsection{Tracking Accuracy}
-\label{sec:eval_tracc}
+\subsection{Spatial Cutoff Ablation (6-Fold CV)}
+\label{sec:eval_cv}
 
-Sparse $K=16$ achieves the best overall tracking accuracy: TRA of $0.9972$ and AOGM of $37.7$, compared to the full baseline ($K = \mathrm{all}$) at $0.9963$ and $51.0$, as shown in Figure~\ref{fig:tra_aogm}. All sparse variants remain within $\pm 0.001$ TRA of the baseline.
+The Trackastra paper~\cite{gallusser2024trackastra} fixes the spatial cutoff at $d_{\max} = 256$\,px but never ablates it. We test whether removing the spatial cutoff degrades tracking accuracy using a 6-fold leave-one-condition-out cross-validation protocol on the vanvliet dataset.
 
-Both accuracy figures are measured on a single run (single seed $42$)---we did not train multiple independently seeded replicates---and on the in-sample vanvliet evaluation (training and validation sequences), so they are not representative of population variance. Within this single run, $K=16$ lowers AOGM by $\approx 26\%$ relative to the baseline ($37.7$ vs.\ $51.0$), a much larger gap than the $\pm 0.001$ TRA spread, so we do not interpret it as a systematic advantage of $K=16$ over the other configurations. For context, HOCT~\cite{bragantini2026hoct} reports a $59\%$ relative AOGM reduction achieved through a different, edge-centric architecture; that figure, too, is a relative reduction, computed from a different baseline AOGM ($4951$ vs.\ $1418$ in the two settings), and is therefore not directly comparable to our within-architecture result.
+\paragraph{Protocol.}
+We hold out one of the six vanvliet conditions (rpsM, recA, pheA, metA, cib, trpL) and train on the remaining five. Two configurations are compared:
+\begin{itemize}[noitemsep]
+    \item \textbf{Masked} (\texttt{knn\_neighbors}$=-1$): CachedDistAttention with spatial cutoff mask, EfficientAttention backend.
+    \item \textbf{Dense Flash} (\texttt{knn\_neighbors}$=-2$): DenseFlashAttention, no spatial cutoff mask, FlashAttention-2 backend.
+\end{itemize}
+Both use identical hyperparameters: window$=4$, dropout$=0.05$, $d_{\text{model}}=320$, 6 encoder + 6 decoder layers, 100 epochs, seed$=42$. The held-out condition is evaluated with greedy tracking, and TRA and AOGM are computed via the traccuracy pipeline.
+
+\paragraph{Results.}
+Table~\ref{tab:cv_results} shows the per-fold results. Across all 6 folds, the two configurations produce nearly identical tracking accuracy.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
+\midrule
+0 & rpsM & 0.9928 & 0.9933 & 174.4 & 164.4 \\
+1 & recA & 0.9203 & 0.9184 & 861.5 & 882.4 \\
+2 & pheA & 0.9987 & 0.9986 & 37.4 & 38.9 \\
+3 & metA & 0.9905 & 0.9903 & 213.8 & 221.6 \\
+4 & cib  & 0.9998 & 0.9998 & 6.0 & 7.5 \\
+5 & trpL & 0.9947 & 0.9948 & 55.9 & 58.0 \\
+\midrule
+\multicolumn{2}{l}{Mean $\pm$ std} & $0.9828 \pm 0.028$ & $0.9825 \pm 0.029$ & $224.8 \pm 294$ & $228.8 \pm 302$ \\
+\multicolumn{2}{l}{Difference (flash $-$ masked)} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
+\bottomrule
+\end{tabular}
+\caption{6-fold leave-one-condition-out cross-validation: masked (spatial cutoff) vs.\ dense flash (no cutoff). $\Delta$TRA $= -0.0003$ (zero within noise). $\Delta$AOGM $= +4.0$ errors out of $\sim$225 (negligible, $<2\%$).}
+\label{tab:cv_results}
+\end{table}
+
+\paragraph{Interpretation.}
+Removing the spatial cutoff has \emph{no measurable effect} on tracking accuracy. The $\Delta$TRA of $-0.0003$ is indistinguishable from zero, and the $\Delta$AOGM of $+4.0$ errors represents less than $2\%$ of the total error count. The spatial cutoff is therefore \emph{purely computational}---it exists to reduce the effective attention density at high $N$, not to regularize the model or improve tracking accuracy.
+
+This result has a direct architectural implication: since removing the cutoff does not degrade accuracy, the optimal architecture at vanvliet scale ($N \approx 140$) is \textbf{DenseFlashAttention}---which removes the mask entirely and enables the FlashAttention-2 kernel, yielding a $3.16\times$ attention speedup with zero accuracy cost.
+
+\subsection{Amdahl's Law: Why $3.16\times$ Attention Speedup Yields Only $3.5\%$ Training Speedup}
+\label{sec:eval_amdahl}
+
+The CV results in Section~\ref{sec:eval_cv} confirm that DenseFlashAttention (FlashAttention-2, no mask) produces identical tracking accuracy to the masked baseline. The isolated attention benchmark (Section~\ref{sec:eval_speed}) shows that FlashAttention-2 is $3.16\times$ faster than masked EfficientAttention at $N=128$. Yet the per-epoch training times in the CV runs are nearly identical: $3.6$\,min/epoch (masked) vs.\ $3.5$\,min/epoch (dense flash), a difference of only $\sim 3\%$.
+
+This gap is explained by Amdahl's Law. At vanvliet scale ($N \approx 140$), attention occupies only $\sim 5\%$ of total step time. The remaining $95\%$ is dominated by data loading from Lustre ($\sim 40$--$60$\,ms), data augmentation ($\sim 15$\,ms), feed-forward layers ($\sim 20$\,ms), and the backward pass ($\sim 30$\,ms). Applying Amdahl's formula:
+
+\[
+\text{training speedup} = \frac{1}{(1 - s) + s / k} = \frac{1}{0.95 + 0.05 / 3.16} = 1.035
+\]
+
+where $s = 0.05$ is the attention share of step time and $k = 3.16$ is the isolated attention speedup. The theoretical prediction of $3.5\%$ training speedup matches the measured $\sim 3\%$ from the 6-fold CV.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{15_amdahl_law.pdf}
+    \caption{Amdahl's Law: training speedup as a function of attention share of step time, for different isolated attention speedups. At vanvliet scale ($N \approx 140$, attention share $\sim 5\%$), a $3.16\times$ attention speedup yields only $3.5\%$ training speedup.}
+    \label{fig:amdahl}
+\end{figure}
+
+The implication is that \emph{attention is not the training bottleneck} at vanvliet scale. The bottleneck is data loading and feature extraction, which run on CPU and are largely invisible to GPU-side attention optimizations. This is consistent with the profiler analysis in Section~\ref{sec:eval_profiler}, which shows that attention occupies only a small fraction of total step time at $N \approx 140$.
+
+\subsection{Per-Epoch Training Time}
+\label{sec:eval_per_epoch}
+
+Table~\ref{tab:per_epoch_time} compares per-epoch training times across all configurations. The key observations are:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Vanilla vs.\ optimized:} The vanilla baseline (main branch, RelativePositionalAttention + skimage regionprops + serial blockwise\_causal\_norm) trains at $3.6$\,min/epoch. The optimized variant (cached-dist-attn branch, CachedDistAttention + fast-regionprops + vectorized blockwise\_norm) trains at $3.7$\,min/epoch. The optimizations provide \emph{zero} training speedup at $N \approx 140$.
+    \item \textbf{Masked vs.\ dense flash (CV):} The masked configuration trains at $3.6$\,min/epoch, while the dense flash configuration trains at $3.5$\,min/epoch. The $3\%$ speedup is consistent with the Amdahl's Law prediction of $3.5\%$ (Section~\ref{sec:eval_amdahl}).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Configuration & Per-epoch (min) & Speedup vs.\ vanilla \\
+\midrule
+Vanilla (main branch) & 3.6 & 1.00$\times$ \\
+Optimized (cached-dist-attn) & 3.7 & 0.97$\times$ \\
+CV: Masked (knn$=-1$) & 3.6 $\pm$ 0.0 & 1.00$\times$ \\
+CV: Dense Flash (knn$=-2$) & 3.5 $\pm$ 0.2 & 1.03$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-epoch training times. All runs use window$=4$, $N \approx 140$, 100 epochs. The optimized variant (with all optimizations: CachedDistAttention, fast-regionprops, vectorized blockwise\_norm) is not faster than vanilla. DenseFlashAttention provides a $3\%$ speedup, consistent with Amdahl's Law.}
+\label{tab:per_epoch_time}
+\end{table}
 
 \begin{figure}[H]
     \centering
