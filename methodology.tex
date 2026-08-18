@@ -15,7 +15,7 @@ We compare six attention architectures in a controlled benchmark:
 \begin{enumerate}
 \item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory for the mask and score matrix. This represents the current Trackastra regime.
 
-\item \textbf{Dense FlashAttention:} Standard SDPA \textit{without} any mask, dispatching to the cuDNN or FlashAttention backend in fp16. This serves as the upper bound on throughput but provides no spatial structure.
+\item \textbf{Dense FlashAttention:} Standard SDPA \textit{without} any mask, dispatching to the FlashAttention-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely. The 6-fold cross-validation (Section~\ref{sec:eval_cv}) confirms it produces identical tracking accuracy to the masked baseline.
 
 \item \textbf{Gather-KNN (V1, V2, V3):} Gathers selected key and value vectors via indexed selection, reshapes to $(B \cdot N, n_H, 1, d_h)$, and runs FlashAttention on $1 \times k$ tensors. V2 adds spatial token reordering for memory locality. V3 adds precomputed cached KNN indices.
 

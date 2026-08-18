@@ -30,8 +30,8 @@ To identify a more efficient alternative, we benchmarked six attention
 architectures across sequence lengths
 $N \in \{128, 256, 512, 1024, 2048, 4096, 8192\}$:
 standard masked SDPA
-(the Trackastra baseline), unmasked FlashAttention-2 (an upper bound on
-throughput), gather-based KNN attention in three variants (V1--V3),
+(the Trackastra baseline), unmasked FlashAttention-2 (the fastest
+variant, made trainable via DenseFlashAttention), gather-based KNN attention in three variants (V1--V3),
 mask-based KNN attention, CachedDistAttention, and Native Sparse
 Attention (NSA). All benchmarks used a head dimension of $d_h = 64$,
 four attention heads, a batch size of one, measuring both forward and
@@ -84,10 +84,14 @@ output as standard SDPA but avoids materializing the $N \times N$ score
 matrix in HBM through online softmax tiling. It achieves $\mathcal{O}(N)$
 HBM usage while preserving $\mathcal{O}(N^2 d_h)$ FLOPs. In our
 benchmarks, FlashAttention-2 was 3.7--15$\times$ faster than the masked
-baseline across all $N$, serving as the practical upper bound on
-attention throughput. However, it provides no spatial locality---every
-token attends to all $N-1$ others---making it unsuitable for cell
-tracking without explicit structural modifications.
+baseline across all $N$. Unlike the masked variants, it dispatches to
+the FlashAttention-2 kernel without any attention mask, avoiding the
+\texttt{check\_for\_attn\_mask} gate that forces fallback to
+EfficientAttention. The DenseFlashAttention configuration
+(\texttt{knn\_neighbors}$=-2$) makes this trainable: the 6-fold
+cross-validation (Section~\ref{sec:eval_cv}) confirms that removing
+the spatial cutoff produces identical tracking accuracy ($\Delta$TRA $= -0.0003$),
+making FlashAttention-2 the optimal attention backend at vanvliet scale.
 
 \paragraph{Gather-based KNN attention (V1--V3).}
 \label{sec:attn_gather_knn}
