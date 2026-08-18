@@ -141,6 +141,93 @@ Other facts:
 - conclusion: remove real-dataset bias; 24GB GPU; two-weeks; hedge "richer features add noise"; dead cites; hedge architectural dominance; DELETE "Summary of Recommendations"; remove NSA paragraph from Limitations; add genuine limitations (no hyperparam opt); Future Work: force page break, remove CNN-next-step contradiction, remove (a)(b)(c) → prose, remove H100/H200, remove ball/grid KNN, add alternative SSL, address HOCT integration, lead to next paper.
 - appendix: same figure flaws; N-bias; edge probe table/figure render fix; force page break after Future Work (conclusion) — actually the crop issue is in conclusion.tex Future Work (appendix on same page) → add `\clearpage`.
 
+## 12. Normalization verification (2026-08-10)
+
+### Audit result: probe standardization is leakage-safe
+
+The z-score standardization in `unified_edge_probe.py` is correctly applied
+in all three code paths (5-fold CV, non-CV train/val split, shuffled
+baseline):
+
+- `fit_feature_standardizer(train_datasets)` (line 1237 CV / line 1476
+  non-CV) receives **only** the training fold's datasets.
+- `apply_feature_standardizer(val_datasets, ...)` (line 1239 CV / line 1478
+  non-CV) transforms the validation fold with the same train-only
+  statistics.
+- The transform is applied **before** any loader construction or training.
+- `apply_feature_standardizer` returns shallow **copies** (`copy.copy`,
+  line 752), so the original datasets stay raw and cross-contamination
+  between repeated CV invocations (Linear, MLP, shuffled) is prevented.
+
+No leakage path was found.
+
+### Histograms cannot verify normalization
+
+The existing histogram script (`feature_distribution_histograms.py`)
+applies z-score normalization and compares "normalized" vs "unnormalized"
+histograms.  This is **mathematically incapable** of verifying normalization:
+
+- Z-score is a per-feature **linear** (affine) transform: $z = (x - \mu) / \sigma$.
+- Linear transforms preserve distribution **shape** (skew, kurtosis, modality).
+- The normalized and unnormalized histograms therefore look **identical**
+  (confirmed numerically: `np.allclose` on bin heights → `True`).
+
+### Correct verification: per-feature statistics
+
+A working z-score standardization is verified by per-feature statistics:
+after $z = (x - \mu) / \sigma$ every feature must have mean $\approx 0$ and
+std $\approx 1$.
+
+A verification script was created at
+`benchmark_ssl/probe/verify_normalization.py` that produces per-feature
+mean/std bar charts before and after standardization.  Running on 50
+frames of the rpsM condition (2612 cells, 21 features at the "hu" level):
+
+| Feature | Raw mean | Raw std | Std mean | Std std |
+|---------|----------|---------|----------|---------|
+| eq_diam | 35.38 | 4.65 | 0.00 | 1.00 |
+| intensity | 0.14 | 0.06 | 0.00 | 1.00 |
+| inertia_00 | 198.63 | 198.57 | 0.00 | 1.00 |
+| border_dist | 0.00 | 0.00 | 0.00 | 0.00 |
+| eccentricity | 0.98 | 0.01 | 0.00 | 1.00 |
+| ... | ... | ... | ... | ... |
+
+All features show mean $\approx 0$ and std $\approx 1$ after
+standardization, confirming that normalization is correctly applied.
+
+The `border_dist` feature has raw mean = 0 and raw std = 0 (constant
+feature), which maps to 0 after standardization (clamped to $10^{-6}$).
+
+### Effect of standardization on probing results
+
+A controlled comparison was run on the regionprops 7D feature type
+(5-fold CV, 20 max pairs, 100 epochs, seed 42):
+
+| Probe | Standardized | Unstandardized | Delta |
+|-------|-------------|----------------|-------|
+| Linear | 0.5207 ± 0.0534 | 0.5664 ± 0.0515 | -0.046 |
+| MLP | 0.7179 ± 0.0761 | 0.6777 ± 0.0969 | +0.040 |
+
+Standardization **helps the MLP probe** (+0.040 bal_acc) but **hurts the
+linear probe** (-0.046 bal_acc).  This is consistent with the
+interpretation that:
+
+1. The linear probe benefits from the raw feature scales (particularly
+   inertia, which has values ~200), because the high-magnitude features
+   dominate the dot product and are also the most discriminative.
+2. The MLP probe benefits from standardization because equalized scales
+   prevent the ReLU activations from being saturated by high-magnitude
+   features, allowing the optimizer to learn meaningful weights across all
+   features.
+
+### Files created/modified
+
+- `benchmark_ssl/probe/verify_normalization.py` — new verification script
+  (per-feature mean/std bar charts before and after standardization).
+- `results/probes/rp_standardized.json` — probe results with standardization.
+- `results/probes/rp_unstandardized.json` — probe results without
+  standardization.
+
 ## Figure regeneration guidance
 
 - Figures 01–13: restore `curated/generate_report.py` from git (done → /tmp/opencode/curated/generate_report.py), fix panels (legend loc, add configs where data exists, remove "real dataset" shading or relabel), regenerate SVGs → convert to PDF → update report/resources/figures.

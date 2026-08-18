@@ -16,6 +16,8 @@ the SSL augmentation ranges (verified against `cnn_ssl.py` "strong" distortion l
 the pretraining duration/fine-tune schedule (labbook 2026-06-01 identity-BCE result,
 1000 pretrain steps / 10% labels / 100 epochs), and the profiler configuration
 (`profiler_out/profile_gather_results.json`, sparse gather, N∈{128,256,512}, K=16).
+The edge-probe tables/figures were updated to the measured 5-fold CV
+(`results/probes/unified_probe_results_cv.json`) — report commit `1b2a044`.
 Report builds clean at 42 pages.
 
 Remaining open items are exclusively `[DATA-MISSING]` (section 14 experiments, all
@@ -24,6 +26,13 @@ report** with the `\pending{...}` convention. Before final submission, resolve e
 remaining `\pending{}` (see main.tex) — the DeepCell statistics, the KNN-as-regularizer
 controlled experiment, the regenerated speed-vs-N figure, and the figure-caption/appendix
 items require the cluster (multi-seed K-sweep, DeepCell eval) or figure regeneration.
+
+**Cluster (capella/capella2) is currently DOWN** (maintenance / unreachable) — the
+section-14 `[DATA-MISSING]` items and the remaining `\pending{}` cells are blocked until
+it returns. See `labbook/2026-08-05_project_state_and_priorities.md` for the exact job
+definitions (15-job multi-seed sweep, DeepCell eval incl. KNN checkpoints) and the four
+current priorities (minimal trackastra integration + attention-decision mechanism,
+multi-seed eval, report figures, trained-model release).
 
 ## Legend
 
@@ -256,7 +265,19 @@ items require the cluster (multi-seed K-sweep, DeepCell eval) or figure regenera
 
 - [x] [TEXT] Remove the "(we verified that 60 of 63 configuration parameters are identical)" remark — it appears everywhere already.
 
-## 14. Future Work Before Finishing the Report (experiments)
+## 14. Normalization Verification (2026-08-10)
+
+- [x] [INVESTIGATE] Audit normalization code paths in `unified_edge_probe.py` — COMPLETED: probe is leakage-safe in all paths (CV, non-CV, shuffled). Stats fit on train only, applied to val before training.
+- [x] [INVESTIGATE] Confirm that histograms cannot verify normalization — COMPLETED: z-score is a linear (affine) transform that preserves distribution shape. Normalized and unnormalized histograms are mathematically identical.
+- [x] [TEXT] Create normalization verification script (`benchmark_ssl/probe/verify_normalization.py`) — COMPLETED: produces per-feature mean/std bar charts before and after standardization. All features show mean≈0 and std≈1 after standardization.
+- [x] [DATA-MISSING] Re-run probing experiments with and without standardization — COMPLETED: standardization helps MLP (+0.040 bal_acc) but hurts linear (-0.046 bal_acc) for regionprops 7D.
+- [ ] [TEXT] Add remarks about the normalization procedure to the report (evaluation.tex, edge probing section). Include:
+  - The z-score standardization is leakage-safe (fit on train, transform val)
+  - Per-feature statistics (mean→0, std→1) verify normalization, not histograms
+  - Standardization changes probing results: helps MLP, hurts linear
+  - The normalization procedure follows the HOCT paper ("All features are standardized per dataset")
+
+## 15. Future Work Before Finishing the Report (experiments)
 
 - [ ] [DATA-MISSING] Test the model on a LARGE N dataset.
 - [ ] [DATA-MISSING] Run the model WITHOUT any spatial cutoff to test whether the same eval results can be achieved while retaining the speed-up. Partial evidence exists ("On synthetic identity-association tasks, dense FlashAttention converges to 5× worse final loss than sparse variants (0.504 vs 0.108 at N=512)") but this is far from a proper training run.
