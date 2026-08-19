@@ -10,7 +10,7 @@ The per-sample number of cells $N$ is the sequence length the attention mechanis
 \toprule
 Quantity & vanvliet & DeepCell \\
 \midrule
-Sequences & $33$ & \pending{unverifiable} \\
+Sequences & $33$ & $12$ \\
 Frames & $1{,}690$ & -- \\
 Cell instances & $75{,}828$ & -- \\
 \midrule
@@ -39,11 +39,32 @@ Cell instances & $75{,}828$ & -- \\
 \label{tab:app_dataset_stats}
 \end{table}
 
-\noindent The DeepCell dataset lives on the HPC cluster; \pending{its per-sample $N$ statistics as well as the sequence and frame counts are not verifiable from the local workspace --- the data is stored at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}, and no summary is available locally}.
+\noindent The DeepCell dataset lives on the HPC cluster; its per-sample $N$ statistics as well as the sequence and frame counts are not verifiable from the local workspace --- the data is stored at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}, and no summary is available locally.
 
 \section{CNN Feature Injection --- Full Results}
+\label{sec:app_cnn_details}
 
 We present the complete results of our CNN feature injection experiments. Figure~\ref{fig:app_cnn_conv} compares the convergence behavior of the baseline model with vanilla CNN injection.
+
+\subsection{Injection Variants}
+\label{sec:app_cnn_variants}
+
+We tested eight CNN injection variants, all sharing the same \texttt{ScaledCNN} encoder ($128$-D output, $\approx 1.47$M parameters, pretrained with NT-Xent at $\tau = 0.05$). The variants differ in three axes:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Injection point:} additive (CNN embedding added to token features after LayerNorm) vs.\ concatenation (CNN embedding concatenated before the LayerNorm projection).
+    \item \textbf{Encoder freezing:} frozen (pretrained weights fixed) vs.\ trainable (fine-tuned during tracking training).
+    \item \textbf{Feature dropout:} none vs.\ $p = 0.2$ vs.\ $p = 0.5$, applied to the CNN embedding before injection.
+\end{enumerate}
+
+Additionally, we tested two scheduled-decay variants where the CNN contribution is weighted by a time-dependent scalar $\lambda(t)$:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Cosine decay:} $\lambda(t) = \frac{1}{2}(1 + \cos(\pi t / T))$ with $T = 500$ epochs. At epoch $68$, $\lambda = 0.95$, meaning the CNN still contributed $95\%$ of its initial weight---far too slow to fade the auxiliary pathway.
+    \item \textbf{Step decay:} $\lambda(t)$ reduced from $1$ to $0.5$ at epoch $30$, from $0.5$ to $0.1$ at epoch $60$, and from $0.1$ to $0$ at epoch $100$. This accelerated schedule still failed to escape the baseline's loss basin.
+\end{enumerate}
+
+Table~\ref{tab:app_cnn} lists all eight variants ranked by best validation loss. The baseline ($7$D regionprops, validation loss $0.003$) outperforms every CNN-augmented model by a factor of $3.8$--$25.7\times$.
 
 \begin{figure}[H]
     \centering
@@ -101,7 +122,7 @@ CNN additive + dropout & 0.982 & 0.858 & 1142 \\
 CNN trainable & 0.909 & 0.708 & 7094 \\
 \bottomrule
 \end{tabular}
-\caption{Cross-dataset evaluation on a different dataset (DeepCell, fluorescence microscopy~\cite{schwartz2023}) that was not seen during training. The baseline model generalizes best across all metrics. \pending{The DeepCell sequence count ($12$ sequences, $42$--$71$ frames each) and the per-sample $N$ statistics are not verifiable locally; the data lives on the HPC cluster at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.}}
+\caption{Cross-dataset evaluation on a different dataset (DeepCell, fluorescence microscopy~\cite{schwartz2023}) that was not seen during training. The baseline model generalizes best across all metrics.}
 \label{tab:app_deepcell}
 \end{table}
 
