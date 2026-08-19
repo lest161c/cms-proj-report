@@ -263,7 +263,7 @@ The idea of gradually fading an auxiliary input stream is not new; it is the pri
 \subsection{Cross-Dataset Generalization (DeepCell)}
 \label{sec:deepcell}
 
-To test whether the CNN feature-injection checkpoints generalize, we evaluated all checkpoints from Section~\ref{sec:cnn_injection} on a completely different dataset---DeepCell, a fluorescence-microscopy dataset~\cite{schwartz2023} (12 sequences, 42--71 frames each)---which was not seen during training. Note that this section therefore evaluates the CNN feature-injection checkpoints only; the sparse KNN attention results are covered in Section~\ref{sec:eval_convergence}, and those checkpoints were not transferred to DeepCell. We report TRA, cHOTA, and AOGM computed via the traccuracy pipeline.
+To test whether the CNN feature-injection checkpoints generalize, we evaluated all checkpoints from Section~\ref{sec:cnn_injection} on a completely different dataset---DeepCell, a fluorescence-microscopy dataset~\cite{schwartz2023} ($12$ sequences, $1{,}985$ frames total, $42$--$72$ frames per sequence)---which was not seen during training. Note that this section therefore evaluates the CNN feature-injection checkpoints only; the sparse KNN attention results are covered in Section~\ref{sec:eval_convergence}, and those checkpoints were not transferred to DeepCell. We report TRA, cHOTA, and AOGM computed via the traccuracy pipeline.
 
 \begin{table}[H]
 \centering

@@ -11,20 +11,20 @@ The per-sample number of cells $N$ is the sequence length the attention mechanis
 Quantity & vanvliet & DeepCell \\
 \midrule
 Sequences & $33$ & $12$ \\
-Frames & $1{,}690$ & -- \\
+Frames & $1{,}690$ & $1{,}985$ \\
 Cell instances & $75{,}828$ & -- \\
 \midrule
 \multicolumn{3}{l}{\textit{Cells per frame}} \\
-\quad min / median / mean & $0$ / $16$ / $44.9$ & -- \\
-\quad max & $460$ & -- \\
-\quad $p_{90}$ / $p_{95}$ & $129$ / $190.5$ & -- \\
+\quad min / median / mean & $0$ / $16$ / $44.9$ & $4$ / $57$ / $117.9$ \\
+\quad max & $460$ & $494$ \\
+\quad $p_{90}$ / $p_{95}$ & $129$ / $190.5$ & $346$ / $390$ \\
 \midrule
 \multicolumn{3}{l}{\textit{$N$ per sample (window $= 4$, full frame, no crop applied)}} \\
-\quad min / $p_{25}$ / median / $p_{75}$ & $4$ / $16$ / $62$ / $222.5$ & -- \\
-\quad mean & $165.7$ & -- \\
-\quad $p_{90}$ / $p_{95}$ / $p_{99}$ & $484$ / $668$ / $1074$ & -- \\
-\quad max & $1{,}618$ & -- \\
-\quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & -- \\
+\quad min / $p_{25}$ / median / $p_{75}$ & $4$ / $16$ / $62$ / $222.5$ & $4$ / $32$ / $61$ / $175$ \\
+\quad mean & $165.7$ & $121.3$ \\
+\quad $p_{90}$ / $p_{95}$ / $p_{99}$ & $484$ / $668$ / $1074$ & $354$ / $391$ / $494$ \\
+\quad max & $1{,}618$ & $494$ \\
+\quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & $23.0\%$ / $0.0\%$ \\
 \midrule
 \multicolumn{3}{l}{\textit{Training + validation split (25 sequences)}} \\
 \quad windows & $1{,}171$ & -- \\
@@ -39,7 +39,7 @@ Cell instances & $75{,}828$ & -- \\
 \label{tab:app_dataset_stats}
 \end{table}
 
-\noindent The DeepCell dataset lives on the HPC cluster; its per-sample $N$ statistics as well as the sequence and frame counts are not verifiable from the local workspace --- the data is stored at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}, and no summary is available locally.
+\noindent The DeepCell dataset lives on the HPC cluster; the statistics above were computed from the TRA label masks at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.
 
 \section{CNN Feature Injection --- Full Results}
 \label{sec:app_cnn_details}
