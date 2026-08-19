@@ -35,132 +35,11 @@ Cell instances & $75{,}828$ & -- \\
 \bottomrule
 \end{tabular}
 }%
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}, summarising the analysis in Section~\ref{sec:dataset_stats}. The number of cells per frame and the per-sample $N$ are heavily right-skewed: colonies start sparse and grow dense over time. The per-sample $N$ rows describe the full-frame windows used in our experiments; no spatial crop is applied during training or evaluation.}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in our experiments; no spatial crop is applied during training or evaluation.}
 \label{tab:app_dataset_stats}
 \end{table}
 
 \noindent The DeepCell dataset lives on the HPC cluster; the statistics above were computed from the TRA label masks at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.
-
-\section{CNN Feature Injection --- Full Results}
-\label{sec:app_cnn_details}
-
-We present the complete results of our CNN feature injection experiments. Figure~\ref{fig:app_cnn_conv} compares the convergence behavior of the baseline model with vanilla CNN injection.
-
-\subsection{Injection Variants}
-\label{sec:app_cnn_variants}
-
-We tested eight CNN injection variants, all sharing the same \texttt{ScaledCNN} encoder ($128$-D output, $\approx 1.47$M parameters, pretrained with NT-Xent at $\tau = 0.05$). The variants differ in three axes:
-
-\begin{enumerate}[noitemsep]
-    \item \textbf{Injection point:} additive (CNN embedding added to token features after LayerNorm) vs.\ concatenation (CNN embedding concatenated before the LayerNorm projection).
-    \item \textbf{Encoder freezing:} frozen (pretrained weights fixed) vs.\ trainable (fine-tuned during tracking training).
-    \item \textbf{Feature dropout:} none vs.\ $p = 0.2$ vs.\ $p = 0.5$, applied to the CNN embedding before injection.
-\end{enumerate}
-
-Additionally, we tested two scheduled-decay variants where the CNN contribution is weighted by a time-dependent scalar $\lambda(t)$:
-
-\begin{enumerate}[noitemsep]
-    \item \textbf{Cosine decay:} $\lambda(t) = \frac{1}{2}(1 + \cos(\pi t / T))$ with $T = 500$ epochs. At epoch $68$, $\lambda = 0.95$, meaning the CNN still contributed $95\%$ of its initial weight---far too slow to fade the auxiliary pathway.
-    \item \textbf{Step decay:} $\lambda(t)$ reduced from $1$ to $0.5$ at epoch $30$, from $0.5$ to $0.1$ at epoch $60$, and from $0.1$ to $0$ at epoch $100$. This accelerated schedule still failed to escape the baseline's loss basin.
-\end{enumerate}
-
-Table~\ref{tab:app_cnn} lists all eight variants ranked by best validation loss. The baseline ($7$D regionprops, validation loss $0.003$) outperforms every CNN-augmented model by a factor of $3.8$--$25.7\times$.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\textwidth]{cnn_convergence.pdf}
-    \caption{Training convergence comparison between the baseline ($7$D regionprops, validation loss $0.003$) and vanilla CNN injection ($0.035$). The CNN helps during early training (epochs $0$--$10$) but stalls, while the baseline continues improving.}
-    \label{fig:app_cnn_conv}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\textwidth]{cnn_variant_ranking.pdf}
-    \caption{Ranking of all CNN injection variants by validation loss. The baseline (dashed line) at $0.003$ outperforms all CNN-augmented variants.}
-    \label{fig:app_cnn_rank}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccc}
-\toprule
-Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
-\midrule
-Baseline (no CNN) & \textbf{0.003} & -- & 152 \\
-CNN CONCAT + dropout $p{=}0.2$ & 0.011 & $3.8\times$ worse & 82 \\
-CNN additive + dropout $p{=}0.2$ & 0.016 & $5.3\times$ worse & 53 \\
-CNN additive + dropout $p{=}0.5$ & 0.023 & $7.7\times$ worse & -- \\
-CNN additive + trainable + dropout $p{=}0.2$ & 0.024 & $8\times$ worse & 48 \\
-Vanilla CNN (frozen, no dropout) & 0.035 & $11.7\times$ worse & 51 \\
-CNN trainable (no dropout) & 0.036 & $12\times$ worse & 8 \\
-$\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
-$\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
-\bottomrule
-\end{tabular}
-}%
-\caption{All CNN injection variants ranked by best validation loss (the same variants as Table~\ref{tab:cnn_variants} in the main text). The baseline outperforms every CNN-augmented model.}
-\label{tab:app_cnn}
-\end{table}
-
-\section{Cross-Dataset Evaluation --- DeepCell}
-
-We report the full cross-dataset evaluation on the DeepCell dataset~\cite{schwartz2023} in Table~\ref{tab:app_deepcell}.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{lccc}
-\toprule
-Variant & TRA & cHOTA & AOGM \\
-\midrule
-Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
-Vanilla CNN & 0.988 & 0.913 & 861 \\
-CNN both (additive + trainable + dropout) & 0.985 & 0.876 & 1087 \\
-CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
-CNN additive + dropout & 0.982 & 0.858 & 1142 \\
-CNN trainable & 0.909 & 0.708 & 7094 \\
-\bottomrule
-\end{tabular}
-\caption{Cross-dataset evaluation on a different dataset (DeepCell, fluorescence microscopy~\cite{schwartz2023}) that was not seen during training. The baseline model generalizes best across all metrics.}
-\label{tab:app_deepcell}
-\end{table}
-
-\section{Edge Probing --- 5-Fold Cross-Validation}
-
-We present detailed edge probing results from $5$-fold cross-validation on the vanvliet dataset. Balanced accuracy and F1 scores for the five feature types (DINOv2 $384$D, HOCT $19$D handcrafted, Regionprops $7$D, CNN NT-Xent $128$D, CNN end-to-end $128$D) are shown in Figures~\ref{fig:app_edge_bal} and~\ref{fig:app_edge_f1}, respectively; the exact numbers are listed in Table~\ref{tab:app_edge}.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{edge_probe_bal_acc.pdf}
-    \caption{Edge-probe balanced accuracy from $5$-fold cross-validation on the vanvliet dataset for five feature types (DINOv2 $384$D, HOCT $19$D, Regionprops $7$D, CNN NT-Xent $128$D, CNN end-to-end $128$D). Error bars show $\pm 1$ standard deviation across the $5$ folds; the corresponding numbers are given in Table~\ref{tab:app_edge}.}
-    \label{fig:app_edge_bal}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{edge_probe_f1.pdf}
-    \caption{Edge-probe F1 score from $5$-fold cross-validation on the vanvliet dataset for the same five feature types as in Figure~\ref{fig:app_edge_bal}. Error bars show $\pm 1$ standard deviation across the $5$ folds; the corresponding numbers are given in Table~\ref{tab:app_edge}.}
-    \label{fig:app_edge_f1}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{lcc}
-\toprule
-Feature (MLP probe, 5-fold CV) & bal\_acc & F1 \\
-\midrule
-DINOv2 (384D) & $0.896 \pm 0.036$ & $0.566 \pm 0.090$ \\
-HOCT 19D handcrafted & $0.880 \pm 0.020$ & $0.424 \pm 0.076$ \\
-Regionprops 7D & $0.860 \pm 0.014$ & $0.396 \pm 0.056$ \\
-CNN NT-Xent (128D) & $0.703 \pm 0.055$ & $0.290 \pm 0.126$ \\
-CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
-\bottomrule
-\end{tabular}
-\caption{Edge probing results across feature types from $5$-fold cross-validation on the vanvliet dataset. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
-\label{tab:app_edge}
-\end{table}
 
 \section{Sparse Attention Benchmarks}
 
@@ -169,7 +48,7 @@ We provide additional benchmarking results for sparse attention variants. Figure
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{sparse_attention_speed.pdf}
-    \caption{Attention forward time as a function of sequence length $N$. The per-sample cell counts $N$ occurring in the vanvliet and DeepCell datasets are characterised in Section~\ref{sec:dataset_stats}; no dataset range is shaded in the figure.}
+    \caption{Attention forward time as a function of sequence length $N$.}
     \label{fig:app_sp_speed}
 \end{figure}
 
@@ -197,10 +76,6 @@ We provide additional pipeline profiling results. Figure~\ref{fig:app_pipeline} 
     \caption{Backward pass CUDA time breakdown by operation type at $N=512$ and $K=16$.}
     \label{fig:app_backward}
 \end{figure}
-
-\section{Hardware and Software}
-
-We conducted all attention benchmarks and training runs on the vanvliet dataset using a single NVIDIA RTX A500 Laptop GPU (4\,GB VRAM, Ampere architecture). CNN injection and cross-dataset experiments used NVIDIA H100 GPUs (80\,GB VRAM, Hopper architecture) on the Capella cluster at TU Dresden. Our software stack consisted of PyTorch 2.6.0, CUDA 12.4, and Python 3.12. We performed profiling using CUDA kernel tracing. We computed tracking metrics (TRA, cHOTA, AOGM) via the traccuracy pipeline (v0.4.4.dev15). We accelerated region property extraction using fast-regionprops~\cite{weigert2025fastregionprops}, a vectorized drop-in replacement for scikit-image's regionprops implementation, providing $10$--$80\times$ speedup.
 
 \section{Reproducibility}
 
