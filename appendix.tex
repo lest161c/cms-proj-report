@@ -19,16 +19,12 @@ Cell instances & $75{,}828$ & -- \\
 \quad max & $460$ & -- \\
 \quad $p_{90}$ / $p_{95}$ & $129$ / $190.5$ & -- \\
 \midrule
-\multicolumn{3}{l}{\textit{$N$ per sample (window $= 4$, full frame)}} \\
+\multicolumn{3}{l}{\textit{$N$ per sample (window $= 4$, full frame, no crop applied)}} \\
 \quad min / $p_{25}$ / median / $p_{75}$ & $4$ / $16$ / $62$ / $222.5$ & -- \\
 \quad mean & $165.7$ & -- \\
 \quad $p_{90}$ / $p_{95}$ / $p_{99}$ & $484$ / $668$ / $1074$ & -- \\
 \quad max & $1{,}618$ & -- \\
 \quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & -- \\
-\midrule
-\multicolumn{3}{l}{\textit{$N$ per sample after $320\times320$ crop (window $= 4$)}} \\
-\quad median / mean / max & $\sim 53$ / $\sim 87$ / $\sim 672$ & -- \\
-\quad frac.\ $N>500$ & $\approx 0.4\%$ & -- \\
 \midrule
 \multicolumn{3}{l}{\textit{Training + validation split (25 sequences)}} \\
 \quad windows & $1{,}171$ & -- \\
@@ -39,7 +35,7 @@ Cell instances & $75{,}828$ & -- \\
 \bottomrule
 \end{tabular}
 }%
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}, summarising the analysis in Section~\ref{sec:dataset_stats}. The number of cells per frame and the per-sample $N$ are heavily right-skewed: colonies start sparse and grow dense over time.}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}, summarising the analysis in Section~\ref{sec:dataset_stats}. The number of cells per frame and the per-sample $N$ are heavily right-skewed: colonies start sparse and grow dense over time. The per-sample $N$ rows describe the full-frame windows used in our experiments; no spatial crop is applied during training or evaluation.}
 \label{tab:app_dataset_stats}
 \end{table}
 

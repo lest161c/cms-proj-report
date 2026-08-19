@@ -11,10 +11,10 @@ radius $d_{\max}$. Second, it must handle the cell counts $N$ that arise in the 
 analysed in this report---vanvliet~\cite{vanvliet2018} and deepcell~\cite{schwartz2023}---which
 we characterize statistically in Section~\ref{sec:dataset_stats}. In the vanvliet training
 data, four-frame windows contain a median of $62$ and a mean of roughly $166$ cells per
-sample ($9.3\%$ of samples exceed $N>500$), and the $320\times320$ crop applied during
-training lowers the mean to roughly $87$; beyond this, the architecture must also scale to
-the $N \geq 2048$ range benchmarked in this work for high-throughput screening. Third, it
-must provide bidirectional (non-causal) self/cross-attention in an encoder-decoder
+sample ($9.3\%$ of samples exceed $N>500$); our experiments do not apply a crop, so the
+full-frame statistics describe the training data. Beyond this, the architecture must also
+scale to the $N \geq 2048$ range benchmarked in this work for high-throughput screening.
+Third, it must provide bidirectional (non-causal) self/cross-attention in an encoder-decoder
 transformer. Fourth, it must remain compatible with fp16 FlashAttention for training
 throughput.
 
@@ -33,9 +33,9 @@ Despite this synthetic-task penalty, our 6-fold leave-one-condition-out cross-va
 (DenseFlashAttention, FlashAttention-2 backend) produces \emph{identical} tracking accuracy
 to the masked baseline on real vanvliet data ($\Delta$TRA $= -0.0003$, $\Delta$AOGM $= +4.0$
 errors out of $\sim$225). The spatial cutoff is therefore \emph{purely computational} at
-vanvliet scale ($N \approx 140$)---it does not regularize the model or improve tracking
+vanvliet scale (median $N = 62$, mean $N = 165.7$)---it does not regularize the model or improve tracking
 accuracy. This means DenseFlashAttention is the optimal architecture at vanvliet scale:
-$3.16\times$ attention kernel speedup with zero accuracy cost.
+$1.78\times$ attention kernel speedup with zero accuracy cost.
 
 \paragraph{NSA (Section~\ref{sec:attn_nsa}).}
 NSA's compression, selection, and sliding-window pipeline is optimized for autoregressive
@@ -64,10 +64,10 @@ compatible and $\mathcal{O}(N K)$ in memory---is the only sparse variant with be
 data in this regime.
 
 \paragraph{Decision.}
-At vanvliet scale ($N \approx 140$), the optimal architecture is \textbf{DenseFlashAttention}
+At vanvliet scale (median $N = 62$, mean $N = 165.7$), the optimal architecture is \textbf{DenseFlashAttention}
 (no spatial cutoff mask, FlashAttention-2 backend). The 6-fold cross-validation confirms
 that removing the spatial cutoff produces identical tracking accuracy ($\Delta$TRA $= -0.0003$,
-$\Delta$AOGM $= +4.0$ out of $\sim$225; Section~\ref{sec:eval_cv}), while enabling a $3.16\times$
+$\Delta$AOGM $= +4.0$ out of $\sim$225; Section~\ref{sec:eval_cv}), while enabling a $1.78\times$
 attention kernel speedup (Section~\ref{sec:eval_speed}). The spatial cutoff, which Trackastra
 fixes at $d_{\max} = 256$\,px but never ablates, is purely computational at this scale.
 
@@ -88,13 +88,13 @@ for one variant transfers to the other.
 
 \paragraph{Practical impact: when do the speedups materialize?}
 At the cell counts that dominate the vanvliet training data---median $62$, mean roughly
-$166$ cells per four-frame window, and roughly $87$ after cropping
+$166$ cells per four-frame window, with no crop applied during training
 (Section~\ref{sec:dataset_stats})---the attention mechanism occupies only a negligible
 fraction of the total training time: all five KNN configurations trained at
 1.62--1.64\,min/epoch, identical across all $K$ (Section~\ref{sec:eval_convergence}).
 The total training-time speedup obtained from the sparse attention choice is therefore
 negligible at this scale. The corrected benchmark (using CachedDistAttention and
-including KNN index cost in timing) confirms this: at $N \approx 140$, dense masked
+including KNN index cost in timing) confirms this: at $N \approx 166$, dense masked
 attention is $1.7\times$ faster than mask-KNN sparse attention, so sparse attention
 is strictly slower at the cell-tracking scale. The throughput advantages of the sparse
 variants materialize only at $N \geq 4096$, a regime that occurs in high-throughput

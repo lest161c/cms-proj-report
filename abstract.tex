@@ -4,10 +4,10 @@ matrix despite a structurally sparse spatial-cutoff pattern, silently disabling 
 and incurring O(N$^2$) cost, while annotated tracking data is scarce and expensive to produce.
 We investigate both directions. For attention efficiency, we benchmark gather-based sparse KNN
 attention, scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
-On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window before
-cropping), the corrected benchmark (using CachedDistAttention and including the
+On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window),
+the corrected benchmark (using CachedDistAttention and including the
 $\mathcal{O}(N^2)$ KNN index cost in timing) shows that dense masked attention is $1.7\times$
-faster than mask-KNN sparse attention at $N \approx 140$; the crossover where sparse becomes
+faster than mask-KNN sparse attention at $N \approx 166$; the crossover where sparse becomes
 faster is at $N \approx 4000$, well above the cell-tracking scale. No training configuration can
 use FlashAttention-2 because the spatial cutoff mask forces fallback to EfficientAttention.
 We find that the true bottleneck is not the N$^2$ attention but per-layer pairwise distance
@@ -25,6 +25,6 @@ architectural bottleneck (edge-centric HOCT reports a 59\% AOGM reduction versus
 linear-probe analogue), we attribute the dominant cause to the node-centric architecture.
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
 $\Delta$AOGM = $+4.0$) confirms that the spatial cutoff is purely computational --- removing it
-degrades neither TRA nor AOGM --- and Amdahl's analysis explains why the $3.16\times$ attention
-kernel speedup yields only $3.5\%$ training speedup: attention occupies just $\sim$5\% of step
-time at $N \approx 140$, where data loading and feature extraction dominate.
+degrades neither TRA nor AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
+kernel speedup yields only $2.2\%$ training speedup: attention occupies just $\sim 5\%$ of step
+time at $N \approx 166$ (mean full-frame), where data loading and feature extraction dominate.

@@ -10,8 +10,8 @@ The formula is::
     training_speedup = 1 / ((1 - s) + s / k)
 
 where *s* is the attention share of total step time and *k* is the
-isolated attention speedup (e.g.\ 3.16 for FlashAttention-2 vs.\
-EfficientAttention at ``N=128``).
+isolated attention speedup (e.g.\ 1.78 for FlashAttention-2 vs.\
+masked EfficientAttention at ``N=128``).
 
 Run::
 
@@ -48,7 +48,7 @@ def main() -> None:
     """Generate and save the Amdahl's Law figure."""
     attention_share = np.linspace(0.0, 1.0, 500)
 
-    speedups = [1.5, 2.0, 3.16, 5.0, 10.0]
+    speedups = [1.5, 1.78, 2.0, 5.0, 10.0]
     colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(speedups)))
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -56,7 +56,7 @@ def main() -> None:
     for isolated_speedup, color in zip(speedups, colors):
         training_speedup = amdahl_speedup(attention_share, isolated_speedup)
         label = f"$k = {isolated_speedup:g}\\times$"
-        if isolated_speedup == 3.16:
+        if isolated_speedup == 1.78:
             label = f"$k = {isolated_speedup:.2f}\\times$ (FlashAttention-2)"
             ax.plot(attention_share, training_speedup, color=color, linewidth=2.5,
                     label=label, zorder=5)
@@ -78,9 +78,9 @@ def main() -> None:
     ax.grid(True, alpha=0.3)
 
     ax.annotate(
-        f"$s=0.05,\\; k=3.16\\times$\n→ $1.035\\times$ training\n(only $3.5\\%$ speedup)",
-        xy=(0.05, 1.035),
-        xytext=(0.22, 2.2),
+        f"$s=0.05,\\; k=1.78\\times$\n→ $1.022\\times$ training\n(only $2.2\\%$ speedup)",
+        xy=(0.05, 1.022),
+        xytext=(0.22, 1.6),
         fontsize=9,
         arrowprops=dict(arrowstyle="->", color="red", lw=1.2),
         color="red",
