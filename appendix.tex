@@ -135,6 +135,37 @@ CNN trainable & 0.909 & 0.708 & 7094 \\
 \label{tab:app_deepcell}
 \end{table}
 
+\section{Per-Operation CUDA Time Breakdown (Profiler)}
+\label{sec:app_profiler}
+
+CUDA kernel-level profiling at $N=256$ reveals where attention time is spent. The gather approach ($1084\,\mu$s total) is dominated by single-query SDPA kernel launches ($49\%$, $533\,\mu$s) and indexed gather operations ($26\%$, $277\,\mu$s). The scatter approach ($97\,\mu$s total) reduces mask construction to $11\,\mu$s. Dense FlashAttention runs in $54\,\mu$s ($69\%$ linear projections, $31\%$ FlashAttn kernel). Mask construction accounts for $82\%$ of attention time: pairwise-distance computation ($58\%$), masked fill ($13\%$), and bias addition ($13\%$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{11_profiler_breakdown.pdf}
+    \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s.}
+    \label{fig:app_profiler}
+\end{figure}
+
+\section{Per-Epoch Training Time}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Configuration & Per-epoch (min) & Speedup vs.\ vanilla \\
+\midrule
+Vanilla (main branch) & 3.6 & 1.00$\times$ \\
+Optimized (cached-dist-attn) & 3.7 & 0.97$\times$ \\
+CV: Masked (knn$=-1$) & 3.6 $\pm$ 0.0 & 1.00$\times$ \\
+CV: Dense Flash (knn$=-2$) & 3.5 $\pm$ 0.2 & 1.03$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-epoch training times. All runs use window$=4$, $N \approx 166$, 100 epochs. The optimized variant (with all optimizations: CachedDistAttention, fast-regionprops, vectorized blockwise\_norm) is not faster than vanilla. DenseFlashAttention provides a $3\%$ speedup, consistent with Amdahl's Law.}
+\label{tab:app_per_epoch}
+\end{table}
+
 \section{Sparse Attention Benchmarks}
 
 We provide additional benchmarking results for sparse attention variants. Figure~\ref{fig:app_sp_speed} shows forward-pass time by sequence length, and Figure~\ref{fig:app_sp_memory} shows GPU memory consumption.
