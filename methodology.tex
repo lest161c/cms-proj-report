@@ -1,49 +1,56 @@
-We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is for the cell-count regime spanned by the datasets analysed in this work, vanvliet~\cite{vanvliet2018} and DeepCell~\cite{schwartz2023}, which we characterize statistically in Section~\ref{sec:dataset_stats}. Second, we investigate whether we can pretrain the association head from unlabeled single frames via geometric distortion, and whether this improves data efficiency in the low-label regime, as stated in the original proposal.
+We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is at the cell counts of the vanvliet and DeepCell datasets (Section~\ref{sec:dataset_stats}). Second, we investigate whether self-supervised pretraining on unlabeled single frames via geometric distortion can improve data efficiency in the low-label regime.
 
 \subsection{Dataset Statistics}
 \label{sec:dataset_stats}
 
-To ground the regime choice made throughout this report, we analyse the datasets used for training and evaluation statistically, focusing on the per-sample number of cells $N$ that the attention mechanism must process. The vanvliet bacteria dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances in total. The number of cells per frame is heavily right-skewed---colonies start sparse and grow dense over time---with a minimum of $0$, a median of $16$, a mean of $44.9$, and a maximum of $460$ cells per frame ($p_{90}=129$, $p_{95}=190.5$). Since training consumes temporal windows of four frames, the relevant quantity is the number of cells $N$ per sample. For full-frame windows this ranges from a median of $62$ to a mean of $165.7$ and a maximum of $1{,}618$ ($p_{75}=222.5$, $p_{90}=484$), with $9.3\%$ of samples exceeding $N>500$. Our experiments do not apply a spatial crop during training or evaluation, so these full-frame statistics describe the data the model sees.
-
-The DeepCell dataset~\cite{schwartz2023} lives on the HPC cluster, so its per-sample $N$ statistics cannot be verified from the local workspace; the full statistical table for both datasets is given in the appendix. DeepCell has $12$ sequences with $1{,}985$ frames total. The per-frame cell count ranges from $4$ to $494$ (median $57$, mean $117.9$), and the per-sample $N$ (window $= 4$) has a median of $61$ and a mean of $121.3$, with $23.0\%$ of samples exceeding $N > 200$ and none exceeding $N > 500$.
+The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances. For full-frame four-frame windows, the per-sample cell count $N$ has median $62$ and mean $165.7$, with $9.3\%$ of samples exceeding $N > 500$. The DeepCell dataset~\cite{schwartz2023} has $12$ sequences, $1{,}985$ frames; per-frame cell count ranges from $4$ to $494$ (median $57$, mean $117.9$), and the per-sample $N$ (window $= 4$) has median $61$ and mean $121.3$. Full statistics are in Table~\ref{tab:app_dataset_stats} (appendix).
 
 \subsection{Efficient Sparse Attention Architectures}
 \label{sec:sparse_attn}
 
-We compare six attention architectures in a controlled benchmark:
-
+We compare six attention architectures in a controlled benchmark (Table~\ref{tab:complexity}):
 \begin{enumerate}
-\item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory for the mask and score matrix. This represents the current Trackastra regime.
-
-\item \textbf{Dense FlashAttention:} Standard SDPA \textit{without} any mask, dispatching to the FlashAttention-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely. The 6-fold cross-validation (Section~\ref{sec:eval_cv}) confirms it produces identical tracking accuracy to the masked baseline.
-
-\item \textbf{Gather-KNN (V1, V2, V3):} Gathers selected key and value vectors via indexed selection, reshapes to $(B \cdot N, n_H, 1, d_h)$, and runs FlashAttention on $1 \times k$ tensors. V2 adds spatial token reordering for memory locality. V3 adds precomputed cached KNN indices.
-
-\item \textbf{Mask-KNN (scatter-based):} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native $(B, n_H, N, d_h)$ shape. This avoids gather overhead and single-query fragmentation but uses the memory-efficient SDPA backend.
-
-\item \textbf{CachedDistAttention:} Computes the 2D pairwise distance matrix once and shares it across all $L$ transformer layers. This has identical semantics to the baseline since the spatial-cutoff mask depends only on cell centroids, which are invariant across layers.
-
-\item \textbf{NSA (Native Sparse Attention):}~\cite{yuan2025native} Combines compression, top-$n$ token selection, and sliding window with learned gating. Included for completeness; designed for autoregressive LLM decoding at $64\,000+$ tokens.
+\item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory.
+\item \textbf{Dense FlashAttention:} Standard SDPA without any mask, dispatching to the FlashAttention-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
+\item \textbf{Gather-KNN:} Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
+\item \textbf{Mask-KNN:} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead but forcing the memory-efficient SDPA backend.
+\item \textbf{CachedDistAttention:} Computes the $N \times N$ pairwise distance matrix once and shares it across all $L$ transformer layers, reducing mask construction from $L$ to one per forward pass.
+\item \textbf{NSA (Native Sparse Attention):}~\cite{yuan2025native} Combines compression, top-$n$ selection, and sliding window with learned gating. Designed for autoregressive LLM decoding at $64{,}000+$ tokens.
 \end{enumerate}
 
-For a detailed mathematical treatment of each architecture including forward and backward equations, complexity analysis, and hardware considerations, we refer the reader to Section~\ref{sec:attn_math}.
+\begin{table}[H]
+\centering
+\caption{Comparative complexity of attention architectures.}
+\label{tab:complexity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccl@{}}}
+\toprule
+\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{FlashAttn} & \textbf{Locality} & \textbf{Target Regime} \\
+\midrule
+Standard / Trackastra & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- \\
+FlashAttention-2 & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & All $N$ (speed) \\
+Fused NA / Gather sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & $\geq 8192$ \\
+Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & $\times$ & \checkmark & $\leq 4096$ \\
+NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (paper) \\
+\bottomrule
+\end{tabular}
+}%
+\end{table}
 
-\input{efficient_attention_math.tex}
+\subsubsection*{Equivalence Validation}
+\label{sec:equiv_val}
+
+To confirm that gather-KNN and mask-KNN produce functionally equivalent associations, we compared their outputs across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The cosine similarity ranged from $0.9995$ to $1.0010$, with forward differences $|\Delta| < 5 \times 10^{-4}$ and gradient relative errors below $8 \times 10^{-4}$---obtained in $\sim 2$ GPU-minutes rather than $600+$ GPU-minutes for a full training run. All configurations ($K \in \{4, 16, 32, 64\}$) achieved nearly identical tracking accuracy (TRA varied by less than $\pm 0.001$), suggesting that the effective receptive field is captured by $\sim 16$ nearest neighbors.
 
 \subsection{SSL Pretraining via Geometric Distortion}
 \label{sec:ssl}
 
-Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic ``next frame'' with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. We obtain this label for free from the transformation itself, requiring no tracking annotations.
-
-Because the pretext signal is defined entirely by the transformation, the distortions must be \emph{biologically meaningful}: they should emulate plausible physical and acquisition processes rather than arbitrary augmentations, a design principle shared by other contrastive-learning pipelines for microscopy that apply similar transformation families~\cite{hirata2025dynacl,han2025ascent}. Concretely, per-cell jitter emulates the Brownian motion of cells, and detection dropout emulates segmentation failures. The distortion families we test are therefore geometric: affine transformations (translation, rotation, scale, shear), per-cell jitter (independent positional perturbations simulating local cell motion), and detection dropout. We did not evaluate photometric distortions (intensity shifts, noise) because the current feature set does not include image-based features.
-
-We explore two self-supervised objectives, described below.
+Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic "next frame" with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. The distortions are geometric: affine transformations, per-cell jitter ($\sigma = 8$ pixels, simulating Brownian motion), and detection dropout (simulating segmentation failure). We explore two objectives:
 
 \paragraph{Identity BCE.}
-The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$. The ground-truth matrix $A$ is identity (cell $i$ in frame 1 corresponds to cell $i$ in the warped frame). The loss is standard binary cross-entropy with the same parental softmax formulation as supervised Trackastra training.
+The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$ against the identity ground truth. Loss is standard binary cross-entropy with the parental softmax formulation.
 
 \paragraph{NT-Xent contrastive objective.}
-Tokens from corresponding cells across the two views form positive pairs; all other token pairs are negatives. We apply the normalized temperature-scaled cross-entropy loss (NT-Xent) to the token embeddings after the transformer encoder, pulling positive pairs together and pushing negatives apart in the embedding space.
+Tokens from corresponding cells across two views form positive pairs; all other pairs are negatives. Loss is normalized temperature-scaled cross-entropy ($\tau = 0.05$) applied to encoder embeddings, pulling positives together and pushing negatives apart.
 
-\paragraph{Input features.}
-Both objectives operate on the standard $7$-dimensional regionprops feature vector per cell: area, perimeter, eccentricity, solidity, extent, mean intensity, and standard deviation of intensity. These are the same shallow per-cell features used throughout this report; no image-based features enter either objective.
+Both objectives operate on the standard $7$-dimensional regionprops feature vector per cell.

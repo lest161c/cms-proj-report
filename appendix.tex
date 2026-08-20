@@ -41,6 +41,100 @@ Cell instances & $75{,}828$ & -- \\
 
 \noindent The DeepCell dataset lives on the HPC cluster; the statistics above were computed from the TRA label masks at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.
 
+\section{Spatial Cutoff Ablation: Per-Fold Results}
+\label{sec:app_cv_perfold}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
+\midrule
+0 & rpsM & 0.9928 & 0.9933 & 174.4 & 164.4 \\
+1 & recA & 0.9203 & 0.9184 & 861.5 & 882.4 \\
+2 & pheA & 0.9987 & 0.9986 & 37.4 & 38.9 \\
+3 & metA & 0.9905 & 0.9903 & 213.8 & 221.6 \\
+4 & cib  & 0.9998 & 0.9998 & 6.0 & 7.5 \\
+5 & trpL & 0.9947 & 0.9948 & 55.9 & 58.0 \\
+\midrule
+\multicolumn{2}{l}{Mean $\pm$ std} & $0.9828 \pm 0.028$ & $0.9825 \pm 0.029$ & $224.8 \pm 294$ & $228.8 \pm 302$ \\
+\multicolumn{2}{l}{Difference (flash $-$ masked)} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
+\bottomrule
+\end{tabular}
+\caption{6-fold leave-one-condition-out cross-validation: masked (spatial cutoff) vs.\ dense flash (no cutoff). $\Delta$TRA $= -0.0003$ (zero within noise). $\Delta$AOGM $= +4.0$ errors out of $\sim$225 (negligible, $<2\%$).}
+\label{tab:cv_results}
+\end{table}
+
+\section{Edge Probing: Full Results}
+\label{sec:app_edge_full}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Feature (MLP probe, 5-fold CV) & bal\_acc & F1 \\
+\midrule
+DINOv2 (384D) & $0.896 \pm 0.036$ & $0.566 \pm 0.090$ \\
+HOCT 19D handcrafted & $0.880 \pm 0.020$ & $0.424 \pm 0.076$ \\
+Regionprops 7D & $0.860 \pm 0.014$ & $0.396 \pm 0.056$ \\
+CNN NT-Xent (128D) & $0.703 \pm 0.055$ & $0.290 \pm 0.126$ \\
+CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
+\bottomrule
+\end{tabular}
+\caption{Edge probing results across feature types from $5$-fold cross-validation on the vanvliet dataset. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
+\label{tab:app_edge}
+\end{table}
+
+\section{CNN Feature Injection: Variant Detail}
+\label{sec:app_cnn_variants}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
+\midrule
+Baseline (no CNN) & \textbf{0.003} & -- & 152 \\
+CNN CONCAT + dropout $p{=}0.2$ & 0.011 & $3.8\times$ worse & 82 \\
+CNN additive + dropout $p{=}0.2$ & 0.016 & $5.3\times$ worse & 53 \\
+CNN additive + dropout $p{=}0.5$ & 0.023 & $7.7\times$ worse & -- \\
+CNN additive + trainable + dropout $p{=}0.2$ & 0.024 & $8\times$ worse & 48 \\
+Vanilla CNN (frozen, no dropout) & 0.035 & $11.7\times$ worse & 51 \\
+CNN trainable (no dropout) & 0.036 & $12\times$ worse & 8 \\
+$\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
+$\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
+\bottomrule
+\end{tabular}
+}%
+\caption{All eight CNN feature injection variants ranked by best validation loss.}
+\label{tab:app_cnn}
+\end{table}
+
+\section{Cross-Dataset Evaluation (DeepCell)}
+\label{sec:app_deepcell}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Variant & TRA & cHOTA & AOGM \\
+\midrule
+Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
+Vanilla CNN & 0.988 & 0.913 & 861 \\
+CNN both (additive + trainable + dropout) & 0.985 & 0.876 & 1087 \\
+CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
+CNN additive + dropout & 0.982 & 0.858 & 1142 \\
+CNN trainable & 0.909 & 0.708 & 7094 \\
+\bottomrule
+\end{tabular}
+\caption{Cross-dataset evaluation on DeepCell (fluorescence microscopy). The baseline dominates across all metrics; the trainable CNN variant degrades catastrophically.}
+\label{tab:app_deepcell}
+\end{table}
+
 \section{Sparse Attention Benchmarks}
 
 We provide additional benchmarking results for sparse attention variants. Figure~\ref{fig:app_sp_speed} shows forward-pass time by sequence length, and Figure~\ref{fig:app_sp_memory} shows GPU memory consumption.
