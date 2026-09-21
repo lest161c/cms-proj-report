@@ -21,8 +21,10 @@ NT-Xent objectives; both fail, with identity BCE not improving over a from-scrat
 contrastive learning collapsing (inter-cell cosine similarity 0.89). Edge probing (DINOv2 0.896
 vs.\ 7D regionprops 0.860) and CNN feature-injection variants (all worse than baseline)
 suggest the failure is not one of feature dimensionality; consistent with a node-centric
-architectural bottleneck (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\%
-linear-probe analogue), we attribute the dominant cause to the node-centric architecture.
+architectural bottleneck (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\% linear-probe
+analogue; these are relative reductions from different baselines and probing heads, as reported
+by the HOCT authors, and hence not directly comparable), we attribute the dominant cause to the
+node-centric architecture.
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
 $\Delta$AOGM = $+4.0$) confirms that the spatial cutoff is purely computational --- removing it
 degrades neither TRA nor AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
