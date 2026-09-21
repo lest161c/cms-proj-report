@@ -1,60 +1,11 @@
-This section documents the concrete implementation choices underlying the experiments reported in the remainder of this report: the model and training configuration, the profiling setup used to measure and attribute attention runtime, the numerical equivalence validation between the gather- and mask-based KNN attention variants, and the self-supervised pretraining protocol. Experiments were conducted on two GPUs: a local NVIDIA RTX A500 Laptop GPU (4\,GB VRAM, Ampere architecture), used for the attention benchmarks and the KNN ($K$-sweep) training runs, and an NVIDIA H100 (80\,GB VRAM, Hopper architecture) on the Capella cluster at TU Dresden, used for the CNN feature-injection and cross-dataset experiments. Our software stack consisted of PyTorch 2.6.0, CUDA 12.4, and Python 3.12, built on the Trackastra codebase using PyTorch Lightning. Region-property extraction was accelerated with fast-regionprops~\cite{weigert2025fastregionprops}, and tracking metrics were computed with the traccuracy pipeline (v0.4.4.dev15).
+This section documents the concrete implementation choices underlying the experiments: the hardware and software stack, the model and training configuration, and the self-supervised pretraining protocol. Experiments were conducted on two GPUs: a local NVIDIA RTX A500 Laptop GPU (4\,GB VRAM, Ampere architecture), used for the attention benchmarks and the KNN ($K$-sweep) training runs, and an NVIDIA H100 (80\,GB VRAM, Hopper architecture) on the Capella cluster at TU Dresden, used for the CNN feature-injection and cross-dataset experiments. Our software stack consisted of PyTorch 2.6.0, CUDA 12.4, and Python 3.12, built on the Trackastra codebase using PyTorch Lightning. Region-property extraction was accelerated with fast-regionprops~\cite{weigert2025fastregionprops}, and tracking metrics were computed with the traccuracy pipeline (v0.4.4.dev15).
 
-\subsection{Model Configuration}
+\subsection{Model and Training Configuration}
 
-The transformer model follows the standard Trackastra configuration; the complete set of architectural and training hyperparameters is listed in Table~\ref{tab:impl_config}. We use the standard $7$-dimensional regionprops vector as input features. We construct the KNN neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{-1, 4, 16, 32, 64\}$. Here $K = -1$ denotes the full dense baseline (no KNN restriction); the remaining four values define the sparse attention configurations of the $K$-sweep.
+The transformer model follows the standard Trackastra configuration (Table~\ref{tab:app_impl_config} in the appendix lists the complete hyperparameters). We use the standard $7$-dimensional regionprops vector as input features. We construct the KNN neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{-1, 4, 16, 32, 64\}$, where $K = -1$ denotes the full dense baseline (no KNN restriction). The five models in the $K$-sweep were trained with identical hyperparameters, each with the same fixed seed ($42$); we did not perform a substantial hyperparameter analysis, as the parameters were taken from the Trackastra defaults.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lll}
-\toprule
-Group & Parameter & Value \\
-\midrule
-Architecture & Embedding dimension $d_{\text{model}}$ & $320$ \\
- & Encoder layers $L$ / decoder layers $L$ & $6$ / $6$ \\
- & Attention heads $n_{\text{head}}$ & $8$ \\
- & Temporal window & $4$ frames \\
- & Dropout & $0.05$ \\
- & Input features & $7$-dim.\ regionprops \\
-Data & Crop size & $[320, 320]$ \\
- & Max tokens & $2048$ \\
- & Train samples per epoch & $32{,}000$ \\
-Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
- & Max epochs & $500$ \\
- & Early-stopping patience & $83$ \\
- & Random seed & $42$ \\
- & KNN configurations $K$ & $\{-1, 4, 16, 32, 64\}$ \\
-\bottomrule
-\end{tabular}
-}%
-\caption{Model and training configuration shared by all runs. The $K$-sweep comprises the five configurations $K \in \{-1, 4, 16, 32, 64\}$, where $K = -1$ denotes the full dense baseline; each configuration was trained once with the fixed seed $42$.}
-\label{tab:impl_config}
-\end{table}
-
-\subsection{Training Protocol}
-
-All models were trained with the hyperparameters listed in Table~\ref{tab:impl_config}, differing only in the number of nearest neighbors $K$. We used the AdamW optimizer with $\beta_1 = 0.9$, $\beta_2 = 0.999$, weight decay of $10^{-4}$, a maximum of $500$ epochs with early stopping (patience $83$), and a fixed random seed of $42$. Early stopping terminated the runs between epochs $237$ and $406$. We did not perform a substantial hyperparameter analysis; the parameters were taken from the Trackastra defaults and tuning was considered out of scope for this research.
-
-We used the vanvliet bacteria dataset~\cite{vanvliet2018} with a split of $22$ training and $2$ validation sequences (validation sequences: $recA/151031$--$03$ and $trpL/151021$--$11$). Training from scratch on these $22$ microscopy sessions is feasible because each sequence comprises many frames, so that the training set yields $32{,}000$ samples per epoch and encompasses many thousands of cell instances. We trained five models in total, one per KNN configuration $K \in \{-1, 4, 16, 32, 64\}$, each with the same fixed seed ($42$); we did not train multiple independently seeded replicates. For evaluation, we used the traccuracy pipeline with a greedy linker on all $32$ valid vanvliet experiments. This evaluation is in-sample: it covers both the training and the validation sequences, rather than a separate held-out set.
-
-\subsection{Profiling}
-
-We performed CUDA kernel-level profiling using the PyTorch profiler (\texttt{torch.profiler}) with CUDA kernel tracing enabled (\texttt{profile\_gather\_results.json}, gathered for the sparse gather variant at $N \in \{128, 256, 512\}$ with $K=16$). All profiling runs used fp16 tensor types and measured forward-pass wall-clock time aggregated per operation. We analyzed the profiler output per kernel to attribute time to specific operations: pairwise distance computation, attention dot products, indexed gather operations, scatter-based mask construction, and linear projections.
-
-At a representative length of $N = 256$ with $K = 16$, the gather-based KNN attention took $1084\,\mu\text{s}$ per forward pass. The single-query scaled dot-product attention (SDPA) dominated with $49\%$ ($533\,\mu\text{s}$), followed by the indexed gather with $26\%$ ($277\,\mu\text{s}$); copy/reshape accounted for $210\,\mu\text{s}$ and the QKV and output projections for $64\,\mu\text{s}$. The per-kernel table in the profiler output (\texttt{profile\_gather\_results.json}) lists the single-query SDPA at $533.7\,\mu\text{s}$, the indexed gather at $270.7\,\mu\text{s}$, the contiguous copy at $189\,\mu\text{s}$, and \texttt{addmm} at $36.7\,\mu\text{s}$. The scatter-based mask-KNN attention reduced the forward pass to $97\,\mu\text{s}$, of which only $11\,\mu\text{s}$ were spent on mask construction; the dense FlashAttention baseline took $54\,\mu\text{s}$ at the same length. Mask construction is the dominant cost of the sparse attention forward pass: it accounts for $82\%$ of the attention time, split into pairwise-distance computation ($58\%$), masked fill ($13\%$), and bias addition ($13\%$).
-
-These measurements demonstrate where the sparse variants spend their time and confirm that the mask-based variant is the faster of the two sparse implementations: at $N = 256$, $K = 16$, mask-KNN ($97\,\mu\text{s}$) is more than $11\times$ faster than gather-KNN ($1084\,\mu\text{s}$). Since mask construction dominates the remaining cost, it is the natural target for further optimization. The dense FlashAttention baseline remains the fastest option at the small sequence lengths measured here, but the sparse variants extend the feasible range to larger $N$, where the dense baseline exhausts GPU memory. Note that these profiler numbers were measured on the RTX A500 with the legacy benchmark that excluded KNN precomputation cost; the corrected H100 benchmark (job 3920627, \texttt{--with-knn}) gives different absolute numbers but preserves the qualitative ranking: at $N=128$, dense Flash is $0.090$\,ms, dense masked is $0.199$\,ms, mask-KNN $K{=}4$ is $0.335$\,ms, and gather-KNN $K{=}4$ is $0.400$\,ms.
-
-\subsection{Equivalence Validation}
-\label{sec:equiv_val}
-
-We validated numerical equivalence between the gather-KNN and mask-KNN attention variants across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, $3$ seeds each) in float16 on CUDA. We measured forward output cosine similarity, forward maximum absolute difference $|\Delta|$, and gradient relative error across all parameters with significant gradient norms ($\|\nabla\| > 10^{-6}$). Across all configurations, the cosine similarity ranged from $0.9995$ to $1.0010$, the forward maximum absolute difference stayed below $5 \times 10^{-4}$, and the gradient relative error remained below $8 \times 10^{-4}$.
-
-The point of this validation is that numerical equivalence can be verified cheaply, without retraining full models: the entire validation required only $2$ GPU-minutes, compared with $600{+}$ GPU-minutes for a single full training run --- a $300\times$ reduction in experimental cost. Because the two implementations produce numerically identical outputs and gradients, the tracking accuracy established for the gather-KNN variant carries over to the mask-KNN variant directly; the faster mask-based implementation therefore inherits the validated tracking performance of the gather-based one without requiring its own training runs.
+We used the vanvliet dataset~\cite{vanvliet2018} with a split of $22$ training and $2$ validation sequences. Training from scratch on these $22$ microscopy sessions yields $32{,}000$ samples per epoch. For evaluation, we used the traccuracy pipeline with a greedy linker on all $32$ valid vanvliet experiments (in-sample: covering both training and validation sequences).
 
 \subsection{SSL Pretraining Protocol}
 
-We pretrained a lightweight convolutional encoder with the NT-Xent contrastive objective~\cite{chen2020simple}, following CLR-style pipelines that apply geometric distortions for cellular imaging~\cite{hirata2025dynacl,han2025ascent}. On $64\times64$ grayscale patches extracted at cell centroids from unlabeled single frames of the vanvliet training set, we applied geometric distortions only (no photometric augmentations): affine rotation ($\pm 25^\circ$), scaling ($[0.7, 1.3]$), per-cell position jitter ($\sigma = 8$ pixels), and feature dropout ($p = 0.2$), matching the ``strong'' distortion level of the pretraining code. These distortions were chosen to be biologically meaningful: position jitter emulates the Brownian motion of cells between consecutive frames, and feature dropout simulates segmentation failure, in which a cell present in one frame is missed in the next.
-
-For the NT-Xent objective we set the temperature to $\tau = 0.05$, and the encoder produced a $128$-dimensional embedding followed by a linear projection head ($128 \to 64$). We pretrained for $1{,}000$ steps on the unlabeled patches, then fine-tuned the association head on $10\%$ of labeled tracking data for $100$ epochs and compared it to a from-scratch baseline trained on the same subset.
+We pretrained a lightweight convolutional encoder with the NT-Xent contrastive objective~\cite{chen2020simple}. On $64\times64$ grayscale patches extracted at cell centroids from unlabeled single frames of the vanvliet training set, we applied geometric distortions: affine rotation ($\pm 25^\circ$), scaling ($[0.7, 1.3]$), per-cell position jitter ($\sigma = 8$ pixels), and feature dropout ($p = 0.2$). For the NT-Xent objective we set the temperature to $\tau = 0.05$, and the encoder produced a $128$-dimensional embedding followed by a linear projection head ($128 \to 64$). We pretrained for $1{,}000$ steps on the unlabeled patches, then fine-tuned the association head on $10\%$ of labeled tracking data for $100$ epochs and compared it to a from-scratch baseline trained on the same subset.

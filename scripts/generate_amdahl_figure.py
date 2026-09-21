@@ -13,6 +13,10 @@ where *s* is the attention share of total step time and *k* is the
 isolated attention speedup (e.g.\ 1.78 for FlashAttention-2 vs.\
 masked EfficientAttention at ``N=128``).
 
+Colours follow the Okabe–Ito scientific palette
+(``docs/vis_guidelines.md``); the FlashAttention-2 highlight uses
+vermilion (``#D55E00``).
+
 Run::
 
     python scripts/generate_amdahl_figure.py
@@ -45,45 +49,56 @@ def amdahl_speedup(attention_share: np.ndarray, isolated_speedup: float) -> np.n
 
 
 def main() -> None:
-    """Generate and save the Amdahl's Law figure."""
-    attention_share = np.linspace(0.0, 1.0, 500)
+    """Generate and save the Amdahl's Law figure.
+
+    The plot is cropped to the small-s region (s ≤ 0.30) where the
+    data point of interest (vanvliet scale, s ≈ 0.05) actually lives;
+    on the full [0, 1] axis the point would be invisible.
+    """
+    # Sample on a fine grid so curves are smooth at the zoomed scale.
+    attention_share = np.linspace(0.0, 0.30, 500)
 
     speedups = [1.5, 1.78, 2.0, 5.0, 10.0]
-    colors = plt.cm.viridis(np.linspace(0.15, 0.85, len(speedups)))
+    # Okabe–Ito categorical palette (see docs/vis_guidelines.md).
+    oi_colors = ["#E69F00", "#56B4E9", "#009E73", "#0072B2", "#D55E00"]
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
 
-    for isolated_speedup, color in zip(speedups, colors):
+    for isolated_speedup, color in zip(speedups, oi_colors):
         training_speedup = amdahl_speedup(attention_share, isolated_speedup)
         label = f"$k = {isolated_speedup:g}\\times$"
         if isolated_speedup == 1.78:
             label = f"$k = {isolated_speedup:.2f}\\times$ (FlashAttention-2)"
             ax.plot(attention_share, training_speedup, color=color, linewidth=2.5,
                     label=label, zorder=5)
-            ax.axvline(x=0.05, color="red", linestyle="--", linewidth=1.2, alpha=0.7,
+            ax.axvline(x=0.05, color="#D55E00", linestyle="--", linewidth=1.2, alpha=0.7,
                        label="Vanvliet scale ($s \\approx 0.05$)", zorder=4)
             ax.plot(0.05, amdahl_speedup(np.array([0.05]), isolated_speedup)[0],
-                    "o", color="red", markersize=8, zorder=6)
+                    "o", color="#D55E00", markersize=8, zorder=6)
         else:
             ax.plot(attention_share, training_speedup, color=color, linewidth=1.8,
                     label=label)
 
     ax.set_xlabel("Attention share of step time ($s$)", fontsize=12)
     ax.set_ylabel("Training speedup ($1 / ((1-s) + s/k)$)", fontsize=12)
-    ax.set_title("Amdahl's Law: Training Speedup vs. Attention Share", fontsize=13)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(1, 10)
+    ax.set_title("Amdahl's Law: Training Speedup vs. Attention Share\n"
+                 "(cropped to $s \\leq 0.30$, vanvliet scale)", fontsize=12)
+    ax.set_xlim(0, 0.30)
+    ax.set_ylim(1.0, 1.30)
     ax.axhline(y=1, color="gray", linewidth=0.5, linestyle="-")
     ax.legend(loc="upper left", fontsize=9.5, framealpha=0.9)
     ax.grid(True, alpha=0.3)
 
     ax.annotate(
-        f"$s=0.05,\\; k=1.78\\times$\n→ $1.022\\times$ training\n(only $2.2\\%$ speedup)",
+        f"$s=0.05,\\; k=1.78\\times$\n→ $1.022\\times$ training",
         xy=(0.05, 1.022),
-        xytext=(0.22, 1.6),
-        fontsize=9,
-        arrowprops=dict(arrowstyle="->", color="red", lw=1.2),
-        color="red",
+        xytext=(0.14, 1.22),
+        fontsize=10,
+        arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2),
+        color="#D55E00",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor="white",
+                  edgecolor="#D55E00", linewidth=0.6, alpha=0.95),
+        zorder=7,
     )
 
     fig.tight_layout()

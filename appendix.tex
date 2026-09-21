@@ -41,6 +41,37 @@ Cell instances & $75{,}828$ & -- \\
 
 \noindent The DeepCell dataset lives on the HPC cluster; the statistics above were computed from the TRA label masks at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.
 
+\section{Model and Training Configuration}
+\label{sec:app_impl_config}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Group & Parameter & Value \\
+\midrule
+Architecture & Embedding dimension $d_{\text{model}}$ & $320$ \\
+ & Encoder layers $L$ / decoder layers $L$ & $6$ / $6$ \\
+ & Attention heads $n_{\text{head}}$ & $8$ \\
+ & Temporal window & $4$ frames \\
+ & Dropout & $0.05$ \\
+ & Input features & $7$-dim.\ regionprops \\
+Data & Crop size & $[320, 320]$ \\
+ & Max tokens & $2048$ \\
+ & Train samples per epoch & $32{,}000$ \\
+Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
+ & Max epochs & $500$ \\
+ & Early-stopping patience & $83$ \\
+ & Random seed & $42$ \\
+ & KNN configurations $K$ & $\{-1, 4, 16, 32, 64\}$ \\
+\bottomrule
+\end{tabular}
+}%
+\caption{Model and training configuration shared by all runs. The $K$-sweep comprises the five configurations $K \in \{-1, 4, 16, 32, 64\}$, where $K = -1$ denotes the full dense baseline; each configuration was trained once with the fixed seed $42$.}
+\label{tab:app_impl_config}
+\end{table}
+
 \section{Spatial Cutoff Ablation: Per-Fold Results}
 \label{sec:app_cv_perfold}
 

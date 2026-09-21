@@ -22,8 +22,8 @@ We compare six attention architectures in a controlled benchmark (Table~\ref{tab
 \centering
 \caption{Comparative complexity of attention architectures.}
 \label{tab:complexity}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccl@{}}}
+{\small
+\begin{tabular}{@{}lccccl@{}}
 \toprule
 \textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{FlashAttn} & \textbf{Locality} & \textbf{Target Regime} \\
 \midrule
@@ -34,7 +34,7 @@ Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & $\times$ & \checkm
 NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (paper) \\
 \bottomrule
 \end{tabular}
-}%
+}
 \end{table}
 
 \subsubsection*{Equivalence Validation}

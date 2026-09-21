@@ -73,7 +73,7 @@ We attribute the dominant cause to the node-centric architecture, which aggregat
 \subsection{Edge Probing: Which Features Encode Cell Identity?}
 \label{sec:edge_probing}
 
-We trained linear and MLP probes on frozen encoder embeddings for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, we predict whether they form a valid association. We compared five feature types using $5$-fold cross-validation on the vanvliet dataset. DINOv2 ($0.896 \pm 0.036$) > HOCT 19D ($0.880 \pm 0.020$) > Regionprops 7D ($0.860 \pm 0.014$) > CNN NT-Xent ($0.703 \pm 0.055$) > CNN end-to-end ($0.500 \pm 0.000$). The feature-engineering ceiling is only $+0.036$ balanced accuracy from $7$D to $384$D. Linear probes fail universally (balanced accuracy $0.50$--$0.57$). Full results are in Appendix~\ref{sec:app_edge_full}.
+We trained linear and MLP probes on frozen encoder embeddings for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, we predict whether they form a valid association. We compared five feature types using $5$-fold cross-validation on the vanvliet dataset. DINOv2 ($0.896 \pm 0.036$) $\geq$ HOCT 19D ($0.880 \pm 0.020$) $\geq$ Regionprops 7D ($0.860 \pm 0.014$) $\geq$ CNN NT-Xent ($0.703 \pm 0.055$) $\geq$ CNN end-to-end ($0.500 \pm 0.000$). The feature-engineering ceiling is only $+0.036$ balanced accuracy from $7$D to $384$D. Linear probes fail universally (balanced accuracy $0.50$--$0.57$). Full results are in Appendix~\ref{sec:app_edge_full}.
 
 \subsection{CNN Feature Injection}
 \label{sec:cnn_injection}
