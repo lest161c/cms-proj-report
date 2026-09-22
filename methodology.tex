@@ -1,24 +1,24 @@
-We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is at the cell counts of the vanvliet and DeepCell datasets (Section~\ref{sec:dataset_stats}). Second, we investigate whether self-supervised pretraining on unlabeled single frames via geometric distortion can improve data efficiency in the low-label regime.
+We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is at the cell counts of the vanvliet and DeepCell datasets (\cref{sec:dataset_stats}). Second, we investigate whether self-supervised pretraining on unlabeled single frames via geometric distortion can improve data efficiency in the low-label regime.
 
 \subsection{Dataset Statistics}
 \label{sec:dataset_stats}
 
-The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances. For full-frame four-frame windows, the per-sample cell count $N$ has median $62$ and mean $165.7$, with $9.3\%$ of samples exceeding $N > 500$. The DeepCell dataset~\cite{schwartz2023} has $12$ sequences, $1{,}985$ frames; per-frame cell count ranges from $4$ to $494$ (median $57$, mean $117.9$), and the per-sample $N$ (window $= 4$) has median $61$ and mean $121.3$. Full statistics are in Table~\ref{tab:app_dataset_stats} (appendix).
+The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances. For full-frame four-frame windows, the per-sample cell count $N$ has median $62$ and mean $165.7$, with $9.3\%$ of samples exceeding $N > 500$. The DeepCell dataset~\cite{schwartz2023} has $12$ sequences, $1{,}985$ frames; per-frame cell count ranges from $4$ to $494$ (median $57$, mean $117.9$), and the per-sample $N$ (window $= 4$) has median $61$ and mean $121.3$. Full statistics are in \cref{tab:app_dataset_stats} (appendix).
 
 \subsection{Efficient Sparse Attention Architectures}
 \label{sec:sparse_attn}
 
-We compare six attention architectures in a controlled benchmark (Table~\ref{tab:complexity}):
+We compare six attention architectures in a controlled benchmark (\cref{tab:complexity}):
 \begin{enumerate}
 \item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory.
-\item \textbf{Dense FlashAttention:} Standard SDPA without any mask, dispatching to the FlashAttention-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
+    \item \textbf{Dense FlashAttention:} Standard SDPA without any mask, dispatching to the FlashAt\-ten\-tion-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
 \item \textbf{Gather-KNN:} Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
 \item \textbf{Mask-KNN:} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead but forcing the memory-efficient SDPA backend.
 \item \textbf{CachedDistAttention:} Computes the $N \times N$ pairwise distance matrix once and shares it across all $L$ transformer layers, reducing mask construction from $L$ to one per forward pass.
 \item \textbf{NSA (Native Sparse Attention):}~\cite{yuan2025native} Combines compression, top-$n$ selection, and sliding window with learned gating. Designed for autoregressive LLM decoding at $64{,}000+$ tokens.
 \end{enumerate}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \caption{Comparative complexity of attention architectures.}
 \label{tab:complexity}

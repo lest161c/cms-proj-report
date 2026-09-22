@@ -1,65 +1,75 @@
-% !TEX root = main.tex
-% !TEX program = pdflatex
-\documentclass[10pt, a4paper]{article}
+\documentclass[
+  paper=a4,
+  fontsize=11pt,
+  english,
+  numbers=noenddot,
+  parskip=half,
+  cdgeometry=symmetric,
+  cd=barcolor,
+  % Remove this option and comment out the three font lines below to restore
+  % the default TUD Open Sans body font.
+  cdfont=false
+]{tudscrartcl}
 
 \usepackage[utf8]{inputenc}
-\usepackage{xcolor}
-\usepackage{amsmath, amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\usepackage{microtype}
+\usepackage{xspace}
 \usepackage{graphicx}
-\graphicspath{{resources/figures/}}
-\usepackage{float}
+\graphicspath{{assets/}{figs/}}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\tud@mainlogo@set}{\@tempa{TUD-black}}{\@tempa{assets/TUD-black}}{}{}
+\patchcmd{\tud@mainlogo@set}{\@tempa{TUD-blue}}{\@tempa{assets/TUD-blue}}{}{}
+\patchcmd{\tud@mainlogo@set}{\@tempa{TUD-white}}{\@tempa{assets/TUD-white}}{}{}
+\makeatother
+\usepackage{amsmath,amssymb}
+% Palatino-style serif text and matching mathematics
+\usepackage[nohelv]{newpxtext}
+\usepackage{newpxmath}
+\renewcommand{\sfdefault}{opensans-TLF} % Keep TUD Open Sans for headings
 \usepackage{booktabs}
 \usepackage{subcaption}
-\usepackage{cite}
-\usepackage{enumitem}
-\usepackage{hyperref}
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    filecolor=magenta,
-    urlcolor=cyan,
-}
+\captionsetup{font=small}
+\captionsetup[subfigure]{font=small}
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=none
+]{biblatex}
+\addbibresource{references.bib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\input{definitions}
 
-% --- Justification and alignment fixes ---
-\usepackage[htt]{hyphenat}          % Allow hyphenation inside \texttt{}
-\usepackage{microtype}              % Micro-typographic adjustments
-\setlength{\emergencystretch}{3em}  % Emergency stretch for overfull lines
+% Report-specific packages.
+\usepackage{enumitem} % content files use [noitemsep] lists
 
+% Document metadata
+\faculty{Faculty of Computer Science}
+\institute{}
+\chair{Chair of Machine Learning for Spatial Understanding}
+\subject{Research Assignment}
 \title{Efficient sparse attention and self-supervised pretraining for transformer-based cell tracking}
 \author{Leonard Starke}
-\date{\today}
+\date{Matriculation number: 4961127\\[0.5em]\today}
 
 \begin{document}
-
-\nocite{*}
-
 \maketitle
-
-\begin{abstract}
-    \input{abstract.tex}
-\end{abstract}
-
+\tableofcontents
+\clearpage
 \section{Introduction}
 \input{introduction.tex}
-
-\section{Background and Related Work}
+\section{Methods}
 \input{background.tex}
-
-\section{Methodology}
 \input{methodology.tex}
-
-\section{Implementation Details}
 \input{implementation.tex}
-
-\section{Evaluation and Discussion}
+\section{Results}
 \input{evaluation.tex}
-
-\section{Conclusion and Perspectives}
+\section{Conclusion}
 \input{conclusion.tex}
-
-\appendix
-\input{appendix.tex}
-
 \section*{Acknowledgment}
 This report was created with substantial assistance from the opencode agent
 (\url{https://opencode.ai}) running DeepSeek-V4 (model
@@ -68,8 +78,9 @@ restructuring were additionally assisted by GLM-5.2 (model
 \texttt{scads/zai-org/GLM-5.2-FP8}), hosted on the SCADS.AI server.
 All AI-generated output was reviewed and verified by the authors, who
 take full responsibility for the code, results, and text.
-
-\bibliographystyle{ieeetr}
-\bibliography{references}
+\printbibliography[heading=bibintoc]
+\clearpage
+\appendix
+\input{appendix.tex}
 
 \end{document}

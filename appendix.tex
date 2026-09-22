@@ -1,9 +1,9 @@
 \section{Dataset Statistics}
 \label{sec:app_dataset_stats}
 
-The per-sample number of cells $N$ is the sequence length the attention mechanism has to process and therefore determines the relevant computational regime of the model. Table~\ref{tab:app_dataset_stats} provides the full statistics underlying the summary in Section~\ref{sec:dataset_stats} of the main text.
+The per-sample number of cells $N$ is the sequence length the attention mechanism has to process and therefore determines the relevant computational regime of the model. \cref{tab:app_dataset_stats} provides the full statistics underlying the summary in \cref{sec:dataset_stats} of the main text.
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcc}
@@ -44,7 +44,7 @@ Cell instances & $75{,}828$ & -- \\
 \section{Model and Training Configuration}
 \label{sec:app_impl_config}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lll}
@@ -75,7 +75,7 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
 \section{Spatial Cutoff Ablation: Per-Fold Results}
 \label{sec:app_cv_perfold}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \small
 \begin{tabular}{llcccc}
@@ -100,7 +100,7 @@ Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
 \section{Edge Probing: Full Results}
 \label{sec:app_edge_full}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \small
 \begin{tabular}{lcc}
@@ -121,7 +121,7 @@ CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \section{CNN Feature Injection: Variant Detail}
 \label{sec:app_cnn_variants}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
@@ -147,7 +147,7 @@ $\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \small
 \begin{tabular}{lccc}
@@ -171,7 +171,7 @@ CNN trainable & 0.909 & 0.708 & 7094 \\
 
 CUDA kernel-level profiling at $N=256$ reveals where attention time is spent. The gather approach ($1084\,\mu$s total) is dominated by single-query SDPA kernel launches ($49\%$, $533\,\mu$s) and indexed gather operations ($26\%$, $277\,\mu$s). The scatter approach ($97\,\mu$s total) reduces mask construction to $11\,\mu$s. Dense FlashAttention runs in $54\,\mu$s ($69\%$ linear projections, $31\%$ FlashAttn kernel). Mask construction accounts for $82\%$ of attention time: pairwise-distance computation ($58\%$), masked fill ($13\%$), and bias addition ($13\%$).
 
-\begin{figure}[H]
+\begin{figure}[tb]
     \centering
     \includegraphics[width=\textwidth]{11_profiler_breakdown.pdf}
     \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s.}
@@ -180,7 +180,7 @@ CUDA kernel-level profiling at $N=256$ reveals where attention time is spent. Th
 
 \section{Per-Epoch Training Time}
 
-\begin{table}[H]
+\begin{table}[tb]
 \centering
 \small
 \begin{tabular}{lcc}
@@ -199,16 +199,16 @@ CV: Dense Flash (knn$=-2$) & 3.5 $\pm$ 0.2 & 1.03$\times$ \\
 
 \section{Sparse Attention Benchmarks}
 
-We provide additional benchmarking results for sparse attention variants. Figure~\ref{fig:app_sp_speed} shows forward-pass time by sequence length, and Figure~\ref{fig:app_sp_memory} shows GPU memory consumption.
+We provide additional benchmarking results for sparse attention variants. \cref{fig:app_sp_speed} shows forward-pass time by sequence length, and \cref{fig:app_sp_memory} shows GPU memory consumption.
 
-\begin{figure}[H]
+\begin{figure}[tb]
     \centering
     \includegraphics[width=\textwidth]{sparse_attention_speed.pdf}
     \caption{Attention forward time as a function of sequence length $N$.}
     \label{fig:app_sp_speed}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[tb]
     \centering
     \includegraphics[width=\textwidth]{sparse_attention_memory.pdf}
     \caption{GPU memory consumption by sequence length. Sparse variants save memory at large $N$ compared to the dense baseline.}
@@ -217,16 +217,16 @@ We provide additional benchmarking results for sparse attention variants. Figure
 
 \section{Pipeline Analysis}
 
-We provide additional pipeline profiling results. Figure~\ref{fig:app_pipeline} shows the training pipeline breakdown, and Figure~\ref{fig:app_backward} shows the backward pass profile.
+We provide additional pipeline profiling results. \cref{fig:app_pipeline} shows the training pipeline breakdown, and \cref{fig:app_backward} shows the backward pass profile.
 
-\begin{figure}[H]
+\begin{figure}[tb]
     \centering
     \includegraphics[width=0.8\textwidth]{pipeline_breakdown.pdf}
-    \caption{Training pipeline time breakdown at the sequence lengths occurring in the datasets analysed in this work (vanvliet and DeepCell; see Section~\ref{sec:dataset_stats}). The attention mechanism constitutes a small fraction of total training time at this scale.}
+    \caption{Training pipeline time breakdown at the sequence lengths occurring in the datasets analysed in this work (vanvliet and DeepCell; see \cref{sec:dataset_stats}). The attention mechanism constitutes a small fraction of total training time at this scale.}
     \label{fig:app_pipeline}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[tb]
     \centering
     \includegraphics[width=0.8\textwidth]{backward_pass.pdf}
     \caption{Backward pass CUDA time breakdown by operation type at $N=512$ and $K=16$.}

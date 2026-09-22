@@ -10,6 +10,8 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.bcf
+*.run.xml
 main.pdf
 # Agent bookkeeping (local, uncommitted)
 /docs/agent-state/
