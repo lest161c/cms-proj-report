@@ -30,9 +30,10 @@ We compare six attention architectures in a controlled benchmark (\cref{tab:comp
 Standard / Trackastra & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- \\
 FlashAttention-2 & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & All $N$ (speed) \\
 Fused NA / Gather sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & $\geq 8192$ \\
-Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & $\times$ & \checkmark & $\leq 4096$ \\
+Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 4096$ \\
 NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (paper) \\
 \bottomrule
+\multicolumn{6}{@{}l@{}}{\footnotesize Note: the mask-KNN scatter formulation materializes an $N \times N$ Boolean mask; the gather formulation avoids it.}
 \end{tabular}
 }
 \end{table}

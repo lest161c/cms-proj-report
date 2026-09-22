@@ -1,7 +1,7 @@
 Transformer-based cell tracking has achieved state-of-the-art performance, but two practical
 limitations remain: the dense masked attention mechanism materializes a full N$\times$N score
 matrix despite a structurally sparse spatial-cutoff pattern, silently disabling FlashAttention
-and incurring O(N$^2$) cost, while annotated tracking data is scarce and expensive to produce.
+and incurring O(N$^2$) cost (8\,GB at $N = 16384$), while annotated tracking data is scarce and expensive to produce.
 We investigate both directions. For attention efficiency, we benchmark gather-based sparse KNN
 attention, scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
 On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window),

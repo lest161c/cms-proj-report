@@ -211,7 +211,7 @@ We provide additional benchmarking results for sparse attention variants. \cref{
 \begin{figure}[tb]
     \centering
     \includegraphics[width=\textwidth]{sparse_attention_memory.pdf}
-    \caption{GPU memory consumption by sequence length. Sparse variants save memory at large $N$ compared to the dense baseline.}
+    \caption{GPU memory consumption by sequence length. Gather-KNN memory stays near-linear in $N \cdot K$, but the mask-KNN Boolean mask buffer grows quadratically ($8 \cdot N^2 \cdot 4$ bytes, reaching $8\,\mathrm{GB}$ at $N{=}16384$) and dominates at large $N$; the dense baseline was measured only up to $N{=}512$.}
     \label{fig:app_sp_memory}
 \end{figure}
 
