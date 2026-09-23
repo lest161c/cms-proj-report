@@ -26,7 +26,7 @@ Cell instances & $75{,}828$ & -- \\
 \quad max & $1{,}618$ & $494$ \\
 \quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & $23.0\%$ / $0.0\%$ \\
 \midrule
-\multicolumn{3}{l}{\textit{Training + validation split (25 sequences)}} \\
+\multicolumn{3}{l}{\textit{Training + validation split (24 sequences: 22 train + 2 val, per \texttt{vanvliet\_baseline\_clean.yaml})}} \\
 \quad windows & $1{,}171$ & -- \\
 \quad mean / median / max & $162.3$ / $61$ / $1{,}618$ & -- \\
 \quad frac.\ $N>500$ & $9.05\%$ & -- \\
@@ -91,9 +91,10 @@ Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & $0.9828 \pm 0.028$ & $0.9825 \pm 0.029$ & $224.8 \pm 294$ & $228.8 \pm 302$ \\
 \multicolumn{2}{l}{Difference (flash $-$ masked)} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
+\multicolumn{2}{l}{Paired $t$-test (flash $-$ masked)} & \multicolumn{2}{c}{$t = -0.78$, $p = 0.47$} & \multicolumn{2}{c}{$t = +0.96$, $p = 0.38$} \\
 \bottomrule
 \end{tabular}
-\caption{6-fold leave-one-condition-out cross-validation: masked (spatial cutoff) vs.\ dense flash (no cutoff). $\Delta$TRA $= -0.0003$ (zero within noise). $\Delta$AOGM $= +4.0$ errors out of $\sim$225 (negligible, $<2\%$).}
+\caption{6-fold leave-one-condition-out cross-validation: masked (spatial cutoff) vs.\ dense flash (no cutoff). The Difference row aggregates the per-fold deltas; per-fold TRA and AOGM are shown above. Paired two-sided $t$-tests over the folds ($n = 6$, seed $42$, $\alpha = 0.05$) show no significant difference; the $\pm$ in the mean row is the across-condition spread of the held-out folds, not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
@@ -196,6 +197,13 @@ CV: Dense Flash (knn$=-2$) & 3.5 $\pm$ 0.2 & 1.03$\times$ \\
 \caption{Per-epoch training times. All runs use window$=4$, $N \approx 166$, 100 epochs. The optimized variant (with all optimizations: CachedDistAttention, fast-regionprops, vectorized blockwise\_norm) is not faster than vanilla. DenseFlashAttention provides a $3\%$ speedup, consistent with Amdahl's Law.}
 \label{tab:app_per_epoch}
 \end{table}
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.85\textwidth]{09_per_epoch_time.pdf}
+    \caption{Per-epoch training time for the five K-sweep configurations ($K=-1$ dense, 4, 16, 32, 64): essentially identical at ${\sim}1.6$\,min/epoch, confirming that attention is not the training bottleneck at vanvliet scale. Source: results/knn\_sweep/results\_table.csv.}
+    \label{fig:app_per_epoch}
+\end{figure}
 
 \section{Sparse Attention Benchmarks}
 

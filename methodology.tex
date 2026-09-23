@@ -15,8 +15,10 @@ We compare six attention architectures in a controlled benchmark (\cref{tab:comp
 \item \textbf{Gather-KNN:} Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
 \item \textbf{Mask-KNN:} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead but forcing the memory-efficient SDPA backend.
 \item \textbf{CachedDistAttention:} Computes the $N \times N$ pairwise distance matrix once and shares it across all $L$ transformer layers, reducing mask construction from $L$ to one per forward pass.
-\item \textbf{NSA (Native Sparse Attention):}~\cite{yuan2025native} Combines compression, top-$n$ selection, and sliding window with learned gating. Designed for autoregressive LLM decoding at $64{,}000+$ tokens.
+\item \textbf{NSA (Native Sparse Attention):} a sparse attention mechanism designed for autoregressive LLM decoding~\cite{yuan2025native}.
 \end{enumerate}
+
+Token reordering---sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, as proposed for neighborhood attention by Hassani et al.~\cite{hassani2024neighborhood}---was an explicit task of the project proposal. We measured its effect on the gather-KNN variant both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is insignificant in both cases, the variant was discarded.
 
 \begin{table}[tb]
 \centering
@@ -41,12 +43,12 @@ NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (pape
 \subsubsection*{Equivalence Validation}
 \label{sec:equiv_val}
 
-To confirm that gather-KNN and mask-KNN produce functionally equivalent associations, we compared their outputs across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The cosine similarity ranged from $0.9995$ to $1.0010$, with forward differences $|\Delta| < 5 \times 10^{-4}$ and gradient relative errors below $8 \times 10^{-4}$---obtained in $\sim 2$ GPU-minutes rather than $600+$ GPU-minutes for a full training run. All configurations ($K \in \{4, 16, 32, 64\}$) achieved nearly identical tracking accuracy (TRA varied by less than $\pm 0.001$), suggesting that the effective receptive field is captured by $\sim 16$ nearest neighbors.
+To confirm that gather-KNN and mask-KNN produce functionally equivalent associations, we compared their outputs across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The cosine similarity ranged from $0.9995$ to $1.0010$, with forward differences $|\Delta| < 5 \times 10^{-4}$ and gradient relative errors below $8 \times 10^{-4}$, obtained in $\sim 2$ GPU-minutes rather than the $600+$ GPU-minutes of a full training run. This low cost is what makes the validation useful: because the two implementations are demonstrably equivalent, the tracking accuracy measured in the $K$-sweep for one implementation can be transferred to the other without retraining. All configurations ($K \in \{4, 16, 32, 64\}$) achieved nearly identical tracking accuracy (TRA varied by less than $\pm 0.001$), suggesting that the effective receptive field---the spatial radius over which a token can influence other tokens through the attention stack---is already captured by $\sim 16$ nearest neighbors.
 
 \subsection{SSL Pretraining via Geometric Distortion}
 \label{sec:ssl}
 
-Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic "next frame" with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. The distortions are geometric: affine transformations, per-cell jitter ($\sigma = 8$ pixels, simulating Brownian motion), and detection dropout (simulating segmentation failure). We explore two objectives:
+Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic "next frame" with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. The distortions are geometric: affine transformations, per-cell jitter ($\sigma = 8$ pixels, simulating Brownian motion), and detection dropout (simulating segmentation failure). The elastic and thin-plate-spline warps and the photometric distortions considered in the proposal were planned but not implemented and are out of scope of this work. We explore two objectives:
 
 \paragraph{Identity BCE.}
 The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$ against the identity ground truth. Loss is standard binary cross-entropy with the parental softmax formulation.
@@ -54,4 +56,4 @@ The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$ a
 \paragraph{NT-Xent contrastive objective.}
 Tokens from corresponding cells across two views form positive pairs; all other pairs are negatives. Loss is normalized temperature-scaled cross-entropy ($\tau = 0.05$) applied to encoder embeddings, pulling positives together and pushing negatives apart.
 
-Both objectives operate on the standard $7$-dimensional regionprops feature vector per cell.
+The two objectives operate on different feature pathways. The identity BCE objective operates on the standard $7$-dimensional regionprops token model, pretraining the association head on warped frames. The NT-Xent objective instead pretrains a lightweight CNN encoder on $64\times64$ grayscale image patches, producing a $128$-dimensional embedding per cell.

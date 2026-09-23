@@ -26,7 +26,7 @@ analogue; these are relative reductions from different baselines and probing hea
 by the HOCT authors, and hence not directly comparable), we attribute the dominant cause to the
 node-centric architecture.
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
-$\Delta$AOGM = $+4.0$) confirms that the spatial cutoff is purely computational --- removing it
-degrades neither TRA nor AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
+$\Delta$AOGM = $+4.0$, statistically indistinguishable) confirms that the spatial cutoff is purely computational --- removing it
+does not significantly degrade TRA or AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
 kernel speedup yields only $2.2\%$ training speedup: attention occupies just $\sim 5\%$ of step
 time at $N \approx 166$ (mean full-frame), where data loading and feature extraction dominate.

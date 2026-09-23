@@ -2,8 +2,8 @@
 
 Four functional requirements constrain the architecture choice: (1) spatial locality within $d_{\max}$, (2) cell counts $N$ at vanvliet scale (median $62$, mean $166$), (3) bidirectional attention in an encoder--decoder transformer, and (4) fp16 FlashAttention compatibility.
 
-At vanvliet scale, \textbf{DenseFlashAttention} is optimal: removing the spatial cutoff produces identical tracking accuracy ($\Delta$TRA $= -0.0003$, $\Delta$AOGM $= +4.0$; \cref{sec:eval_cv}) while enabling a $1.78\times$ kernel speedup (\cref{sec:eval_speed}). The cutoff is purely computational at this scale.
+At vanvliet scale, \textbf{DenseFlashAttention} is optimal: removing the spatial cutoff leaves tracking accuracy indistinguishable from the masked baseline (paired $t$-test, $p \geq 0.38$; \cref{sec:eval_cv}) while enabling the FlashAttention-2 kernel speedup (\cref{sec:eval_amdahl}). The cutoff is purely computational at this scale.
 
-For large $N$ ($\geq 4096$), mask-KNN with $K\in\{4,16\}$ is $1.5$--$1.75\times$ faster than dense masked attention. NSA is rejected: its compression overhead dominates at cell-tracking sequence lengths ($8$--$30\times$ slower), and its causal design conflicts with bidirectional attention.
+For large $N$ ($\geq 4096$), mask-KNN with $K\in\{4,16\}$ becomes faster than dense masked attention: $1.41$--$1.46\times$ at $N=4096$ and $1.71$--$1.75\times$ at $N=8192$ (\cref{sec:eval_speed}). NSA is rejected: its compression overhead dominates at cell-tracking sequence lengths ($8$--$30\times$ slower), and its causal design conflicts with bidirectional attention.
 
 Gather-KNN and mask-KNN are numerically equivalent across $18$ configurations (\cref{sec:equiv_val}). At $N \leq 512$, mask-KNN is $3$--$8\times$ faster than gather-KNN; at $N \geq 2048$, gather-KNN's $\mathcal{O}(NK)$ memory advantage dominates: the fp32 mask buffer alone requires $8\,N^2 \cdot 4$\,B ($2$\,GB at $N=8192$, $8$\,GB at $N=16384$) while creation time stays below $4$\,ms for $K=16$ (job 4281334).
