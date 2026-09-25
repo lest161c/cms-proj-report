@@ -106,16 +106,18 @@ Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
 \small
 \begin{tabular}{lcc}
 \toprule
-Feature (MLP probe, 5-fold CV) & bal\_acc & F1 \\
+Feature (MLP probe, 10-fold CV) & bal\_acc & F1 \\
 \midrule
-DINOv2 (384D) & $0.896 \pm 0.036$ & $0.566 \pm 0.090$ \\
-HOCT 19D handcrafted & $0.880 \pm 0.020$ & $0.424 \pm 0.076$ \\
-Regionprops 7D & $0.860 \pm 0.014$ & $0.396 \pm 0.056$ \\
-CNN NT-Xent (128D) & $0.703 \pm 0.055$ & $0.290 \pm 0.126$ \\
+Regionprops 7D + Fourier PE & $0.963 \pm 0.024$ & $0.735 \pm 0.097$ \\
+HOCT 2D + Fourier PE & $0.929 \pm 0.095$ & $0.680 \pm 0.148$ \\
+DINOv2 (384D, frozen) & $0.923 \pm 0.051$ & $0.719 \pm 0.161$ \\
+HOCT 2D (13D) & $0.864 \pm 0.153$ & $0.531 \pm 0.161$ \\
+Regionprops 7D & $0.821 \pm 0.091$ & $0.378 \pm 0.116$ \\
+CNN NT-Xent (frozen) & $0.775 \pm 0.078$ & $0.354 \pm 0.166$ \\
 CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \bottomrule
 \end{tabular}
-\caption{Edge probing results across feature types from $5$-fold cross-validation on the vanvliet dataset. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown).}
+\caption{Edge probing results across feature types from $10$-fold cross-validation on the vanvliet dataset ($29$ frame pairs, each validated exactly once; seed $42$). Paired significance against the 7D reference is reported in the main text. All linear probes fail (balanced accuracy $0.50$--$0.56$; not shown).}
 \label{tab:app_edge}
 \end{table}
 

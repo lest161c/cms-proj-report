@@ -18,13 +18,14 @@ and no approximation, though the benefit fades at larger N.
 Sparse K=16 achieves the best tracking metrics (TRA 0.9972, AOGM 37.7) without degrading per-epoch
 training time. For self-supervised pretraining, we explore geometric-distortion identity BCE and
 NT-Xent objectives; both fail, with identity BCE not improving over a from-scratch baseline and
-contrastive learning collapsing (inter-cell cosine similarity 0.89). Edge probing (DINOv2 0.896
-vs.\ 7D regionprops 0.860) and CNN feature-injection variants (all worse than baseline)
-suggest the failure is not one of feature dimensionality; consistent with a node-centric
-architectural bottleneck (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\% linear-probe
+contrastive learning collapsing (inter-cell cosine similarity 0.89). Edge probing (position-augmented
+7D regionprops 0.963, DINOv2 0.923, plain 7D 0.821; position-augmented 7D significantly beats DINOv2)
+and CNN feature-injection variants (all worse than baseline) show that the association signal is carried
+by position: removing the positional encoding collapses training (validation loss 0.095 versus
+$1.6\times10^{-6}$). We attribute the dominant cause to this positional dominance within the
+node-centric architecture (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\% linear-probe
 analogue; these are relative reductions from different baselines and probing heads, as reported
-by the HOCT authors, and hence not directly comparable), we attribute the dominant cause to the
-node-centric architecture.
+by the HOCT authors, and hence not directly comparable).
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
 $\Delta$AOGM = $+4.0$, statistically indistinguishable) confirms that the spatial cutoff is purely computational --- removing it
 does not significantly degrade TRA or AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
