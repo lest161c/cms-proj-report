@@ -1,0 +1,179 @@
+{
+  "figure": "knn_sweep_metrics",
+  "created_utc": "2026-10-16T15:31:36.807691+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/results/knn_sweep_multiseed/summary.csv"
+  ],
+  "values": [
+    {
+      "config": "baseline",
+      "metric": "aogm_insample",
+      "mean": 200.77404761904762,
+      "std": 0.25794056162870593
+    },
+    {
+      "config": "baseline",
+      "metric": "aogm_trpl_heldout",
+      "mean": 43.266666666666666,
+      "std": 1.7009801096230779
+    },
+    {
+      "config": "baseline",
+      "metric": "tra_insample",
+      "mean": 0.9842413153769868,
+      "std": 4.7143429767241115e-06
+    },
+    {
+      "config": "baseline",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9951268400120412,
+      "std": 7.543830844069878e-05
+    },
+    {
+      "config": "k16",
+      "metric": "aogm_insample",
+      "mean": 201.8232142857143,
+      "std": 0.9206078155219006
+    },
+    {
+      "config": "k16",
+      "metric": "aogm_trpl_heldout",
+      "mean": 50.96666666666667,
+      "std": 1.6862186493255646
+    },
+    {
+      "config": "k16",
+      "metric": "tra_insample",
+      "mean": 0.9841857077849333,
+      "std": 2.582631572324931e-05
+    },
+    {
+      "config": "k16",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9948599493873398,
+      "std": 7.751498724546915e-05
+    },
+    {
+      "config": "k2",
+      "metric": "aogm_insample",
+      "mean": 365.7691666666667,
+      "std": 10.290404525460552
+    },
+    {
+      "config": "k2",
+      "metric": "aogm_trpl_heldout",
+      "mean": 222.3,
+      "std": 6.023288138550243
+    },
+    {
+      "config": "k2",
+      "metric": "tra_insample",
+      "mean": 0.9770079288161583,
+      "std": 0.0006944414870644943
+    },
+    {
+      "config": "k2",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9879435072729827,
+      "std": 0.0005613971220490865
+    },
+    {
+      "config": "k32",
+      "metric": "aogm_insample",
+      "mean": 204.8604761904762,
+      "std": 7.447406079496741
+    },
+    {
+      "config": "k32",
+      "metric": "aogm_trpl_heldout",
+      "mean": 43.93333333333334,
+      "std": 4.536885862938733
+    },
+    {
+      "config": "k32",
+      "metric": "tra_insample",
+      "mean": 0.9841218570771552,
+      "std": 0.00021366121992301318
+    },
+    {
+      "config": "k32",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9950055122872218,
+      "std": 0.00024124157032247604
+    },
+    {
+      "config": "k4",
+      "metric": "aogm_insample",
+      "mean": 240.54369047619048,
+      "std": 5.2348277037964905
+    },
+    {
+      "config": "k4",
+      "metric": "aogm_trpl_heldout",
+      "mean": 135.23333333333332,
+      "std": 3.139001964531618
+    },
+    {
+      "config": "k4",
+      "metric": "tra_insample",
+      "mean": 0.9827792133211665,
+      "std": 0.00010796242987351432
+    },
+    {
+      "config": "k4",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9916419577837097,
+      "std": 0.0005383945155446175
+    },
+    {
+      "config": "k64",
+      "metric": "aogm_insample",
+      "mean": 209.91988095238094,
+      "std": 7.9983142064161195
+    },
+    {
+      "config": "k64",
+      "metric": "aogm_trpl_heldout",
+      "mean": 48.43333333333334,
+      "std": 0.28867513459481287
+    },
+    {
+      "config": "k64",
+      "metric": "tra_insample",
+      "mean": 0.9839218893383396,
+      "std": 0.0002877592375428045
+    },
+    {
+      "config": "k64",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9948660687862928,
+      "std": 0.0003120456953476554
+    },
+    {
+      "config": "k8",
+      "metric": "aogm_insample",
+      "mean": 203.0197619047619,
+      "std": 0.6486049917894088
+    },
+    {
+      "config": "k8",
+      "metric": "aogm_trpl_heldout",
+      "mean": 73.03333333333333,
+      "std": 1.8929694486000912
+    },
+    {
+      "config": "k8",
+      "metric": "tra_insample",
+      "mean": 0.9841746912926246,
+      "std": 1.753644169650692e-05
+    },
+    {
+      "config": "k8",
+      "metric": "tra_trpl_heldout",
+      "mean": 0.9943171047617981,
+      "std": 9.068338286683796e-05
+    }
+  ]
+}

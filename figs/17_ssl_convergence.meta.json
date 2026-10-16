@@ -1,0 +1,8 @@
+{
+  "figure": "17_ssl_convergence",
+  "created_utc": "2026-10-16T15:31:33.703127+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_ssl_convergence() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_ssl_convergence() source",
+  "panel_docstring": "Appendix figure: identity-BCE pretraining convergence curves.\n\nSplit off from panel_ssl_negative per the owner decision to move the\nloss-decay graph to the appendix (D-12a/D-13). Reads the identity-BCE\ntraining log (ssl_v1/training_log.csv); the dashed line marks the\nfrom-scratch baseline's final validation loss (0.416) that the\nfine-tuned SSL model marginally undercuts (0.404)."
+}

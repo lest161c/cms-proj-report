@@ -1,26 +1,23 @@
-We address two interconnected research questions. First, we ask whether we can recover throughput and memory by replacing dense masked SDPA with sparse attention over the spatial-cutoff graph, and what the optimal architecture is at the cell counts of the vanvliet and DeepCell datasets (\cref{sec:dataset_stats}). Second, we investigate whether self-supervised pretraining on unlabeled single frames via geometric distortion can improve data efficiency in the low-label regime.
-
 \subsection{Dataset Statistics}
 \label{sec:dataset_stats}
 
-The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances. For full-frame four-frame windows, the per-sample cell count $N$ has median $62$ and mean $165.7$, with $9.3\%$ of samples exceeding $N > 500$. The DeepCell dataset~\cite{schwartz2023} has $12$ sequences, $1{,}985$ frames; per-frame cell count ranges from $4$ to $494$ (median $57$, mean $117.9$), and the per-sample $N$ (window $= 4$) has median $61$ and mean $121.3$. Full statistics are in \cref{tab:app_dataset_stats} (appendix).
+The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ frames, and $75{,}828$ cell instances. For full-frame four-frame windows, the per-sample cell count $N$ has median $62$ and mean $165.7$, with $9.3\%$ of samples exceeding $N > 500$. The DeepCell dataset~\cite{schwartz2023} contributes the $12$-sequence test split used for cross-dataset evaluation: $617$ frames with $49{,}078$ annotated cell instances; per-frame cell count ranges from $3$ to $235$ (median $54$, mean $79.5$), and the per-sample $N$ (window $= 4$) has median $226.5$ and mean $318$. Full statistics are in \cref{tab:app_dataset_stats} (appendix).
 
 \subsection{Efficient Sparse Attention Architectures}
 \label{sec:sparse_attn}
 
-We compare six attention architectures in a controlled benchmark (\cref{tab:complexity}):
+We compare five attention architectures in a controlled benchmark (\cref{tab:complexity}):
 \begin{enumerate}
-\item \textbf{Dense Masked SDPA (Trackastra baseline):} Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the memory-efficient SDPA backend. Uses $\mathcal{O}(N^2)$ memory.
-    \item \textbf{Dense FlashAttention:} Standard SDPA without any mask, dispatching to the FlashAt\-ten\-tion-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
-\item \textbf{Gather-KNN:} Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
-\item \textbf{Mask-KNN:} Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead but forcing the memory-efficient SDPA backend.
+\item \textbf{RelativePositionalAttention} (dense masked SDPA, Trackastra baseline): Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask using the EfficientAttention backend. Uses $\mathcal{O}(N^2)$ memory.
+    \item \textbf{DenseFlash:} Standard SDPA without any mask, dispatching to the FlashAt\-ten\-tion-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
+\item \textbf{SparseGather}: Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
+\item \textbf{SparseMask}: Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead but forcing the EfficientAttention backend.
 \item \textbf{CachedDistAttention:} Computes the $N \times N$ pairwise distance matrix once and shares it across all $L$ transformer layers, reducing mask construction from $L$ to one per forward pass.
-\item \textbf{NSA (Native Sparse Attention):} a sparse attention mechanism designed for autoregressive LLM decoding~\cite{yuan2025native}.
 \end{enumerate}
 
-Token reordering---sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, as proposed for neighborhood attention by Hassani et al.~\cite{hassani2024neighborhood}---was an explicit task of the project proposal. We measured its effect on the gather-KNN variant both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is insignificant in both cases, the variant was discarded.
+Token reordering (sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}) was an explicit task of the project proposal. We measured its effect on SparseGather both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is negligible in both cases, the variant was discarded.
 
-\begin{table}[tb]
+\begin{table}[tbp]
 \centering
 \caption{Comparative complexity of attention architectures.}
 \label{tab:complexity}
@@ -29,13 +26,12 @@ Token reordering---sorting tokens by spatial proximity so that gathered key and 
 \toprule
 \textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{FlashAttn} & \textbf{Locality} & \textbf{Target Regime} \\
 \midrule
-Standard / Trackastra & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- \\
-FlashAttention-2 & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & All $N$ (speed) \\
-Fused NA / Gather sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & $\geq 8192$ \\
-Mask-KNN sparse & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 4096$ \\
-NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (paper) \\
+RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- \\
+DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & All $N$ (speed) \\
+SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & $\geq 8192$ \\
+SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 4096$ \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\footnotesize Note: the mask-KNN scatter formulation materializes an $N \times N$ Boolean mask; the gather formulation avoids it.}
+\multicolumn{6}{@{}l@{}}{\footnotesize SparseMask materializes an $N \times N$ Boolean mask; the SparseGather gather formulation avoids it.}
 \end{tabular}
 }
 \end{table}
@@ -43,17 +39,14 @@ NSA & $\ll\mathcal{O}(N^2)$ & varies & partial & partial & $\geq 64{,}000$ (pape
 \subsubsection*{Equivalence Validation}
 \label{sec:equiv_val}
 
-To confirm that gather-KNN and mask-KNN produce functionally equivalent associations, we compared their outputs across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The cosine similarity ranged from $0.9995$ to $1.0010$, with forward differences $|\Delta| < 5 \times 10^{-4}$ and gradient relative errors below $8 \times 10^{-4}$, obtained in $\sim 2$ GPU-minutes rather than the $600+$ GPU-minutes of a full training run. This low cost is what makes the validation useful: because the two implementations are demonstrably equivalent, the tracking accuracy measured in the $K$-sweep for one implementation can be transferred to the other without retraining. All configurations ($K \in \{4, 16, 32, 64\}$) achieved nearly identical tracking accuracy (TRA varied by less than $\pm 0.001$), suggesting that the effective receptive field---the spatial radius over which a token can influence other tokens through the attention stack---is already captured by $\sim 16$ nearest neighbors.
+To confirm that SparseGather and SparseMask produce functionally equivalent associations, we compared their outputs across $18$ configurations ($N \in \{128, 256, 512\}$, $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The cosine similarity ranged from $0.9995$ to $1.0010$, with forward differences $|\Delta| < 5 \times 10^{-4}$ and gradient relative errors below $8 \times 10^{-4}$, obtained in $\sim 2$ GPU-minutes rather than the $600+$ GPU-minutes of a full training run. This low cost is what makes the validation useful: because the two implementations are demonstrably equivalent, the tracking accuracy measured in the $K$-sweep for one implementation can be transferred to the other without retraining. In the multi-seed sweep (\cref{tab:knn_sweep_multi}), in-sample tracking accuracy is nearly identical for all $K \geq 8$ (within $4\times10^{-4}$ \ac{TRA} of the dense baseline), while $K{=}4$ and $K{=}2$ lose $0.0015$ and $0.0072$ TRA, suggesting that the effective receptive field (the spatial radius over which a token can influence other tokens through the attention stack) is captured in-sample by ${\sim}8$ nearest neighbors, and on the held-out condition only at $K{\approx}16$--$32$ (\cref{sec:knn_sweep}).
 
-\subsection{SSL Pretraining via Geometric Distortion}
+\subsection{Feature Encoder Pretraining}
 \label{sec:ssl}
 
-Given a single frame with segmentations $\{s_i\}$, we apply a random geometric transformation $T$ to produce a synthetic "next frame" with segmentations $\{T(s_i)\}$. The ground-truth association is the identity mapping $i \rightarrow T(i)$, modulo dropped or occluded cells. The distortions are geometric: affine transformations, per-cell jitter ($\sigma = 8$ pixels, simulating Brownian motion), and detection dropout (simulating segmentation failure). The elastic and thin-plate-spline warps and the photometric distortions considered in the proposal were planned but not implemented and are out of scope of this work. We explore two objectives:
+We pretrain a lightweight convolutional encoder on unlabeled $64\times64$ grayscale cell patches with a DynaCLR-style contrastive (NT-Xent) objective~\cite{hirata2025dynacl}. The encoder is a ScaledCNN producing a $128$-dimensional embedding, trained with normalized temperature-scaled cross-entropy ($\tau = 0.05$) over geometrically distorted views of the same cells. BatchNorm layers are a necessary fix rather than a cosmetic detail: without normalization the ScaledCNN collapses under the contrastive objective (the positive and negative embedding scores become nearly identical), and inserting a \texttt{BatchNorm2d} layer after each convolution is what makes its pretraining work. The pretrained encoder then serves as the frozen per-cell feature extractor in the injection experiments below; it is not fine-tuned.
 
-\paragraph{Identity BCE.}
-The association head predicts a binary matrix $\hat{A} \in [0,1]^{M \times N}$ against the identity ground truth. Loss is standard binary cross-entropy with the parental softmax formulation.
+\subsection{Learned Feature Injection}
+\label{sec:injection}
 
-\paragraph{NT-Xent contrastive objective.}
-Tokens from corresponding cells across two views form positive pairs; all other pairs are negatives. Loss is normalized temperature-scaled cross-entropy ($\tau = 0.05$) applied to encoder embeddings, pulling positives together and pushing negatives apart.
-
-The two objectives operate on different feature pathways. The identity BCE objective operates on the standard $7$-dimensional regionprops token model, pretraining the association head on warped frames. The NT-Xent objective instead pretrains a lightweight CNN encoder on $64\times64$ grayscale image patches, producing a $128$-dimensional embedding per cell.
+We integrate the learned per-cell features into the tracker following the reference line of work~\cite{achard2025thesis}. A projection head (a linear layer and a LayerNorm) embeds the external features, which are then concatenated with the Fourier positional encodings and the shallow regionprops features to form the input tokens, i.e.\ during token construction rather than as an additive branch inside the encoder. Relative to the default input, the shallow-feature part uses a reduced regionprops subset, and the parental softmax is dropped because it conflicts with dropout. Feature augmentation (rotated views of the same cell) and feature disambiguation (a rotation-based scheme that removes the rotational ambiguity of the learned features) are applied during training, and the association head is trained on annotated data. AOGM together with its AOGM-A (linking) and AOGM-D (detection) decompositions, and Division F1 are computed with the traccuracy pipeline, over three seeds per dataset on the Bacteria (vanvliet) and DeepCell benchmarks.

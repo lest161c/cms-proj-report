@@ -1,0 +1,200 @@
+{
+  "figure": "training_step_k_sweep_memory",
+  "created_utc": "2026-10-16T15:31:36.345894+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/speed_mem_v2.csv"
+  ],
+  "values": [
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 128,
+      "peak_mem_mb": 112.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 256,
+      "peak_mem_mb": 353.7,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 512,
+      "peak_mem_mb": 1226.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 128,
+      "peak_mem_mb": 91.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 256,
+      "peak_mem_mb": 336.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 512,
+      "peak_mem_mb": 1287.0,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 128,
+      "peak_mem_mb": 80.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 256,
+      "peak_mem_mb": 290.2,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 512,
+      "peak_mem_mb": 1103.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 128,
+      "peak_mem_mb": 82.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 256,
+      "peak_mem_mb": 294.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 512,
+      "peak_mem_mb": 1106.9,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 128,
+      "peak_mem_mb": 87.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 256,
+      "peak_mem_mb": 304.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 512,
+      "peak_mem_mb": 1127.1399999999999,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 128,
+      "peak_mem_mb": 95.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 256,
+      "peak_mem_mb": 320.1,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 512,
+      "peak_mem_mb": 1159.27,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 128,
+      "peak_mem_mb": 111.4,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 256,
+      "peak_mem_mb": 352.2,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 512,
+      "peak_mem_mb": 1223.31,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 128,
+      "peak_mem_mb": 143.4,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 256,
+      "peak_mem_mb": 416.3,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 512,
+      "peak_mem_mb": 1351.58,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 128,
+      "peak_mem_mb": 207.5,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 256,
+      "peak_mem_mb": 544.6,
+      "peak_mem_mb_sd": 0.0
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 512,
+      "peak_mem_mb": 1608.08,
+      "peak_mem_mb_sd": 0.0
+    }
+  ]
+}

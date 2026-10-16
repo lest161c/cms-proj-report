@@ -90,7 +90,7 @@ multi-seed eval, report figures, trained-model release).
 - [x] [TEXT] Introduce short terms (e.g. NA, KNN, SDPA) properly and add an abbreviation index/notation.
 - [x] [INVESTIGATE] Fix dead NSA reference.
 - [x] [INVESTIGATE] Audit all references in this subsection; the remarks state "all the refs are dead".
-- [x] [TEXT] Fix inconsistent bold-section formatting (Gather-KNN has an indent, the others do not). Use a `\subsubsection` or otherwise clarify the hierarchy.
+- [x] [TEXT] Fix inconsistent bold-section formatting (SparseGather has an indent, the others do not). Use a `\subsubsection` or otherwise clarify the hierarchy.
 
 ### 4.3 Self-Supervised Pre-Training for Tracking
 - [x] [INVESTIGATE] Fix dead references.

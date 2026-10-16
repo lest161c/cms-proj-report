@@ -1,0 +1,200 @@
+{
+  "figure": "training_step_k_sweep_summary",
+  "created_utc": "2026-10-16T15:31:36.068689+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/speed_mem_v2.csv"
+  ],
+  "values": [
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 128,
+      "time_over_dense": 2.5323675839647217,
+      "ratio_sd": 0.04361872376434291
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 256,
+      "time_over_dense": 2.0497542459158975,
+      "ratio_sd": 0.005265543159253447
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 512,
+      "time_over_dense": 1.5100690884213346,
+      "ratio_sd": 0.004041843263822006
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 128,
+      "time_over_dense": 1.506990330803098,
+      "ratio_sd": 0.030852446771200755
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 256,
+      "time_over_dense": 1.812723757576575,
+      "ratio_sd": 0.008306530861298535
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 512,
+      "time_over_dense": 2.0335773578522858,
+      "ratio_sd": 0.005433501718388284
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 128,
+      "time_over_dense": 1.0,
+      "ratio_sd": 0.021511789186898396
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 256,
+      "time_over_dense": 1.0,
+      "ratio_sd": 0.0014454970596963774
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 512,
+      "time_over_dense": 1.0,
+      "ratio_sd": 0.0035533288457583754
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 128,
+      "time_over_dense": 2.2995321054319304,
+      "ratio_sd": 0.09278950855107103
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 256,
+      "time_over_dense": 1.9451638023449456,
+      "ratio_sd": 0.0028566095941182225
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 512,
+      "time_over_dense": 1.5287507710815713,
+      "ratio_sd": 0.004686470449760051
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 128,
+      "time_over_dense": 2.1422221598050712,
+      "ratio_sd": 0.0640752323777054
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 256,
+      "time_over_dense": 1.7313113963821223,
+      "ratio_sd": 0.008345505204397889
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 512,
+      "time_over_dense": 1.3346773083032113,
+      "ratio_sd": 0.0036888861817351033
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 128,
+      "time_over_dense": 2.202786301619959,
+      "ratio_sd": 0.03436384112490635
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 256,
+      "time_over_dense": 1.8007900201592513,
+      "ratio_sd": 0.0032828935683850177
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 512,
+      "time_over_dense": 1.375714811809789,
+      "ratio_sd": 0.00401916969944684
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 128,
+      "time_over_dense": 2.3970737279189573,
+      "ratio_sd": 0.03686944689490217
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 256,
+      "time_over_dense": 1.968006459051099,
+      "ratio_sd": 0.004667269861707708
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 512,
+      "time_over_dense": 1.466496124911437,
+      "ratio_sd": 0.005015717079106232
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 128,
+      "time_over_dense": 2.836201791528276,
+      "ratio_sd": 0.04377486678725125
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 256,
+      "time_over_dense": 2.2834127792123735,
+      "ratio_sd": 0.004029666936477808
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 512,
+      "time_over_dense": 1.652022677048981,
+      "ratio_sd": 0.004829771539270029
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 128,
+      "time_over_dense": 3.852518415010076,
+      "ratio_sd": 0.06207674512325074
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 256,
+      "time_over_dense": 3.0168412340967774,
+      "ratio_sd": 0.0057502409035761716
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 512,
+      "time_over_dense": 2.0711544690559576,
+      "ratio_sd": 0.005497149946202486
+    }
+  ]
+}

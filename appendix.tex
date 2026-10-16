@@ -3,48 +3,60 @@
 
 The per-sample number of cells $N$ is the sequence length the attention mechanism has to process and therefore determines the relevant computational regime of the model. \cref{tab:app_dataset_stats} provides the full statistics underlying the summary in \cref{sec:dataset_stats} of the main text.
 
-\begin{table}[tb]
+\begin{table}[tbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcc}
+% tabular* with \extracolsep fill: spreads the columns to exactly \textwidth
+% at unchanged font size (natural width was only 47% of the text block).
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
 Quantity & vanvliet & DeepCell \\
 \midrule
 Sequences & $33$ & $12$ \\
-Frames & $1{,}690$ & $1{,}985$ \\
-Cell instances & $75{,}828$ & -- \\
+Frames & $1{,}690$ & $617$ \\
+Cell instances & $75{,}828$ & $49{,}078$ \\
 \midrule
-\multicolumn{3}{l}{\textit{Cells per frame}} \\
-\quad min / median / mean & $0$ / $16$ / $44.9$ & $4$ / $57$ / $117.9$ \\
-\quad max & $460$ & $494$ \\
-\quad $p_{90}$ / $p_{95}$ & $129$ / $190.5$ & $346$ / $390$ \\
+\multicolumn{3}{@{}l}{\textit{Cells per frame}} \\
+\quad min & $0$ & $3$ \\
+\quad median & $16$ & $54$ \\
+\quad mean & $44.9$ & $79.5$ \\
+\quad $p_{90}$ & $129$ & $196.4$ \\
+\quad $p_{95}$ & $190.5$ & $209.2$ \\
+\quad max & $460$ & $235$ \\
 \midrule
-\multicolumn{3}{l}{\textit{$N$ per sample (window $= 4$, full frame, no crop applied)}} \\
-\quad min / $p_{25}$ / median / $p_{75}$ & $4$ / $16$ / $62$ / $222.5$ & $4$ / $32$ / $61$ / $175$ \\
-\quad mean & $165.7$ & $121.3$ \\
-\quad $p_{90}$ / $p_{95}$ / $p_{99}$ & $484$ / $668$ / $1074$ & $354$ / $391$ / $494$ \\
-\quad max & $1{,}618$ & $494$ \\
-\quad frac.\ $N>200$ / frac.\ $N>500$ & $27.4\%$ / $9.3\%$ & $23.0\%$ / $0.0\%$ \\
+\multicolumn{3}{@{}l}{\textit{Sequence length $N$ per sample}} \\
+\quad min & $4$ & $4$ \\
+\quad $p_{25}$ & $16$ & $68$ \\
+\quad median & $62$ & $226.5$ \\
+\quad $p_{75}$ & $222.5$ & $584.5$ \\
+\quad mean & $165.7$ & $318$ \\
+\quad $p_{90}$ & $484$ & $780$ \\
+\quad $p_{95}$ & $668$ & $828.7$ \\
+\quad $p_{99}$ & $1074$ & $921.5$ \\
+\quad max & $1{,}618$ & $928$ \\
+\quad frac.\ $N>200$ & $27.4\%$ & $54.1\%$ \\
+\quad frac.\ $N>500$ & $9.3\%$ & $27.7\%$ \\
 \midrule
-\multicolumn{3}{l}{\textit{Training + validation split (24 sequences: 22 train + 2 val, per \texttt{vanvliet\_baseline\_clean.yaml})}} \\
+\multicolumn{3}{@{}l}{\textit{Training + validation split (vanvliet only)}} \\
 \quad windows & $1{,}171$ & -- \\
-\quad mean / median / max & $162.3$ / $61$ / $1{,}618$ & -- \\
+\quad mean & $162.3$ & -- \\
+\quad median & $61$ & -- \\
+\quad max & $1{,}618$ & -- \\
 \quad frac.\ $N>500$ & $9.05\%$ & -- \\
-\quad pooled & $191{,}808$ objects in $1{,}187$ windows & -- \\
+\quad pooled objects & $191{,}808$ & -- \\
+\quad pooled windows & $1{,}187$ & -- \\
 \quad objects per window & $161.6$ & -- \\
 \bottomrule
-\end{tabular}
-}%
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in our experiments; no spatial crop is applied during training or evaluation.}
+\end{tabular*}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in our experiments (window $= 4$, no spatial crop applied during training or evaluation). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}.}
 \label{tab:app_dataset_stats}
 \end{table}
 
-\noindent The DeepCell dataset lives on the HPC cluster; the statistics above were computed from the TRA label masks at \texttt{/data/cat/ws/mawe985g-data/data/celltracking/deepcell}.
+\noindent The DeepCell statistics were recomputed from the TRA label masks of the $12$-sequence test split (identical copies exist at \texttt{data/deepcell/test} and on the cluster); cell instances are counted as distinct nonzero GT labels per frame (\texttt{results/dataset\_stats/\allowbreak deepcell\_test\_instances.json}). The $12$-video test split corresponds to the official DynamicNuclearNet tracking test split~\cite{achard2025thesis}; the train/val copies in the working tree are subsets of the official splits and are not used for evaluation. The DeepCell column replaced earlier values ($1{,}985$ frames) that could not be reproduced from any dataset copy.
 
 \section{Model and Training Configuration}
 \label{sec:app_impl_config}
 
-\begin{table}[tb]
+\begin{table}[tbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lll}
@@ -64,23 +76,27 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
  & Max epochs & $500$ \\
  & Early-stopping patience & $83$ \\
  & Random seed & $42$ \\
- & KNN configurations $K$ & $\{-1, 4, 16, 32, 64\}$ \\
+ & KNN configurations & dense, $K \in \{2, 4, 8, 16, 32, 64\}$ \\
 \bottomrule
 \end{tabular}
 }%
-\caption{Model and training configuration shared by all runs. The $K$-sweep comprises the five configurations $K \in \{-1, 4, 16, 32, 64\}$, where $K = -1$ denotes the full dense baseline; each configuration was trained once with the fixed seed $42$.}
+\caption{Model and training configuration shared by all runs (historical single-seed values; seed $42$ only). The multi-seed $K$-sweep extends this to seven configurations (the dense baseline and $K \in \{2, 4, 8, 16, 32, 64\}$) and the three seeds $42$, $43$, $44$ (\cref{tab:knn_sweep_multi}).}
 \label{tab:app_impl_config}
 \end{table}
 
 \section{Spatial Cutoff Ablation: Per-Fold Results}
 \label{sec:app_cv_perfold}
 
-\begin{table}[tb]
+\begin{table}[tbp]
 \centering
-\small
-\begin{tabular}{llcccc}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+% tabular* with \extracolsep fill: full \textwidth instead of 68% natural width.
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
 \toprule
-Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash \\
 \midrule
 0 & rpsM & 0.9928 & 0.9933 & 174.4 & 164.4 \\
 1 & recA & 0.9203 & 0.9184 & 861.5 & 882.4 \\
@@ -90,162 +106,208 @@ Fold & Held-out & Masked TRA & Flash TRA & Masked AOGM & Flash AOGM \\
 5 & trpL & 0.9947 & 0.9948 & 55.9 & 58.0 \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & $0.9828 \pm 0.028$ & $0.9825 \pm 0.029$ & $224.8 \pm 294$ & $228.8 \pm 302$ \\
-\multicolumn{2}{l}{Difference (flash $-$ masked)} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
-\multicolumn{2}{l}{Paired $t$-test (flash $-$ masked)} & \multicolumn{2}{c}{$t = -0.78$, $p = 0.47$} & \multicolumn{2}{c}{$t = +0.96$, $p = 0.38$} \\
+\multicolumn{2}{l}{Difference} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
+\multicolumn{2}{l}{Range of paired difference} & \multicolumn{2}{c}{$[-0.0019, +0.0005]$} & \multicolumn{2}{c}{$[-10.0, +20.9]$} \\
 \bottomrule
-\end{tabular}
-\caption{6-fold leave-one-condition-out cross-validation: masked (spatial cutoff) vs.\ dense flash (no cutoff). The Difference row aggregates the per-fold deltas; per-fold TRA and AOGM are shown above. Paired two-sided $t$-tests over the folds ($n = 6$, seed $42$, $\alpha = 0.05$) show no significant difference; the $\pm$ in the mean row is the across-condition spread of the held-out folds, not measurement noise.}
+\end{tabular*}
+\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Difference and Range rows aggregate the per-fold paired differences (DenseFlash $-$ CachedDistAttention); the $\pm$ in the mean row is the across-condition spread of the held-out folds, not measurement noise.}
 \label{tab:cv_results}
 \end{table}
+
+\section{Spatial Cutoff: Masked-Fraction Statistic}
+\label{sec:app_masked_fraction}
+
+\cref{fig:app_masked_fraction} quantifies how restrictive the default spatial cutoff ($d_{\max} = 256$\,px, the trackastra default) is on the vanvliet data. For every frame, cells are the label instances of the frame's TRA mask, and a cell's masked fraction is the share of its same-frame cells lying farther than the cutoff; the frame value averages this over its cells. Across all $1{,}690$ frames of the $33$ experiments ($75{,}828$ cells; $1{,}571$ frames with at least two cells), the pair-weighted mean masked fraction is $42.7\%$ (median $23.2\%$); per-condition means range from $25.5\%$ (cib) to $54.4\%$ (rpsM). The statistic is computed by \texttt{benchmark\_training/scripts/analysis/cutoff\_masked\_fraction.py} from the per-frame values in \texttt{benchmark\_training/results/cutoff\_masked\_fraction/}.
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{masked_fraction.png}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). \emph{(a)} Histogram of the frame-level value over the $1{,}571$ frames with at least two cells; the dashed line marks the pair-weighted overall mean of $42.7\%$. \emph{(b)} The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The isolated bin at $1.0$ is exactly the $213$ two-cell frames whose cells lie mutually beyond the cutoff; they contain $0.6\%$ of all cells and contribute negligibly to the mean.}
+    \label{fig:app_masked_fraction}
+\end{figure}
 
 \section{Edge Probing: Full Results}
 \label{sec:app_edge_full}
 
-\begin{table}[tb]
+This appendix collects the full edge-probing tables. They answer three different questions and are ordered accordingly. \cref{tab:app_edge} measures within-experiment separability: its $10$-fold cross-validation holds out frames, not conditions, of a single experiment, so its numbers are a probe ceiling for the features' in-domain association information; it anchors the within-experiment ranking and the parity between positional and learned features quoted in \cref{sec:edge_probing}. \cref{tab:app_edge_loco} is the cross-condition counterpart: the leave-one-condition-out folds behind \cref{tab:edge_condition_split}, broken down per held-out condition, showing that fold difficulty --- not noise --- drives the cross-condition spread. \cref{tab:app_edge_condition_split} resolves the single-condition split into both probe architectures and both metrics, documenting the linear-probe failure, the class-rate asymmetry behind the F1 caveat, and the end-to-end CNN's seed instability.
+
+\begin{table}[tbp]
 \centering
 \small
-\begin{tabular}{lcc}
+% tabular* with \extracolsep fill: full \textwidth instead of 64% natural width.
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc@{}}
 \toprule
 Feature (MLP probe, 10-fold CV) & bal\_acc & F1 \\
 \midrule
-Regionprops 7D + Fourier PE & $0.963 \pm 0.024$ & $0.735 \pm 0.097$ \\
-HOCT 2D + Fourier PE & $0.929 \pm 0.095$ & $0.680 \pm 0.148$ \\
-DINOv2 (384D, frozen) & $0.923 \pm 0.051$ & $0.719 \pm 0.161$ \\
-HOCT 2D (13D) & $0.864 \pm 0.153$ & $0.531 \pm 0.161$ \\
-Regionprops 7D & $0.821 \pm 0.091$ & $0.378 \pm 0.116$ \\
-CNN NT-Xent (frozen) & $0.775 \pm 0.078$ & $0.354 \pm 0.166$ \\
+DINOv2 (384D, frozen) & $0.920 \pm 0.005$ & $0.691 \pm 0.028$ \\
+HOCT 2D + posenc & $0.913 \pm 0.031$ & $0.686 \pm 0.027$ \\
+CNN DynaCLR (frozen) & $0.907 \pm 0.050$ & $0.624 \pm 0.046$ \\
+posenc+7D & $0.904 \pm 0.068$ & $0.680 \pm 0.061$ \\
+HOCT 2D (13D) & $0.829 \pm 0.084$ & $0.502 \pm 0.082$ \\
+Regionprops 7D & $0.802 \pm 0.028$ & $0.377 \pm 0.003$ \\
 CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \bottomrule
-\end{tabular}
-\caption{Edge probing results across feature types from $10$-fold cross-validation on the vanvliet dataset ($29$ frame pairs, each validated exactly once; seed $42$). Paired significance against the 7D reference is reported in the main text. All linear probes fail (balanced accuracy $0.50$--$0.56$; not shown).}
+\end{tabular*}
+\caption{Edge-probing results across feature types (MLP probe; $10$-fold cross-validation over $29$ consecutive frame pairs, all from \texttt{rpsM} --- the pair-scan cap of the protocol selects the first condition; protocol in \cref{sec:probe_protocol}). Entries are the mean $\pm$ standard deviation across the three probe seeds of the per-seed CV means; per-frame-pair gains against the 7D reference are quoted in \cref{sec:edge_probing}. The CNN row uses the current DynaCLR-pretrained encoder (ScaledCNN with batch norm, \cref{sec:ssl}); an earlier row measured a superseded NT-Xent checkpoint ($0.772 \pm 0.010$) and is retired. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown). Cross-condition transfer (in-sample vs.\ held-out \texttt{trpL}) is quantified in \cref{tab:edge_condition_split} (main text) and \cref{tab:app_edge_condition_split} (below).}
 \label{tab:app_edge}
 \end{table}
 
-\section{CNN Feature Injection: Variant Detail}
-\label{sec:app_cnn_variants}
-
-\begin{table}[tb]
+\begin{table}[tbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccc}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
 \toprule
-Variant & Best val\_loss & vs.\ Baseline (0.003) & Epoch \\
+Feature (MLP, held-out bal\_acc) & \texttt{rpsM} & \texttt{recA} & \texttt{pheA} & \texttt{metA} & \texttt{cib} & \texttt{trpL} & Mean $\pm$ std \\
 \midrule
-Baseline (no CNN) & \textbf{0.003} & -- & 152 \\
-CNN CONCAT + dropout $p{=}0.2$ & 0.011 & $3.8\times$ worse & 82 \\
-CNN additive + dropout $p{=}0.2$ & 0.016 & $5.3\times$ worse & 53 \\
-CNN additive + dropout $p{=}0.5$ & 0.023 & $7.7\times$ worse & -- \\
-CNN additive + trainable + dropout $p{=}0.2$ & 0.024 & $8\times$ worse & 48 \\
-Vanilla CNN (frozen, no dropout) & 0.035 & $11.7\times$ worse & 51 \\
-CNN trainable (no dropout) & 0.036 & $12\times$ worse & 8 \\
-$\lambda(t)$ step decay only & 0.077 & $25.7\times$ worse & 10 \\
-$\lambda(t)$ step decay + dropout $p{=}0.2$ & 0.040 & $13.3\times$ worse & 47 \\
+CNN DynaCLR (frozen) & $0.793$ & $0.742$ & $0.806$ & $0.802$ & $0.814$ & $0.895$ & $0.8087 \pm 0.0452$ \\
+HOCT 2D + Fourier & $0.683$ & $0.671$ & $0.741$ & $0.871$ & $0.856$ & $0.831$ & $0.7755 \pm 0.0809$ \\
+HOCT 2D & $0.673$ & $0.662$ & $0.789$ & $0.923$ & $0.745$ & $0.684$ & $0.7460 \pm 0.0907$ \\
+Regionprops 7D + Fourier & $0.773$ & $0.653$ & $0.662$ & $0.884$ & $0.791$ & $0.703$ & $0.7444 \pm 0.0810$ \\
+DINOv2 (frozen) & $0.742$ & $0.625$ & $0.750$ & $0.730$ & $0.650$ & $0.675$ & $0.6953 \pm 0.0479$ \\
+CNN NT-Xent (frozen) & $0.500$ & $0.573$ & $0.670$ & $0.688$ & $0.791$ & $0.661$ & $0.6472 \pm 0.0914$ \\
+Regionprops 7D & $0.606$ & $0.623$ & $0.602$ & $0.830$ & $0.547$ & $0.632$ & $0.6400 \pm 0.0893$ \\
+CNN end-to-end & $0.778$ & $0.500$ & $0.500$ & $0.563$ & $0.500$ & $0.635$ & $0.5792 \pm 0.1013$ \\
+\bottomrule
+\end{tabular*}
+\caption{Per-condition held-out balanced accuracy of the LOCO edge probing (\cref{tab:edge_condition_split}): each column is the condition left out of probe training; the entry is the pooled held-out balanced accuracy of that fold, averaged over the three probe seeds. The cross-condition spread is part of the result: fold difficulty varies (e.g.\ \texttt{metA} is consistently easiest, \texttt{recA} and \texttt{cib} hardest for most features), and the NT-Xent encoder collapses to chance on the \texttt{rpsM} fold while the DynaCLR encoder stays within $0.74$--$0.90$ everywhere. The end-to-end CNN collapses to chance in three of six folds (seed instability, cf.\ \cref{tab:app_edge_condition_split}). Aggregated from the per-seed JSONs of \texttt{benchmark\_ssl/slurm/run\_loco\_probe.sh} (cluster job 4424136); summary in \texttt{results/probes/condition\_split/loco\_summary.json}.}
+\label{tab:app_edge_loco}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{In-sample} & \multicolumn{2}{c}{Held-out (\texttt{trpL})} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Feature & Probe & bal\_acc & F1 & bal\_acc & F1 \\
+\midrule
+\multicolumn{6}{l}{\emph{MLP probes}} \\
+CNN DynaCLR (frozen) & MLP & $0.9154 \pm 0.0314$ & $0.399 \pm 0.074$ & $0.8735 \pm 0.0190$ & $0.676 \pm 0.031$ \\
+HOCT 2D + Fourier & MLP & $0.9551 \pm 0.0093$ & $0.518 \pm 0.011$ & $0.8286 \pm 0.0213$ & $0.602 \pm 0.031$ \\
+HOCT 2D & MLP & $0.9471 \pm 0.0134$ & $0.458 \pm 0.046$ & $0.6930 \pm 0.0639$ & $0.463 \pm 0.057$ \\
+Regionprops 7D + Fourier & MLP & $0.9543 \pm 0.0176$ & $0.525 \pm 0.096$ & $0.7058 \pm 0.0588$ & $0.508 \pm 0.077$ \\
+DINOv2 (frozen) & MLP & $0.9149 \pm 0.0201$ & $0.419 \pm 0.023$ & $0.6570 \pm 0.0245$ & $0.431 \pm 0.019$ \\
+CNN NT-Xent (frozen) & MLP & $0.7177 \pm 0.0228$ & $0.154 \pm 0.016$ & $0.6806 \pm 0.0091$ & $0.451 \pm 0.008$ \\
+Regionprops 7D & MLP & $0.8642 \pm 0.0047$ & $0.246 \pm 0.007$ & $0.6320 \pm 0.0188$ & $0.413 \pm 0.012$ \\
+CNN end-to-end & MLP & $0.6079 \pm 0.1526$ & $0.236 \pm 0.334$ & $0.6395 \pm 0.1973$ & $0.267 \pm 0.377$ \\
+\midrule
+\multicolumn{6}{l}{\emph{Linear probes}} \\
+CNN DynaCLR (frozen) & Lin & $0.6735 \pm 0.0021$ & $0.131 \pm 0.009$ & $0.4989 \pm 0.0016$ & $0.340 \pm 0.001$ \\
+HOCT 2D + Fourier & Lin & $0.6666 \pm 0.0208$ & $0.125 \pm 0.021$ & $0.5248 \pm 0.0209$ & $0.343 \pm 0.006$ \\
+HOCT 2D & Lin & $0.6947 \pm 0.0055$ & $0.150 \pm 0.009$ & $0.4866 \pm 0.0189$ & $0.326 \pm 0.020$ \\
+Regionprops 7D + Fourier & Lin & $0.6958 \pm 0.0034$ & $0.156 \pm 0.012$ & $0.4951 \pm 0.0069$ & $0.336 \pm 0.006$ \\
+DINOv2 (frozen) & Lin & $0.6924 \pm 0.0061$ & $0.136 \pm 0.002$ & $0.5000 \pm 0.0000$ & $0.340 \pm 0.000$ \\
+CNN NT-Xent (frozen) & Lin & $0.5939 \pm 0.0088$ & $0.090 \pm 0.003$ & $0.5004 \pm 0.0027$ & $0.339 \pm 0.002$ \\
+Regionprops 7D & Lin & $0.6711 \pm 0.0141$ & $0.125 \pm 0.011$ & $0.5000 \pm 0.0000$ & $0.340 \pm 0.000$ \\
+CNN end-to-end & Lin & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ \\
+\bottomrule
+\end{tabular*}
+\caption{Condition-split edge probing, full per-feature results (MLP balanced accuracy for the six leave-one-condition-out folds: \cref{tab:edge_condition_split} in the main text; this table keeps the single-held-out-condition (\texttt{trpL}) two-scope detail with both probes and both metrics). Mean $\pm$ standard deviation across the three probe seeds; the probe never trains on \texttt{trpL} pairs. The linear rows make the scope contrast explicit: out-of-condition, every linear probe sits at chance ($0.49$--$0.52$). The end-to-end CNN row is seed-unstable: two of three seeds collapse to chance ($0.500$); the surviving seed reaches $0.824$ in-sample and $0.919$ held-out. F1 is not comparable across scopes because \texttt{trpL}'s positive candidate rate ($20\%$) exceeds the in-sample rate ($3\%$). Computed by \texttt{benchmark\_ssl/slurm/run\_condition\_split\_probe.sh} plus a \texttt{cnn\_e2e} pass (batch size $64$ for the A500's $4$\,GB); per-seed results in \texttt{results/probes/condition\_split/}.}
+\label{tab:app_edge_condition_split}
+\end{table}
+
+% [SPEC 0034 T2] Removed appendix sections "SSL Pretraining Convergence"
+% (sec:app_ssl_convergence, fig:app_ssl_convergence / 17_ssl_convergence.pdf)
+% and "CNN Feature Injection: Variant Detail" (sec:app_cnn_variants,
+% tab:app_cnn). Archived with the redirect analysis
+% (docs/agent-state/research/18-report-change-analysis-achard.md).
+
+\clearpage
+\section{Coordinate Solvability of the Proposed Association Pretext}
+\label{sec:app_pretext}
+
+\begin{table}[H]
+\centering
+\small
+% tabular* with \extracolsep fill: full \textwidth instead of 94% natural width.
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lc@{}}
+\toprule
+Distortion & Coordinate-only accuracy \\
+\midrule
+identity & $1.000$ \\
+translation & $1.000$ \\
+affine ($10^\circ$, scale $0.9$--$1.1$) & $0.969$ \\
+affine ($25^\circ$, scale $0.7$--$1.3$) & $0.706$ \\
+per-cell jitter $\sigma{=}4$ & $0.999$ \\
+per-cell jitter $\sigma{=}8$ & $0.957$ \\
+\midrule
+\textbf{applied configuration} (affine $10^\circ$ + jitter $4$ + dropout $0.1$) & $\mathbf{0.863}$ \\
+wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.626$ \\
+\midrule
+random assignment (chance) & $0.04$ \\
+\bottomrule
+\end{tabular*}
+\caption{Fraction of warp-induced identity correspondences recovered by a coordinate-only affine-registration solver, on vanvliet frames (mean $30$ cells per frame). Rotation is the only distortion family that materially challenges the solver: identity, translation, and per-cell jitter stay at or near perfect, and under the applied configuration --- the proposal's pretext --- it still recovers $0.863$, ${\sim}21\times$ the random-assignment level; only the wider configuration, with the larger affine range, degrades it substantially ($0.626$). Explicit position therefore carries most of the pretext's supervision (\cref{sec:pretext}).}
+\label{tab:app_pretext}
+\end{table}
+
+% \clearpage: the tall run-detail table cannot share this section's start
+% page after the upstream reflow (float checker, ADR-0013 pattern).
+\clearpage
+\section{Learned-Feature Injection: Run Detail}
+\label{sec:app_feature_injection}
+
+Full metrics for the learned-feature injection comparison (\cref{sec:cnn_injection}). Our encoder (DynaCLR ScaledCNN) is trained and evaluated under the reference protocol over three seeds per dataset; the reference rows are the published values from the reference work~\cite{achard2025thesis} (mean $\pm$ standard deviation, where the deviation is the mean across videos of the across-run standard deviation); the Original Trackastra rows are the values reported in the original work~\cite{gallusser2024trackastra}. Bacteria (vanvliet) is in-domain for our encoder, which was pretrained on all vanvliet frames and on the DeepCell train/validation splits; the DeepCell test split was never seen by the encoder. Our row is completed from the trained benchmark.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Method & AOGM $\downarrow$ & AOGM-A $\downarrow$ & AOGM-D $\downarrow$ & Div F1 $\uparrow$ \\
+\midrule
+Bacteria & General-2D~\cite{gallusser2024trackastra,achard2025thesis} & $49.58$ & $37.92$ & $11.67$ & $0.9752$ \\
+Bacteria & WRFEAT~\cite{achard2025thesis} & $21.97 \pm 8.53$ & $18.64 \pm 6.84$ & $3.33 \pm 4.55$ & $0.9913 \pm 0.0057$ \\
+Bacteria & WRFEAT-DO~\cite{achard2025thesis} & $11.25 \pm 3.67$ & $9.03 \pm 2.75$ & $2.22 \pm 1.92$ & $0.9963 \pm 0.0019$ \\
+Bacteria & SAM~\cite{achard2025thesis} & $14.81 \pm 5.69$ & $12.03 \pm 2.41$ & $2.78 \pm 3.85$ & $0.9958 \pm 0.0014$ \\
+Bacteria & SAM2.1-Hiera-B+~\cite{achard2025thesis} & $7.00 \pm 2.14$ & $6.44 \pm 1.78$ & $0.56 \pm 0.96$ & $0.9977 \pm 0.0010$ \\
+Bacteria & microSAM~\cite{achard2025thesis} & $11.92 \pm 4.06$ & $10.81 \pm 3.21$ & $1.11 \pm 0.96$ & $0.9960 \pm 0.0013$ \\
+Bacteria & DINOv2~\cite{achard2025thesis} & $14.31 \pm 8.02$ & $12.64 \pm 8.02$ & $1.67$ & $0.9938 \pm 0.0047$ \\
+Bacteria & CoTracker3~\cite{achard2025thesis} & $20.81 \pm 5.41$ & $15.81 \pm 2.93$ & $5.00 \pm 3.59$ & $0.9899 \pm 0.0026$ \\
+Bacteria & Original Trackastra (greedy)~\cite{gallusser2024trackastra} & $29.0$ & -- & -- & -- \\
+Bacteria & \textbf{DynaCLR ScaledCNN (ours)} & $8.81 \pm 2.11$ & $8.25 \pm 1.49$ & $0.56 \pm 0.79$ & $0.997 \pm 0.001$ \\
+\midrule
+DeepCell & General-2D~\cite{gallusser2024trackastra,achard2025thesis} & $23.04$ & $7.21$ & $15.83$ & $0.9679$ \\
+DeepCell & WRFEAT~\cite{achard2025thesis} & $19.11 \pm 0.72$ & $5.78 \pm 0.72$ & $13.33$ & $0.9814 \pm 0.0052$ \\
+DeepCell & WRFEAT-DO~\cite{achard2025thesis} & $19.31 \pm 0.55$ & $5.97 \pm 0.55$ & $13.33$ & $0.9778 \pm 0.0062$ \\
+DeepCell & SAM~\cite{achard2025thesis} & $20.36 \pm 1.14$ & $6.75 \pm 0.82$ & $13.61 \pm 0.48$ & $0.9763 \pm 0.0046$ \\
+DeepCell & SAM2.1-Hiera-B+~\cite{achard2025thesis} & $19.93 \pm 1.15$ & $6.32 \pm 0.73$ & $13.61 \pm 0.48$ & $0.9732 \pm 0.0077$ \\
+DeepCell & microSAM~\cite{achard2025thesis} & $19.71 \pm 0.93$ & $6.38 \pm 0.93$ & $13.33$ & $0.9789 \pm 0.0058$ \\
+DeepCell & DINOv2~\cite{achard2025thesis} & $20.82 \pm 1.83$ & $7.21 \pm 1.46$ & $13.61 \pm 0.48$ & $0.9679 \pm 0.0085$ \\
+DeepCell & CoTracker3~\cite{achard2025thesis} & $18.62 \pm 0.99$ & $5.29 \pm 0.99$ & $13.33$ & $0.9810 \pm 0.0072$ \\
+DeepCell & Original Trackastra (greedy)~\cite{gallusser2024trackastra} & $7.4$ & -- & -- & $0.96$ \\
+DeepCell & \textbf{DynaCLR ScaledCNN (ours)} & $26.9 \pm 2.2$ & $14.9 \pm 2.5$ & $11.9 \pm 0.4$ & $0.922 \pm 0.012$ \\
 \bottomrule
 \end{tabular}
-}%
-\caption{All eight CNN feature injection variants ranked by best validation loss.}
-\label{tab:app_cnn}
+\caption{Full learned-feature injection metrics (AOGM and its AOGM-A/AOGM-D decompositions, Division F1). Reference rows are the published values from the reference work~\cite{achard2025thesis}; our rows use the reference's aggregation (value = mean across test videos; spread = mean across videos of the across-run standard deviation).}
+\label{tab:app_feature_injection}
 \end{table}
+
+The training configuration is a documented one-to-one mapping to the reference configs (\cref{sec:injection_protocol}); the only unavoidable deviation is the three seed values, which the reference configs do not specify. The DeepCell arm uses the available $28/2$ train/validation subset against the same $12$-video test split (the reference uses $91/27$ train/validation); the Bacteria arm drops the experiment omitted by the reference work. Metrics are computed with traccuracy (v0.3.0) under the reference's greedy linker and spatial cutoffs.
 
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{lccc}
-\toprule
-Variant & TRA & cHOTA & AOGM \\
-\midrule
-Baseline (no CNN) & \textbf{0.990} & \textbf{0.956} & \textbf{592} \\
-Vanilla CNN & 0.988 & 0.913 & 861 \\
-CNN both (additive + trainable + dropout) & 0.985 & 0.876 & 1087 \\
-CNN CONCAT + dropout & 0.982 & 0.878 & 1064 \\
-CNN additive + dropout & 0.982 & 0.858 & 1142 \\
-CNN trainable & 0.909 & 0.708 & 7094 \\
-\bottomrule
-\end{tabular}
-\caption{Cross-dataset evaluation on DeepCell (fluorescence microscopy). The baseline dominates across all metrics; the trainable CNN variant degrades catastrophically.}
-\label{tab:app_deepcell}
-\end{table}
+The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (evaluation job $4314454$; per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}).
 
-\section{Per-Operation CUDA Time Breakdown (Profiler)}
-\label{sec:app_profiler}
+\clearpage
+\section{Attention Benchmark: Full Configuration Detail}
+\label{sec:app_speed_detail}
 
-CUDA kernel-level profiling at $N=256$ reveals where attention time is spent. The gather approach ($1084\,\mu$s total) is dominated by single-query SDPA kernel launches ($49\%$, $533\,\mu$s) and indexed gather operations ($26\%$, $277\,\mu$s). The scatter approach ($97\,\mu$s total) reduces mask construction to $11\,\mu$s. Dense FlashAttention runs in $54\,\mu$s ($69\%$ linear projections, $31\%$ FlashAttn kernel). Mask construction accounts for $82\%$ of attention time: pairwise-distance computation ($58\%$), masked fill ($13\%$), and bias addition ($13\%$).
+\cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against DenseMasked (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). (a)~Four configurations against the reference: DenseFlash (no mask, the only configuration dispatching to the plain FlashAttention backend) runs $1.7$--$14\times$ faster than CachedDistAttention across the measured range; SparseMask undercuts CachedDistAttention at every measured $N$; SparseGather is launch-bound up to $N{\approx}2048$; FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory and is the fastest mask-capable configuration at large $N$. (b)~The SparseGather context-size sweep in absolute time, colour-encoded: all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N \cdot K$, while DenseMasked is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses DenseMasked by $N{=}8192$ (larger $K$ later); $K$ matters only above $N{=}2048$; at $N{=}8192$ the sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. The configurations omitted as curves are stated numerically: the two alternate SparseGather backends (\texttt{sparse\_gather\_fused}, \texttt{sparse\_gather\_matmul}) stay within $9$--$43\%$ of SparseGather across $N$, SparseMask is $K$-insensitive (time spread ${\le}2\%$ across $K{\in}\{2,\text{...},128\}$), and adding the relative-position bias to SparseGather leaves the time ratio unchanged within $\pm 1\%$; drawing them would only overlay coincident lines.
 
-\begin{figure}[tb]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{11_profiler_breakdown.pdf}
-    \caption{Per-operation CUDA time breakdown at $N=256$. Gather: $1084\,\mu$s. Scatter: $97\,\mu$s. Dense Flash: $54\,\mu$s.}
-    \label{fig:app_profiler}
-\end{figure}
-
-\section{Per-Epoch Training Time}
-
-\begin{table}[tb]
-\centering
-\small
-\begin{tabular}{lcc}
-\toprule
-Configuration & Per-epoch (min) & Speedup vs.\ vanilla \\
-\midrule
-Vanilla (main branch) & 3.6 & 1.00$\times$ \\
-Optimized (cached-dist-attn) & 3.7 & 0.97$\times$ \\
-CV: Masked (knn$=-1$) & 3.6 $\pm$ 0.0 & 1.00$\times$ \\
-CV: Dense Flash (knn$=-2$) & 3.5 $\pm$ 0.2 & 1.03$\times$ \\
-\bottomrule
-\end{tabular}
-\caption{Per-epoch training times. All runs use window$=4$, $N \approx 166$, 100 epochs. The optimized variant (with all optimizations: CachedDistAttention, fast-regionprops, vectorized blockwise\_norm) is not faster than vanilla. DenseFlashAttention provides a $3\%$ speedup, consistent with Amdahl's Law.}
-\label{tab:app_per_epoch}
-\end{table}
-
-\begin{figure}[tb]
-    \centering
-    \includegraphics[width=0.85\textwidth]{09_per_epoch_time.pdf}
-    \caption{Per-epoch training time for the five K-sweep configurations ($K=-1$ dense, 4, 16, 32, 64): essentially identical at ${\sim}1.6$\,min/epoch, confirming that attention is not the training bottleneck at vanvliet scale. Source: results/knn\_sweep/results\_table.csv.}
-    \label{fig:app_per_epoch}
-\end{figure}
-
-\section{Sparse Attention Benchmarks}
-
-We provide additional benchmarking results for sparse attention variants. \cref{fig:app_sp_speed} shows forward-pass time by sequence length, and \cref{fig:app_sp_memory} shows GPU memory consumption.
-
-\begin{figure}[tb]
-    \centering
-    \includegraphics[width=\textwidth]{sparse_attention_speed.pdf}
-    \caption{Attention forward time as a function of sequence length $N$.}
-    \label{fig:app_sp_speed}
-\end{figure}
-
-\begin{figure}[tb]
-    \centering
-    \includegraphics[width=\textwidth]{sparse_attention_memory.pdf}
-    \caption{GPU memory consumption by sequence length. Gather-KNN memory stays near-linear in $N \cdot K$, but the mask-KNN Boolean mask buffer grows quadratically ($8 \cdot N^2 \cdot 4$ bytes, reaching $8\,\mathrm{GB}$ at $N{=}16384$) and dominates at large $N$; the dense baseline was measured only up to $N{=}512$.}
-    \label{fig:app_sp_memory}
-\end{figure}
-
-\section{Pipeline Analysis}
-
-We provide additional pipeline profiling results. \cref{fig:app_pipeline} shows the training pipeline breakdown, and \cref{fig:app_backward} shows the backward pass profile.
-
-\begin{figure}[tb]
-    \centering
-    \includegraphics[width=0.8\textwidth]{pipeline_breakdown.pdf}
-    \caption{Training pipeline time breakdown at the sequence lengths occurring in the datasets analysed in this work (vanvliet and DeepCell; see \cref{sec:dataset_stats}). The attention mechanism constitutes a small fraction of total training time at this scale.}
-    \label{fig:app_pipeline}
-\end{figure}
-
-\begin{figure}[tb]
-    \centering
-    \includegraphics[width=0.8\textwidth]{backward_pass.pdf}
-    \caption{Backward pass CUDA time breakdown by operation type at $N=512$ and $K=16$.}
-    \label{fig:app_backward}
+    \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
+    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs DenseMasked (dashed line at ratio $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, with the DenseMasked reference (dashed): all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N{\cdot}K$, while DenseMasked is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses DenseMasked by $N{=}8192$ (larger $K$ later). Curves that coincide are omitted and stated instead: the alternate SparseGather backends stay within $9$--$43\%$ of SparseGather, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1\%$ at most.}
+    \label{fig:app_speed_detail}
 \end{figure}
 
 \section{Reproducibility}
 
-We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document. All training runs used a fixed seed of $42$, with one model per $K$ configuration. The code is available at
+We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document (\texttt{REPRODUCIBILITY.md} in the repository), which maps every figure and table of this report to the script that produces it, the command to run it, and the data artifact it consumes. All training runs of the multi-seed sweep used the seeds $42$, $43$, and $44$, with three models per $K$ configuration; the historical single-seed runs used seed $42$ only. The code is available at
 \begin{raggedright}
 \url{https://github.com/lest161c/bench-transformer-cell-tracking}
 \end{raggedright}

@@ -1,0 +1,8 @@
+{
+  "figure": "02_small_n",
+  "created_utc": "2026-10-16T15:31:31.681899+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_small_n() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_small_n() source",
+  "panel_docstring": ""
+}

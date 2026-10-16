@@ -1,0 +1,8 @@
+{
+  "figure": "03_mask_vs_gather",
+  "created_utc": "2026-10-16T15:31:31.803760+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_mask_vs_gather() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_mask_vs_gather() source",
+  "panel_docstring": ""
+}

@@ -1,0 +1,8 @@
+{
+  "figure": "09_per_epoch_time",
+  "created_utc": "2026-10-16T15:31:32.985440+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_per_epoch_time() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_per_epoch_time() source",
+  "panel_docstring": ""
+}

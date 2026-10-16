@@ -1,0 +1,8 @@
+{
+  "figure": "01_speed_vs_n",
+  "created_utc": "2026-10-16T15:31:30.917708+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_speed_vs_n() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_speed_vs_n() source",
+  "panel_docstring": ""
+}

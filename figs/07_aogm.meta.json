@@ -1,0 +1,8 @@
+{
+  "figure": "07_aogm",
+  "created_utc": "2026-10-16T15:31:32.777368+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_aogm() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_aogm() source",
+  "panel_docstring": ""
+}

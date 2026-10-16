@@ -53,7 +53,8 @@ k nearest neighbor graph), form Ksel = K[idx], Vsel = V [idx], and run SDPA on t
 tensors without a mask. This avoids the full N × N matrix, enables FlashAttention, and should
 scale as O(N kd).
 • Add a token-reordering variant for memory locality so gather loads hit contiguous memory across
-layers (Hassani et al. 2024).
+layers (Wu et al. 2024; note: originally misattributed to Hassani et al. 2024, whose Faster
+Neighborhood Attention instead reformulates the kernels at the threadblock level).
 • Produce throughput/memory benchmark plots across N , k, and depth L (always in float16 tensor
 types)
 • Port the winning variant into Trackastra and re-run a baseline training to verify parity (optional).

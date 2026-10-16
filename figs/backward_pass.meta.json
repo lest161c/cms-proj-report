@@ -1,0 +1,71 @@
+{
+  "figure": "backward_pass",
+  "created_utc": "2026-10-16T15:31:36.646926+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/sparse_backward_results_v2.csv"
+  ],
+  "values": [
+    {
+      "method": "Dense masked",
+      "phase": "Forward",
+      "time_ms": 5.823593002666408
+    },
+    {
+      "method": "Dense flash",
+      "phase": "Forward",
+      "time_ms": 0.3611714324344777
+    },
+    {
+      "method": "Mask-KNN",
+      "phase": "Forward",
+      "time_ms": 1.2545414932537824
+    },
+    {
+      "method": "Gather-KNN",
+      "phase": "Forward",
+      "time_ms": 0.9894338125013746
+    },
+    {
+      "method": "Sparse softmax",
+      "phase": "Forward",
+      "time_ms": 1.084002663459008
+    },
+    {
+      "method": "FlexAttention",
+      "phase": "Forward",
+      "time_ms": 0.8511266598361543
+    },
+    {
+      "method": "Dense masked",
+      "phase": "Backward",
+      "time_ms": 1.676471847652769
+    },
+    {
+      "method": "Dense flash",
+      "phase": "Backward",
+      "time_ms": 0.9358612178928324
+    },
+    {
+      "method": "Mask-KNN",
+      "phase": "Backward",
+      "time_ms": 1.6865079419221731
+    },
+    {
+      "method": "Gather-KNN",
+      "phase": "Backward",
+      "time_ms": 2.545794050513197
+    },
+    {
+      "method": "Sparse softmax",
+      "phase": "Backward",
+      "time_ms": 1.6998729561843595
+    },
+    {
+      "method": "FlexAttention",
+      "phase": "Backward",
+      "time_ms": 2.383061969012488
+    }
+  ]
+}

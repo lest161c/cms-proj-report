@@ -9,23 +9,23 @@ Two bugs were found in the benchmark harness and fixed:
 
 1. **`dense_masked` class fix:** Registry mapped `dense_masked` to `RelativePositionalAttention` (recomputes `cdist` per layer, O(N²) × 12 layers). Fixed to `CachedDistAttention` (uses pre-computed `dist_2d` once, matching real `TrackingTransformer.forward()` behavior).
 
-2. **KNN cost inclusion:** `--with-knn` flag now includes the O(N²) `cdist + topk` cost in `mask_knn` timing, matching training behavior.
+2. **KNN cost inclusion:** `--with-knn` flag now includes the O(N²) `cdist + topk` cost in `sparse_mask` timing, matching training behavior.
 
 ### Effect on results (at N=2048):
 
 | | Old (buggy) | New (corrected) |
 |---|---|---|
 | `dense_masked` | 0.41 ms | 0.344 ms |
-| `mask_knn` K=4 | 0.15 ms | 0.396 ms |
+| `sparse_mask` K=4 | 0.15 ms | 0.396 ms |
 | `dense_flash` | 0.11 ms | 0.111 ms |
-| **Winner** | **mask_knn** | **dense_masked** |
+| **Winner** | **sparse_mask** | **dense_masked** |
 
 ### Key corrected findings:
 
-- **At vanvliet training regime (N≈140):** `dense_masked` (0.199 ms) is **1.7× faster** than `mask_knn` (0.335 ms).
-- **Crossover at ~N=4000:** `mask_knn` only becomes faster than `dense_masked` at N≥4096.
+- **At vanvliet training regime (N≈140):** `dense_masked` (0.199 ms) is **1.7× faster** than `sparse_mask` (0.335 ms).
+- **Crossover at ~N=4000:** `sparse_mask` only becomes faster than `dense_masked` at N≥4096.
 - **`dense_flash` is an unrealistic upper bound:** It uses no mask → dispatches FlashAttention-2. But training always enforces the spatial cutoff mask → forces fallback to EfficientAttention. No training configuration can use FlashAttention-2.
-- **Realistic comparison:** `dense_masked` vs `mask_knn` — both use EfficientAttention (not FlashAttention-2). At N≤2048, `dense_masked` is faster. At N≥4096, `mask_knn` is faster.
+- **Realistic comparison:** `dense_masked` vs `sparse_mask` — both use EfficientAttention (not FlashAttention-2). At N≤2048, `dense_masked` is faster. At N≥4096, `sparse_mask` is faster.
 - **Attention is <15% of step time** at N≈140. Optimizing attention yields negligible training speedup.
 
 ## 2. Files to Update
@@ -63,7 +63,7 @@ Figure~\ref{fig:tra_aogm}) without retraining. For the large-$N$ regime ($N \geq
 was benchmarked up to $N=8192$: at $K=4$ it remains the faster sparse variant up to $N=4096$
 ($1.4$\,ms/$37$\,MB at $N=2048$, $5.2$\,ms/$138$\,MB at $N=4096$), but at $N=8192$ its
 $\mathcal{O}(N^2)$ Boolean mask and scatter overhead dominate ($24.9$\,ms, $532$\,MB versus
-$12.2$\,ms/$60$\,MB for gather-KNN). Gather-KNN is therefore the FlashAttention-compatible
+$12.2$\,ms/$60$\,MB for gather-KNN). SparseGather is therefore the FlashAttention-compatible
 sparse variant of choice at the largest measured scale: it avoids
 the out-of-memory failure of the dense baseline at $N=8192$ ($L=4$) and achieves a
 5.9$\times$ speedup over the masked dense baseline at $N=8192$ ($K=4$), with a

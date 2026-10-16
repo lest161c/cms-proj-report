@@ -1,0 +1,8 @@
+{
+  "figure": "11_profiler_breakdown",
+  "created_utc": "2026-10-16T15:31:33.476808+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_profiler_breakdown() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_profiler_breakdown() source",
+  "panel_docstring": "Small multiples of the per-operation CUDA time breakdown at N=256\n(torch.profiler, N=256, K=16, B=2, d=256, h=4; measured values hardcoded\nfrom the profiler run). One panel per method, each with its own x-scale,\nso every operation segment and its \u03bcs value stays legible \u2014 the previous\nsingle shared-axis stacked bars squeezed the 11\u201354 \u03bcs bars against the\n1084 \u03bcs gather bar until their in-bar labels overlapped. The totals in\nthe panel titles carry the magnitude story (gather is ~11\u00d7 scatter and\n~20\u00d7 dense flash); bars are named on the y-axis, so no legend is needed."
+}

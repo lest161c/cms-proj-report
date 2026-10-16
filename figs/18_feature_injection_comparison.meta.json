@@ -1,0 +1,26 @@
+{
+  "figure": "18_feature_injection_comparison",
+  "created_utc": "2026-10-15T12:18:01.386646+00:00",
+  "generator": "report/scripts/generate_feature_injection_figure.py",
+  "sources": [
+    "papers/cyril_thesis.txt (Tables 3.4/3.5 reference rows)",
+    "benchmark_ssl/results/etultra_eval/{bacteria,deepcell}_summary_mean_std.csv"
+  ],
+  "values": {
+    "bacteria": {
+      "ours": 8.81,
+      "SAM2.1": 7.0,
+      "WRFEAT-DO": 11.25,
+      "CoTracker3": 20.81,
+      "General-2D": 49.58
+    },
+    "deepcell": {
+      "ours": 26.9,
+      "SAM2.1": 19.93,
+      "WRFEAT-DO": 19.31,
+      "CoTracker3": 18.62,
+      "General-2D": 23.04
+    }
+  },
+  "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds."
+}

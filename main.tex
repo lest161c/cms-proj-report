@@ -18,6 +18,22 @@
 \usepackage{xspace}
 \usepackage{graphicx}
 \graphicspath{{assets/}{figs/}}
+\usepackage{float}
+% SPEC 0036: flush all pending floats before the next \section so tables and
+% figures always appear within the section that references them.
+\usepackage[section]{placeins}
+% SPEC 0036: relax the float-placement fractions so large tables and figures
+% are placed near their declaration (top of a text page or on a float page)
+% instead of being deferred and flushed at the next section barrier. Defaults
+% (\topfraction=0.7, \floatpagefraction=0.5) defer almost-page-sized floats
+% indefinitely, which is what pushed appendix tables to the document end.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
 \usepackage{etoolbox}
 \makeatletter
 \patchcmd{\tud@mainlogo@set}{\@tempa{TUD-black}}{\@tempa{assets/TUD-black}}{}{}
@@ -30,9 +46,16 @@
 \usepackage{newpxmath}
 \renewcommand{\sfdefault}{opensans-TLF} % Keep TUD Open Sans for headings
 \usepackage{booktabs}
+% Full-width abbreviations table (tab:app_abbreviations): the X column flexes
+% to \textwidth instead of the fixed 9.6cm paragraph column.
+\usepackage{tabularx}
 \usepackage{subcaption}
 \captionsetup{font=small}
 \captionsetup[subfigure]{font=small}
+% Abbreviations use the standard `acronym` package (as in the TUD master
+% thesis template): entries are defined once in acronyms.tex and expanded at
+% first use in the body with \ac{<key>}.
+\usepackage{acronym}
 \usepackage{csquotes}
 \usepackage[
   backend=biber,
@@ -52,13 +75,23 @@
 \institute{}
 \chair{Chair of Machine Learning for Spatial Understanding}
 \subject{Research Assignment}
-\title{Efficient sparse attention and self-supervised pretraining for transformer-based cell tracking}
+% Title updated 2026-10-14 (SPEC 0034 T17). "self-supervised pretraining"
+% mis-described the delivered second half, which evaluates self-supervised
+% learned features (edge probing + injection under the reference protocol)
+% rather than showing that pretraining improves tracking. Rationale:
+% labbook/2026-10-14_report_title_rationale.md. The proposal brief keeps its
+% original title (report/proposal.txt).
+\title{Efficient sparse attention and self-supervised learned features for transformer-based cell tracking}
 \author{Leonard Starke}
 \date{Matriculation number: 4961127\\[0.5em]\today}
 
 \begin{document}
 \maketitle
 \tableofcontents
+\clearpage
+\section*{Abbreviations}
+\addcontentsline{toc}{section}{Abbreviations}
+\input{acronyms.tex}
 \clearpage
 \section{Introduction}
 \input{introduction.tex}
@@ -71,11 +104,11 @@
 \section{Conclusion}
 \input{conclusion.tex}
 \section*{Acknowledgment}
-This report was created with substantial assistance from the opencode agent
-(\url{https://opencode.ai}) running DeepSeek-V4 (model
-\texttt{deepseek/deepseek-v4-flash}). Code refactoring and repository
-restructuring were additionally assisted by GLM-5.2 (model
-\texttt{scads/zai-org/GLM-5.2-FP8}), hosted on the SCADS.AI server.
+This report was created with substantial assistance from the opencode
+agent (\url{https://opencode.ai}), using DeepSeek-V4
+(\texttt{deepseek/deepseek-v4-flash}) accessed via OpenRouter and GLM-5.2
+(\texttt{scads/zai-org/GLM-5.2-FP8}) and GLM-5.3
+(\texttt{scads/zai-org/GLM-5.3-Flash}) hosted on the SCADS.AI server.
 All AI-generated output was reviewed and verified by the authors, who
 take full responsibility for the code, results, and text.
 \printbibliography[heading=bibintoc]

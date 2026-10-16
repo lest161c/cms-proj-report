@@ -1,0 +1,137 @@
+{
+  "figure": "knn_sweep_epoch_time",
+  "created_utc": "2026-10-16T15:31:36.868418+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/results/knn_sweep_multiseed/epoch_times.json"
+  ],
+  "values": [
+    {
+      "config": "k2",
+      "n_runs": 3,
+      "median_epoch_s": [
+        199.351,
+        203.426,
+        198.028
+      ],
+      "median_across_seeds_s": 199.351,
+      "min_s": 198.028,
+      "max_s": 203.426,
+      "mean_of_medians_s": 200.26833333333332,
+      "n_epochs": [
+        479,
+        500,
+        500
+      ]
+    },
+    {
+      "config": "k4",
+      "n_runs": 3,
+      "median_epoch_s": [
+        201.571,
+        203.101,
+        199.763
+      ],
+      "median_across_seeds_s": 201.571,
+      "min_s": 199.763,
+      "max_s": 203.101,
+      "mean_of_medians_s": 201.47833333333332,
+      "n_epochs": [
+        500,
+        500,
+        500
+      ]
+    },
+    {
+      "config": "k8",
+      "n_runs": 3,
+      "median_epoch_s": [
+        202.578,
+        202.317,
+        199.614
+      ],
+      "median_across_seeds_s": 202.317,
+      "min_s": 199.614,
+      "max_s": 202.578,
+      "mean_of_medians_s": 201.50300000000001,
+      "n_epochs": [
+        500,
+        500,
+        500
+      ]
+    },
+    {
+      "config": "k16",
+      "n_runs": 3,
+      "median_epoch_s": [
+        202.109,
+        198.865,
+        272.632
+      ],
+      "median_across_seeds_s": 202.109,
+      "min_s": 198.865,
+      "max_s": 272.632,
+      "mean_of_medians_s": 224.53533333333334,
+      "n_epochs": [
+        471,
+        455,
+        400
+      ]
+    },
+    {
+      "config": "k32",
+      "n_runs": 3,
+      "median_epoch_s": [
+        199.806,
+        200.174,
+        205.284
+      ],
+      "median_across_seeds_s": 200.174,
+      "min_s": 199.806,
+      "max_s": 205.284,
+      "mean_of_medians_s": 201.75466666666668,
+      "n_epochs": [
+        440,
+        260,
+        421
+      ]
+    },
+    {
+      "config": "k64",
+      "n_runs": 3,
+      "median_epoch_s": [
+        200.984,
+        199.829,
+        199.676
+      ],
+      "median_across_seeds_s": 199.829,
+      "min_s": 199.676,
+      "max_s": 200.984,
+      "mean_of_medians_s": 200.163,
+      "n_epochs": [
+        431,
+        260,
+        225
+      ]
+    },
+    {
+      "config": "baseline",
+      "n_runs": 3,
+      "median_epoch_s": [
+        212.293,
+        215.314,
+        215.642
+      ],
+      "median_across_seeds_s": 215.314,
+      "min_s": 212.293,
+      "max_s": 215.642,
+      "mean_of_medians_s": 214.41633333333334,
+      "n_epochs": [
+        500,
+        434,
+        441
+      ]
+    }
+  ]
+}

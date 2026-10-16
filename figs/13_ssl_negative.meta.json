@@ -1,0 +1,8 @@
+{
+  "figure": "13_ssl_negative",
+  "created_utc": "2026-10-16T15:31:33.598447+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_ssl_negative() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_ssl_negative() source",
+  "panel_docstring": "SSL negative-result figure: loss and accuracy strictly on separate axes.\n\nD-12 fix (owner decision 2026-10-08): the previous version mixed two\nvalidation BCE losses with a downstream TRA value on ONE bar axis\n(ylabel 'Val Loss (BCE) / TRA (Contrastive)'), so the direction of\n\"good\" flipped between bars. Now: left = BCE losses only, right =\ndownstream TRA on an accuracy axis. The identity-BCE convergence\ncurves live in panel_ssl_convergence (appendix figure 17), per the\nowner decision to move the loss-decay graph to the appendix.\nTRA values are the frozen-embedding + Hungarian label-sweep proxy\nresults reported in evaluation \u00a73.6 (NT-Xent 0.651 vs random 0.648)."
+}

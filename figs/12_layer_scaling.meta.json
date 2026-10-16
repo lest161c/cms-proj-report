@@ -1,0 +1,8 @@
+{
+  "figure": "12_layer_scaling",
+  "created_utc": "2026-10-16T15:31:34.025995+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_layer_scaling() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_layer_scaling() source",
+  "panel_docstring": ""
+}

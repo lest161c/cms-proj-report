@@ -1,0 +1,8 @@
+{
+  "figure": "10_speedup_heatmap",
+  "created_utc": "2026-10-16T15:31:33.306364+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_speedup_heatmap() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_speedup_heatmap() source",
+  "panel_docstring": ""
+}

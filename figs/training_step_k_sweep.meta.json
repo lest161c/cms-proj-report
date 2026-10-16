@@ -1,0 +1,200 @@
+{
+  "figure": "training_step_k_sweep",
+  "created_utc": "2026-10-16T15:31:35.987505+00:00",
+  "generator": "results/generate_plots.py",
+  "git_commit": "38759cc",
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/speed_mem_v2.csv"
+  ],
+  "values": [
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 128,
+      "time_ms": 21.63822,
+      "time_ms_sd": 0.17486077890710727
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 256,
+      "time_ms": 48.6428,
+      "time_ms_sd": 0.11463963101824838
+    },
+    {
+      "variant": "cached_dist_gather_knn",
+      "K": 16,
+      "N": 512,
+      "time_ms": 123.91636000000001,
+      "time_ms_sd": 0.11431829687324646
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 128,
+      "time_ms": 12.87672,
+      "time_ms_sd": 0.17644427448914313
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 256,
+      "time_ms": 43.01782,
+      "time_ms_sd": 0.19215623070824803
+    },
+    {
+      "variant": "cached_dist_mask_knn",
+      "K": 16,
+      "N": 512,
+      "time_ms": 166.87548,
+      "time_ms_sd": 0.15165858696428378
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 128,
+      "time_ms": 8.54466,
+      "time_ms_sd": 0.12997395123639086
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 256,
+      "time_ms": 23.73104,
+      "time_ms_sd": 0.024255988951184537
+    },
+    {
+      "variant": "dense",
+      "K": 0,
+      "N": 512,
+      "time_ms": 82.06006,
+      "time_ms_sd": 0.20618270538529687
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 128,
+      "time_ms": 19.64872,
+      "time_ms_sd": 0.7343636136138539
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 256,
+      "time_ms": 46.160759999999996,
+      "time_ms_sd": 0.0486764624844489
+    },
+    {
+      "variant": "gather_knn",
+      "K": 2,
+      "N": 512,
+      "time_ms": 125.44937999999999,
+      "time_ms_sd": 0.22032561585072596
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 128,
+      "time_ms": 18.304560000000002,
+      "time_ms_sd": 0.47141536674147627
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 256,
+      "time_ms": 41.08582,
+      "time_ms_sd": 0.19354396658123818
+    },
+    {
+      "variant": "gather_knn",
+      "K": 4,
+      "N": 512,
+      "time_ms": 109.5237,
+      "time_ms_sd": 0.12611655323549206
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 128,
+      "time_ms": 18.82206,
+      "time_ms_sd": 0.06516558140613929
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 256,
+      "time_ms": 42.73462,
+      "time_ms_sd": 0.06450954968064661
+    },
+    {
+      "variant": "gather_knn",
+      "K": 8,
+      "N": 512,
+      "time_ms": 112.89124,
+      "time_ms_sd": 0.16828632743035776
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 128,
+      "time_ms": 20.48218,
+      "time_ms_sd": 0.04669461425046864
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 256,
+      "time_ms": 46.702839999999995,
+      "time_ms_sd": 0.09994434951511934
+    },
+    {
+      "variant": "gather_knn",
+      "K": 16,
+      "N": 512,
+      "time_ms": 120.34076,
+      "time_ms_sd": 0.27925093195905476
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 128,
+      "time_ms": 24.234379999999998,
+      "time_ms_sd": 0.06338076995430073
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 256,
+      "time_ms": 54.187760000000004,
+      "time_ms_sd": 0.07795571178560472
+    },
+    {
+      "variant": "gather_knn",
+      "K": 32,
+      "N": 512,
+      "time_ms": 135.56508,
+      "time_ms_sd": 0.20262666902458365
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 128,
+      "time_ms": 32.918459999999996,
+      "time_ms_sd": 0.17499363702717574
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 256,
+      "time_ms": 71.59277999999999,
+      "time_ms_sd": 0.1151794990438765
+    },
+    {
+      "variant": "gather_knn",
+      "K": 64,
+      "N": 512,
+      "time_ms": 169.95906,
+      "time_ms_sd": 0.14535497239514794
+    }
+  ]
+}

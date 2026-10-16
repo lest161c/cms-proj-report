@@ -1,0 +1,24 @@
+{
+  "figure": "masked_fraction",
+  "created_utc": "2026-10-07T15:03:21.372512+00:00",
+  "generator": "benchmark_training/scripts/analysis/cutoff_masked_fraction.py",
+  "git_commit": "dc8c4cc",
+  "sources": [
+    "benchmark_training/results/cutoff_masked_fraction/masked_fraction.csv"
+  ],
+  "values": {
+    "overall_mean_masked_pct": 0.4274322506130856,
+    "overall_median_masked_pct": 0.2316040548598688,
+    "per_condition_mean_masked_pct": {
+      "cib": 0.2546706203099464,
+      "metA": 0.3846269117361983,
+      "pheA": 0.42876139981535966,
+      "recA": 0.5028757229207594,
+      "rpsM": 0.5441061434097823,
+      "trpL": 0.38595476424898806
+    }
+  },
+  "n_frames_with_pairs": 1571,
+  "n_cells_total": 75828,
+  "note": "per-frame masked percentage = mean over cells of the fraction of same-frame cells farther than the spatial cutoff"
+}

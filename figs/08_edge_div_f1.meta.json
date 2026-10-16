@@ -1,0 +1,8 @@
+{
+  "figure": "08_edge_div_f1",
+  "created_utc": "2026-10-16T15:31:32.911244+00:00",
+  "generator": "curated/generate_report.py",
+  "sources": "panel_edge_div_f1() in curated/generate_report.py; data sources documented in its docstring",
+  "values": "plotted values defined in panel_edge_div_f1() source",
+  "panel_docstring": ""
+}
