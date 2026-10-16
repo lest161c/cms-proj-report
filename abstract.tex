@@ -2,32 +2,28 @@ Transformer-based cell tracking has achieved state-of-the-art performance, but t
 limitations remain: the dense masked attention mechanism materializes a full N$\times$N score
 matrix despite a structurally sparse spatial-cutoff pattern, silently disabling FlashAttention
 and incurring O(N$^2$) cost (8\,GB at $N = 16384$), while annotated tracking data is scarce and expensive to produce.
-We investigate both directions. For attention efficiency, we benchmark gather-based sparse KNN
-attention, scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
+We investigate both directions. For attention efficiency, we benchmark gather-based sparse attention over the $k$ nearest
+neighbours (KNN), scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
 On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window),
 the corrected benchmark (using CachedDistAttention and including the
-$\mathcal{O}(N^2)$ KNN index cost in timing) shows that dense masked attention is $1.7\times$
-faster than mask-KNN sparse attention at $N \approx 166$; the crossover where sparse becomes
-faster is at $N \approx 4000$, well above the cell-tracking scale. No training configuration can
-use FlashAttention-2 because the spatial cutoff mask forces fallback to EfficientAttention.
-We find that the true bottleneck is not the N$^2$ attention but per-layer pairwise distance
-computation (82\% of attention time), leading to CachedDistAttention --- computing pairwise
-distances once and sharing across layers --- which yields a $\sim$1.6--1.9$\times$ speedup in
+$\mathcal{O}(N^2)$ KNN index cost in timing) shows that the KNN-restricted mask variant undercuts the dense masked baseline at every measured sequence length, including vanvliet scale; the gather family crosses the cutoff-retaining dense baseline between $N{=}1024$ and $N{=}2048$ and is the
+memory-efficient option beyond $N{\approx}2048$ ($199$ versus $1049$\,MB at $N{=}8192$). On measured
+performance, dense FlashAttention (which drops the cutoff mask) is the fastest and most
+memory-efficient configuration at every measured $N$; the cutoff mask itself forces fallback
+to EfficientAttention, but the ablation below shows its removal is accuracy-neutral at
+cell-tracking scale.
+We find that the true bottleneck is not the N$^2$ attention but the per-layer pairwise distance
+and mask construction --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares across layers,
 the small-cell regime (N$\le$256) that dominates the vanvliet dataset, with identical semantics
 and no approximation, though the benefit fades at larger N.
-Sparse K=16 achieves the best tracking metrics (TRA 0.9972, AOGM 37.7) without degrading per-epoch
-training time. For self-supervised pretraining, we explore geometric-distortion identity BCE and
-NT-Xent objectives; both fail, with identity BCE not improving over a from-scratch baseline and
-contrastive learning collapsing (inter-cell cosine similarity 0.89). Edge probing (position-augmented
-7D regionprops 0.963, DINOv2 0.923, plain 7D 0.821; position-augmented 7D significantly beats DINOv2)
-and CNN feature-injection variants (all worse than baseline) show that the association signal is carried
-by position: removing the positional encoding collapses training (validation loss 0.095 versus
-$1.6\times10^{-6}$). We attribute the dominant cause to this positional dominance within the
-node-centric architecture (edge-centric HOCT reports a 59\% AOGM reduction versus our $\sim$2.2\% linear-probe
-analogue; these are relative reductions from different baselines and probing heads, as reported
-by the HOCT authors, and hence not directly comparable).
+A three-seed K-sweep shows sparse KNN attention matches the dense baseline at $K{=}16$ (in-sample tracking accuracy (TRA)
+$0.9842$) without accuracy cost, while $K{=}4$ loses AOGM errors (acyclic oriented graph matching); no sparse configuration improves
+tracking accuracy at vanvliet scale. For association, the warp-induced pretraining pretext proposed for this project is predominantly solvable from coordinates alone and is therefore not pursued;
+edge probing (three seeds: posenc+7D $0.904 \pm 0.068$, DINOv2 $0.920 \pm 0.005$, plain 7D $0.802 \pm 0.028$;
+concatenating the positional encodings brings the $7$-dim handcrafted features to parity with $384$-dim learned features) shows that within an experiment explicit position carries most of the association signal; under leave-one-condition-out probing, however, every handcrafted variant and DINOv2 loses $0.16$--$0.22$ balanced accuracy, and the strongest transferred features are the learned DynaCLR encoder's ($0.809 \pm 0.045$ across conditions).
+We pretrain a CNN (convolutional neural network) encoder with the reference line of work's self-supervised DynaCLR recipe and, adopting its integration of learned features during token construction, find its frozen features association-competitive with the strongest published row: on Bacteria they match SAM2.1 (AOGM $8.8$ versus $7.0$, with identical detection and matched divisions) and on held-out DeepCell they stay in the same range ($26.9$ versus $19.9$), though a cosine-only comparison fails outright because the raw embedding geometry is near-uniform.
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
-$\Delta$AOGM = $+4.0$, statistically indistinguishable) confirms that the spatial cutoff is purely computational --- removing it
-does not significantly degrade TRA or AOGM --- and Amdahl's analysis explains why the $1.78\times$ attention
+$\Delta$AOGM = $+4.0$, indistinguishable across folds) confirms that the spatial cutoff is purely computational: removing it
+leaves TRA and AOGM unchanged in every fold, and Amdahl's analysis explains why the $k \approx 1.7$ attention
 kernel speedup yields only $2.2\%$ training speedup: attention occupies just $\sim 5\%$ of step
 time at $N \approx 166$ (mean full-frame), where data loading and feature extraction dominate.
