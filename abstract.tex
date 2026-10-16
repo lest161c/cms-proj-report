@@ -1,7 +1,8 @@
 Transformer-based cell tracking has achieved state-of-the-art performance, but two practical
 limitations remain: the dense masked attention mechanism materializes a full N$\times$N score
-matrix despite a structurally sparse spatial-cutoff pattern, silently disabling FlashAttention
-and incurring O(N$^2$) cost (8\,GB at $N = 16384$), while annotated tracking data is scarce and expensive to produce.
+matrix despite a structurally sparse spatial-cutoff pattern, incurring O(N$^2$) memory and
+compute (8\,GB at $N = 16384$); on older stacks the explicit mask additionally forces the
+non-fused EfficientAttention kernel, while annotated tracking data is scarce and expensive to produce.
 We investigate both directions. For attention efficiency, we benchmark gather-based sparse attention over the $k$ nearest
 neighbours (KNN), scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
 On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window),
@@ -9,8 +10,9 @@ the corrected benchmark (using CachedDistAttention and including the
 $\mathcal{O}(N^2)$ KNN index cost in timing) shows that the KNN-restricted mask variant undercuts the dense masked baseline at every measured sequence length, including vanvliet scale; the gather family crosses the cutoff-retaining dense baseline between $N{=}1024$ and $N{=}2048$ and is the
 memory-efficient option beyond $N{\approx}2048$ ($199$ versus $1049$\,MB at $N{=}8192$). On measured
 performance, dense FlashAttention (which drops the cutoff mask) is the fastest and most
-memory-efficient configuration at every measured $N$; the cutoff mask itself forces fallback
-to EfficientAttention, but the ablation below shows its removal is accuracy-neutral at
+memory-efficient configuration at every measured $N$; the cutoff mask itself forces the
+$N{\times}N$ mask/score workspace (and the non-fused EfficientAttention fallback only on
+older stacks), but the ablation below shows its removal is accuracy-neutral at
 cell-tracking scale.
 We find that the true bottleneck is not the N$^2$ attention but the per-layer pairwise distance
 and mask construction --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares across layers,
