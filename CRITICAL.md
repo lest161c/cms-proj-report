@@ -29,7 +29,7 @@ SUGGESTED FIX: Delete the "fastest up to 4096" clause; state CachedDistAttention
 LOCATION: Conclusion, "Architecture Recommendation"
 QUOTE: "SparseMask with $K\in\{4,16\}$ reaches $1.41$--$1.46\times$ at $N{=}4096$ and $1.70$--$1.75\times$ at $N{=}8192$"
 ISSUE: Does not match the corrected benchmark; the quoted 1.70–1.75× traces to the superseded SPEC.
-EVIDENCE: `full_bench_v2_h100_cache_on.csv`: mask_knn vs dense_masked = 1.307/0.373 = 3.50× at N=4096 and 5.109/1.258 = 4.06× at N=8192; `report/SPEC_update_after_benchmark_fixes.md` line 86 gives the old `$1.75\times$`.
+EVIDENCE: `full_bench_v2_h100_cache_on.csv`: mask_knn vs dense_masked = 1.307/0.373 = 3.50× at N=4096 and 5.109/1.258 = 4.06× at N=8192; the superseded `report/SPEC_update_after_benchmark_fixes.md` gives the old `$1.75\times$`.
 CONFIDENCE: high
 SUGGESTED FIX: Recompute and replace the ratios from the current CSV.
 

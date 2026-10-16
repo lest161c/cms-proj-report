@@ -1,7 +1,9 @@
 # SPEC: Update report/ tex files after benchmark fixes
 
+> **SUPERSEDED (2026-10-17):** retained for provenance only — this note predates the corrected H100 benchmark, and its values (crossover N≈4000, job 3920627, 1.75×) are obsolete and are not used by the report.
+
 **Date:** 2026-08-17
-**Status:** READY FOR IMPLEMENTATION
+**Status:** SUPERSEDED (see banner above; retained for provenance only)
 
 ## 1. Context
 
