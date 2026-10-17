@@ -15,8 +15,8 @@ memory-efficient configuration at every measured $N$; the cutoff mask itself for
 $N{\times}N$ mask/score workspace (and the non-fused EfficientAttention fallback only on
 older stacks), but the ablation below shows its removal is accuracy-neutral at
 cell-tracking scale.
-We find that the true bottleneck is not the N$^2$ attention but the per-layer pairwise distance
-and mask construction --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares them across layers. The speedup is largest in
+Within the attention module, the pairwise distance
+and mask construction, not the N$^2$ score computation, dominate the forward-pass cost --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares them across layers. The speedup is largest in
 the small-cell regime ($N\le256$) that dominates the vanvliet dataset, with identical semantics
 and no approximation, though the benefit fades at larger $N$.
 A three-seed K-sweep shows sparse KNN attention matches the dense baseline at $K{=}16$ (in-sample tracking accuracy (TRA)
