@@ -27,6 +27,8 @@ concatenating the positional encodings brings the $7$-dim handcrafted features t
 We pretrain a CNN (convolutional neural network) encoder with the reference line of work's self-supervised DynaCLR recipe and, adopting its integration of learned features during token construction, find its frozen features association-competitive with SAM2.1, the strongest frozen-feature extractor on Bacteria: on Bacteria they match SAM2.1 (AOGM $8.8$ versus $7.0$, with equal mean detection error, $0.56$ versus $0.56$, but a narrower spread, $\pm0.79$ versus SAM2.1's $\pm0.96$, and matched divisions), but on held-out DeepCell they are somewhat worse than SAM2.1 ($26.9$ versus $19.93$, though SAM2.1 is not the strongest frozen-feature extractor there) and well behind the strongest overall row, Original Trackastra (greedy, $7.4$), though a cosine-only comparison fails outright because the raw embedding geometry is near-uniform.
 A six-fold leave-one-condition-out cross-validation ablation ($\Delta$TRA = $-0.0003$,
 $\Delta$AOGM = $+4.0$, indistinguishable across folds) confirms that the spatial cutoff is purely computational: removing it
-leaves TRA and AOGM unchanged in every fold, and Amdahl's analysis explains why the $k \approx 1.7$ attention
-kernel speedup yields only $2.2\%$ training speedup: attention occupies just $\sim 5\%$ of step
-time at $N \approx 166$ (mean full-frame), where data loading and feature extraction dominate.
+leaves TRA and AOGM unchanged in every fold, and Amdahl's analysis explains why the $k \approx 1.75$ attention
+kernel speedup yields only a few percent of training speedup: at the dense CachedDistAttention
+baseline that pairs with that ratio, attention occupies ${\sim}10\%$ of the step wall
+($s \approx 0.098$ of the epoch), so the kernel speedup's end-to-end effect is bounded to a
+few percent, consistent with the measured ${\sim}3\%$ within the $\pm 6\%$ per-epoch resolution floor.
