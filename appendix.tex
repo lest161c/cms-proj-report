@@ -47,7 +47,7 @@ Cell instances & $75{,}828$ & $49{,}078$ \\
 \quad objects per window & $161.6$ & -- \\
 \bottomrule
 \end{tabular*}
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in our experiments (window $= 4$, no spatial crop applied during training or evaluation). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}.}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments (window $= 4$, no spatial crop applied during their training or evaluation); the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}: Bacteria $320\times320$, DeepCell $256\times256$). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}: windows ($1{,}171$) counts the stride-1 four-frame windows of that 24-sequence train+val split; pooled windows ($1{,}187$) is the same pool plus \texttt{recA/151028-01} (16 windows), the scope over which the pooled-objects total ($191{,}808$) is computed.}
 \label{tab:app_dataset_stats}
 \end{table}
 
