@@ -290,7 +290,7 @@ The training configuration is a documented one-to-one mapping to the reference c
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
-The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (evaluation job $4314454$; per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}).
+The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (evaluation job $4314454$; per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl/.venv} environment used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
 
 \clearpage
 \section{Attention Benchmark: Full Configuration Detail}
