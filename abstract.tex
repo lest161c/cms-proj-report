@@ -8,7 +8,7 @@ We investigate both directions. For attention efficiency, we benchmark gather-ba
 neighbours (KNN), scatter-based KNN masking, and a cached-distance variant on the Trackastra architecture.
 On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-frame window),
 the corrected benchmark (using CachedDistAttention and including the
-$\mathcal{O}(N^2)$ KNN index cost in timing) shows that the KNN-restricted mask variant undercuts the dense masked baseline at every measured sequence length, including vanvliet scale; the gather family crosses the cutoff-retaining dense baseline between $N{=}1024$ and $N{=}2048$ and is the
+$\mathcal{O}(N^2)$ KNN index cost in timing) shows that the KNN-restricted mask variant undercuts CachedDistAttention (DenseMasked, \texttt{knn\_neighbors=-1}) at every measured sequence length, including vanvliet scale; the gather family crosses CachedDistAttention between $N{=}1024$ and $N{=}2048$ and is the
 memory-efficient option beyond $N{\approx}2048$ ($199$ versus $1049$\,MB at $N{=}8192$). On measured
 performance, dense FlashAttention (which drops the cutoff mask) is the fastest and most
 memory-efficient configuration at every measured $N$; the cutoff mask itself forces the
@@ -16,9 +16,9 @@ $N{\times}N$ mask/score workspace (and the non-fused EfficientAttention fallback
 older stacks), but the ablation below shows its removal is accuracy-neutral at
 cell-tracking scale.
 We find that the true bottleneck is not the N$^2$ attention but the per-layer pairwise distance
-and mask construction --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares across layers,
-the small-cell regime (N$\le$256) that dominates the vanvliet dataset, with identical semantics
-and no approximation, though the benefit fades at larger N.
+and mask construction --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares them across layers. The speedup is largest in
+the small-cell regime ($N\le256$) that dominates the vanvliet dataset, with identical semantics
+and no approximation, though the benefit fades at larger $N$.
 A three-seed K-sweep shows sparse KNN attention matches the dense baseline at $K{=}16$ (in-sample tracking accuracy (TRA)
 $0.9842$) without accuracy cost, while $K{=}4$ loses AOGM errors (acyclic oriented graph matching); no sparse configuration improves
 tracking accuracy at vanvliet scale. For association, the warp-induced pretraining pretext proposed for this project is predominantly solvable from coordinates alone and is therefore not pursued;
