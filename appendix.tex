@@ -98,19 +98,19 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
 Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash \\
 \midrule
-0 & rpsM & 0.9928 & 0.9933 & 174.4 & 164.4 \\
-1 & recA & 0.9203 & 0.9184 & 861.5 & 882.4 \\
-2 & pheA & 0.9987 & 0.9986 & 37.4 & 38.9 \\
-3 & metA & 0.9905 & 0.9903 & 213.8 & 221.6 \\
-4 & cib  & 0.9998 & 0.9998 & 6.0 & 7.5 \\
-5 & trpL & 0.9947 & 0.9948 & 55.9 & 58.0 \\
+0 & rpsM & 0.993314 & 0.991473 & 164.750 & 210.125 \\
+1 & recA & 0.921291 & 0.918904 & 839.857 & 857.143 \\
+2 & pheA & 0.998659 & 0.998235 & 38.500 & 51.900 \\
+3 & metA & 0.990268 & 0.987098 & 218.600 & 321.700 \\
+4 & cib  & 0.999829 & 0.998628 & 6.750 & 53.500 \\
+5 & trpL & 0.995208 & 0.994086 & 39.900 & 87.100 \\
 \midrule
-\multicolumn{2}{l}{Mean $\pm$ std} & $0.9828 \pm 0.028$ & $0.9825 \pm 0.029$ & $224.8 \pm 294$ & $228.8 \pm 302$ \\
-\multicolumn{2}{l}{Difference} & \multicolumn{2}{c}{$-0.0003$} & \multicolumn{2}{c}{$+4.0$} \\
-\multicolumn{2}{l}{Range of paired difference} & \multicolumn{2}{c}{$[-0.0019, +0.0005]$} & \multicolumn{2}{c}{$[-10.0, +20.9]$} \\
+\multicolumn{2}{l}{Mean $\pm$ std} & $0.9831 \pm 0.0278$ & $0.9814 \pm 0.0282$ & $218.06 \pm 288.13$ & $263.58 \pm 282.44$ \\
+\multicolumn{2}{l}{Difference} & \multicolumn{2}{c}{$-0.0017$} & \multicolumn{2}{c}{$+45.5$} \\
+\multicolumn{2}{l}{Range of paired difference} & \multicolumn{2}{c}{$[-0.0032, -0.0004]$} & \multicolumn{2}{c}{$[+13.4, +103.1]$} \\
 \bottomrule
 \end{tabular*}
-\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Difference and Range rows aggregate the per-fold paired differences (DenseFlash $-$ CachedDistAttention); the $\pm$ in the mean row is the across-condition spread of the held-out folds, not measurement noise.}
+\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. The per-fold values are the seed-42 re-run (Slurm array 4428930; local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the native DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. The re-run is \textbf{single-seed} (seed 42): it provides no independent seed-noise estimate. Difference and Range rows aggregate the per-fold paired differences (DenseFlash $-$ CachedDistAttention), one-signed in the re-run (DenseFlash worse on all six folds, TRA as well as AOGM); the $\pm$ in the mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
