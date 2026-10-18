@@ -9,8 +9,8 @@ The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ fra
 We compare five attention architectures in a controlled benchmark, fixing one display name per concept (\cref{tab:attn_names}) and their cost (\cref{tab:complexity}):
 \begin{enumerate}
 \item \textbf{RelativePositionalAttention} (dense masked SDPA, Trackastra baseline): Per-layer pairwise distance computation with distance-decay bias and spatial cutoff mask; the explicit mask dispatches to the non-fused memory-efficient EfficientAttention backend on the local A500 attention-benchmark stack (torch 2.12.0+cu130) and to the fused cuDNN flash kernel on the measured H100 stack, materializing the $N \times N$ mask/score workspace in either case.
-    \item \textbf{DenseFlash:} Standard SDPA without any mask, dispatching to the FlashAt\-ten\-tion-2 backend in fp16. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
-\item \textbf{SparseGather}: Gathers selected key and value vectors and runs FlashAttention on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
+    \item \textbf{DenseFlash:} Standard SDPA without any mask in fp16, i.e.\ the unmasked flash path. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
+\item \textbf{SparseGather}: Gathers selected key and value vectors and runs SDPA on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
 \item \textbf{SparseMask}: Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead; the explicit mask dispatches to the non-fused memory-efficient EfficientAttention backend on the local A500 attention-benchmark stack (torch 2.12.0+cu130) and to the fused cuDNN flash kernel on the measured H100 stack, materializing the $N \times N$ mask/score workspace in either case.
 \item \textbf{CachedDistAttention:} Computes the $N \times N$ pairwise distance matrix once and shares it across all $L$ transformer layers, reducing mask construction from $L$ to one per forward pass.
 \end{enumerate}
@@ -21,11 +21,19 @@ We compare five attention architectures in a controlled benchmark, fixing one di
 concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
 DenseMasked/CachedDistAttention, and $>0$ for the KNN-restricted variants).
 \texttt{DenseMasked} and \texttt{CachedDistAttention} denote the same
-configuration; the per-layer-distance Trackastra baseline shares the
-\texttt{dense\_masked} key with the distance cache off. Results text uses the
-registry keys, which add a \texttt{sparse\_} prefix to the CSV keys
-(\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
-\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}).}
+configuration; the per-layer-distance Trackastra baseline is approximated by
+\texttt{dense\_masked} with the distance cache off, which recomputes distances
+on every call (the original class is not separately timed in the verified grid).
+Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
+CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
+\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
+backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
+fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
+non-exclusive probe match: on this stack it can also match the cuDNN fused
+kernel, so it denotes the unmasked flash path rather than proof of native
+FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
+(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
+forward.}
 \label{tab:attn_names}
 {\small
 \begin{tabularx}{\textwidth}{@{}l X l@{}}
@@ -46,20 +54,24 @@ Token reordering (sorting tokens by spatial proximity so that gathered key and v
 
 \begin{table}[tbp]
 \centering
-\caption{Comparative complexity of attention architectures.}
+\caption{Comparative complexity of attention architectures. Target regime is
+the measured interval in which the row is the fastest option in its class
+(with or without the spatial cutoff) on the H100 forward grid, not merely
+faster than CachedDistAttention.}
 \label{tab:complexity}
 {\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccccl@{}}
 \toprule
-\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{FlashAttn} & \textbf{Locality} & \textbf{Target Regime} \\
+\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Native FA-2} & \textbf{Locality} & \textbf{Target Regime} \\
 \midrule
-RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- \\
-CachedDistAttention (DenseMasked) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & small $N$ (cache) \\
-DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & All $N$ (speed) \\
-SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & $\geq 8192$ \\
-SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 4096$ \\
+RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- (baseline) \\
+CachedDistAttention (DenseMasked) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- (dense reference) \\
+DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & all measured $N$ \\
+SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & --- \\
+SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 2048$ (cutoff-retaining) \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\footnotesize SparseMask materializes an $N \times N$ Boolean mask; the SparseGather gather formulation avoids it.}
+\multicolumn{6}{@{}p{\dimexpr\textwidth-4\tabcolsep\relax}@{}}{\footnotesize SparseMask materializes an $N \times N$ Boolean mask; the SparseGather gather formulation avoids it. Masked rows use the fused cuDNN flash kernel on the measured H100 stack, so the Native FA-2 $\times$ marks absence of native FA-2, not absence of a fused kernel. DenseFlash is fastest in both time and memory at every measured $N$. Among cutoff-retaining variants, SparseMask is fastest through $N{=}2048$ and FlexAttention (not listed) from $N{=}4096$ ($0.229$\,ms/$12.6$\,MB at $4096$, $0.844$\,ms/$25.2$\,MB at $8192$). SparseGather is on no measured frontier: it beats CachedDistAttention from $N{=}2048$, loses to SparseMask through $N{=}4096$, and at $N{=}8192$ is slower and larger than FlexAttention ($0.990$\,ms/$199$\,MB versus $0.844$\,ms/$25.2$\,MB) and slower than DenseFlash ($0.355$\,ms).}
 \end{tabular}
 }
 \end{table}

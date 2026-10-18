@@ -10,11 +10,13 @@ On the vanvliet bacteria dataset (median $\sim$62, mean $\sim$166 cells per 4-fr
 the corrected benchmark (using CachedDistAttention and including the
 $\mathcal{O}(N^2)$ KNN index cost in timing) shows that the KNN-restricted mask variant undercuts CachedDistAttention (DenseMasked, \texttt{knn\_neighbors=-1}) at every measured sequence length, including vanvliet scale; the gather family crosses CachedDistAttention between $N{=}1024$ and $N{=}2048$ and is the
 memory-efficient option beyond $N{\approx}2048$ ($199$ versus $1049$\,MB at $N{=}8192$). On measured
-performance, dense FlashAttention (which drops the cutoff mask) is the fastest and most
-memory-efficient configuration at every measured $N$; the cutoff mask itself forces the
+performance, the unmasked dense configuration (DenseFlash, which drops the cutoff mask) is
+the fastest and most memory-efficient at every measured $N$. The cutoff mask forces the
 $N{\times}N$ mask/score workspace (and the non-fused EfficientAttention fallback only on
-older stacks), but the ablation below measures only a small, single-seed tracking-accuracy penalty for
-its removal at cell-tracking scale.
+older stacks); on the measured H100 stack the masked variants already use a fused cuDNN
+flash kernel, so the measured gap scales with mask and distance-bias construction
+rather than with the attention-kernel package. The ablation below measures only a small, single-seed
+tracking-accuracy penalty for removing the cutoff at cell-tracking scale.
 Within the attention module, the pairwise distance
 and mask construction, not the N$^2$ score computation, dominate the forward-pass cost --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares them across layers. The speedup is largest in
 the small-cell regime ($N\le256$) that dominates the vanvliet dataset, with identical semantics
@@ -32,8 +34,9 @@ architecture, shows a small one-signed tracking penalty for removing the cutoff
 ${\sim}225$; $\Delta$TRA $= -0.0017$; DenseFlash worse on all $6/6$ folds; single
 seed), while the cutoff remains highly restrictive ($42.7\%$ mean masked
 fraction). The spatial cutoff is therefore primarily computational with a small
-measured accuracy cost, and Amdahl's analysis explains why the $k \approx 1.75$ attention
-kernel speedup yields only a few percent of training speedup: at the dense CachedDistAttention
-baseline that pairs with that ratio, attention occupies ${\sim}10\%$ of the step wall
-($s \approx 0.098$ of the epoch), so the kernel speedup's end-to-end effect is bounded to a
-few percent, consistent with the measured ${\sim}3\%$ within the $\pm 6\%$ per-epoch resolution floor.
+measured accuracy cost, and Amdahl's analysis explains why the $k \approx 1.75$
+unmasked-versus-masked attention speedup yields only a few percent of training speedup: at
+the dense CachedDistAttention baseline that pairs with that ratio, attention occupies
+${\sim}10\%$ of the step wall ($s \approx 0.098$ of the epoch), so the attention speedup's
+end-to-end effect is bounded to a few percent, consistent with the measured ${\sim}3\%$
+within the $\pm 6\%$ per-epoch resolution floor.
