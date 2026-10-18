@@ -9,7 +9,7 @@ The core attention mechanism augments standard \ac{SDPA} with a spatial cutoff m
 \mathcal{A}(Q, K, V) = \text{softmax}\!\left(\frac{QK^T}{\sqrt{d}} + M\right) V, \qquad
 M_{ij} = \begin{cases} 0 & \text{if } \|p_i - p_j\|_2 \leq d_{\max} \\ -\infty & \text{otherwise.} \end{cases}
 \]
-An optional distance-weighted decay bias can be added before the softmax. Passing an explicit attention mask to PyTorch's SDPA implementation forces the EfficientAttention (memory-efficient, non-fused) backend and disables FlashAttention only on the local A500 attention-benchmark stack (torch 2.12.0+cu130) (\cref{sec:flashattention}).
+An optional distance-weighted decay bias can be added before the softmax. Passing an explicit attention mask to PyTorch's SDPA implementation forces the slower EfficientAttention (memory-efficient, non-fused) backend and disables FlashAttention only on the local A500 attention-benchmark stack (torch 2.12.0+cu130) (\cref{sec:flashattention}).
 
 \subsection{FlashAttention}
 \label{sec:flashattention}
