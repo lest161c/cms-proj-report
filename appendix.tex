@@ -123,7 +123,7 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
 % per fold so cib's small denominator is visible rather than hidden.
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccr@{}}
 \toprule
-\multicolumn{7}{l}{\emph{Seed $42$ (Slurm array \texttt{4428930})}}\\
+\multicolumn{7}{l}{\emph{Seed $42$}}\\
 & & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
 Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
@@ -138,7 +138,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \multicolumn{2}{l}{Mean $\pm$ std} & $0.9831 \pm 0.0278$ & $0.9814 \pm 0.0282$ & $218.06 \pm 288.13$ & $263.58 \pm 282.44$ & \\
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.5$ AOGM, $-0.0017$ TRA; range $[+13.4,+103.1]$ AOGM, $[-0.0032,-0.0004]$ TRA} \\
 \midrule
-\multicolumn{7}{l}{\emph{Seed $43$ replicate (Slurm array \texttt{4429851})}}\\
+\multicolumn{7}{l}{\emph{Seed $43$ replicate}}\\
 & & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
 Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
@@ -155,7 +155,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+51.2$ AOGM, $-0.0023$ TRA; range $[+11.9,+129.2]$ AOGM, $[-0.0095,-0.0004]$ TRA}} \\
 \bottomrule
 \end{tabular*}
-\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at \textbf{two seeds} --- seed $42$ (Slurm array \texttt{4428930}; local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and the independent seed-$43$ replicate (Slurm array \texttt{4429851}; copies under \texttt{results/cv\_rerun/s43/}; see the seed-$43$ replicate record). They \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the unmasked DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. DenseFlash is worse on \textbf{12/12 fold-level signs} (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative; all six folds at each seed), but the penalty's magnitude is \emph{seed-dependent} (paired mean $+45.5$ AOGM at seed $42$, $+56.8$ at seed $43$) and only two seeds exist; the result is reported \emph{descriptively}, with no inferential test. The relative AOGM penalty (paired difference over the masked arm) has pooled median $+41\%$ across the twelve fold-seed cells ($+31\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its tiny $4$--$7$ AOGM denominator inflates the ratio to $+693\%$ (seed $42$) and $+1212\%$ (seed $43$). The $\pm$ in the seed-$42$ mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
+\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at \textbf{two seeds} --- seed $42$ (local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and the independent seed-$43$ replicate (copies under \texttt{results/cv\_rerun/s43/}; see the seed-$43$ replicate record). They \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the unmasked DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. DenseFlash is worse on \textbf{12/12 fold-level signs} (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative; all six folds at each seed), but the penalty's magnitude is \emph{seed-dependent} (paired mean $+45.5$ AOGM at seed $42$, $+56.8$ at seed $43$) and only two seeds exist; the result is reported \emph{descriptively}, with no inferential test. The relative AOGM penalty (paired difference over the masked arm) has pooled median $+41\%$ across the twelve fold-seed cells ($+31\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its tiny $4$--$7$ AOGM denominator inflates the ratio to $+693\%$ (seed $42$) and $+1212\%$ (seed $43$). The $\pm$ in the seed-$42$ mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
@@ -217,7 +217,7 @@ Regionprops 7D & $0.606$ & $0.623$ & $0.602$ & $0.830$ & $0.547$ & $0.632$ & $0.
 CNN end-to-end & $0.778$ & $0.500$ & $0.500$ & $0.563$ & $0.500$ & $0.635$ & $0.5792 \pm 0.1013$ \\
 \bottomrule
 \end{tabular*}
-\caption{Per-condition held-out balanced accuracy of the LOCO edge probing (\cref{tab:edge_condition_split}): each column is the condition left out of probe training; the entry is the pooled held-out balanced accuracy of that fold, averaged over the three probe seeds. The cross-condition spread is part of the result: fold difficulty varies (e.g.\ \texttt{metA} is consistently easiest, \texttt{recA} and \texttt{cib} hardest for most features), and the NT-Xent encoder collapses to chance on the \texttt{rpsM} fold while the DynaCLR encoder stays within $0.74$--$0.90$ everywhere. The end-to-end CNN collapses to chance in three of six folds (seed instability, cf.\ \cref{tab:app_edge_condition_split}). Aggregated from the per-seed JSONs of \texttt{benchmark\_ssl/slurm/run\_loco\_probe.sh} (cluster job 4424136); summary in \texttt{results/probes/condition\_split/loco\_summary.json}.}
+\caption{Per-condition held-out balanced accuracy of the LOCO edge probing (\cref{tab:edge_condition_split}): each column is the condition left out of probe training; the entry is the pooled held-out balanced accuracy of that fold, averaged over the three probe seeds. The cross-condition spread is part of the result: fold difficulty varies (e.g.\ \texttt{metA} is consistently easiest, \texttt{recA} and \texttt{cib} hardest for most features), and the NT-Xent encoder collapses to chance on the \texttt{rpsM} fold while the DynaCLR encoder stays within $0.74$--$0.90$ everywhere. The end-to-end CNN collapses to chance in three of six folds (seed instability, cf.\ \cref{tab:app_edge_condition_split}). Aggregated from the per-seed JSONs of \texttt{benchmark\_ssl/slurm/run\_loco\_probe.sh}; summary in \texttt{results/probes/condition\_split/loco\_summary.json}.}
 \label{tab:app_edge_loco}
 \end{table}
 
@@ -345,7 +345,7 @@ Two further protocol deviations are material and are flagged here: our injected 
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
-The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (evaluation job $4314454$; per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl/.venv} environment used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
+The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl/.venv} environment used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
 
 \clearpage
 \section{Attention Benchmark: Full Configuration Detail}
