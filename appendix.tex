@@ -388,6 +388,10 @@ SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
 
 Token reordering (sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}) was an explicit task of the project proposal. We measured its effect on SparseGather both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is negligible in both cases, the variant was discarded.
 
+% \clearpage: the relocated naming-map table cannot share section I's closing
+% page after the upstream reflow, so it would print on Reproducibility's page
+% (float checker, ADR-0013 pattern).
+\clearpage
 \section{Reproducibility}
 
 We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document (\texttt{REPRODUCIBILITY.md} in the repository), which maps every figure and table of this report to the script that produces it, the command to run it, and the data artifact it consumes. All training runs of the multi-seed sweep used the seeds $42$, $43$, and $44$, with three models per $K$ configuration; the historical single-seed runs used seed $42$ only. The code is available at
