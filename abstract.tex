@@ -15,8 +15,9 @@ the fastest and most memory-efficient at every measured $N$. The cutoff mask for
 $N{\times}N$ mask/score workspace (and the non-fused EfficientAttention fallback only on
 older stacks); on the measured H100 stack the masked variants already use a fused cuDNN
 flash kernel, so the measured gap scales with mask and distance-bias construction
-rather than with the attention-kernel package. The ablation below measures only a small, single-seed
-tracking-accuracy penalty for removing the cutoff at cell-tracking scale.
+rather than with the attention-kernel package. The ablation below measures a small but
+consistent two-seed tracking-accuracy penalty for removing the cutoff at cell-tracking scale
+($12/12$ fold-level signs at seeds $42$ and $43$).
 Within the attention module, the pairwise distance
 and mask construction, not the N$^2$ score computation, dominate the forward-pass cost --- removing the redundant per-layer distance work alone yields a measured $1.76\times$ forward-time speedup at $N{=}256$ ($1.26\times$ at $N{=}2048$) --- leading to CachedDistAttention, which computes the pairwise distances once and shares them across layers. The speedup is largest in
 the small-cell regime ($N\le256$) that dominates the vanvliet dataset, with identical semantics
@@ -29,12 +30,13 @@ concatenating the positional encodings brings the $7$-dim handcrafted features t
 We pretrain a CNN (convolutional neural network) encoder with the reference line of work's self-supervised DynaCLR recipe and, adopting its integration of learned features during token construction, find its frozen features association-competitive with SAM2.1, the strongest frozen-feature extractor on Bacteria: on Bacteria they match SAM2.1 (AOGM $8.8$ versus $7.0$, with equal mean detection error, $0.56$ versus $0.56$, but a narrower spread, $\pm0.79$ versus SAM2.1's $\pm0.96$, and matched divisions), but on held-out DeepCell they are somewhat worse than SAM2.1 ($26.9$ versus $19.93$, though SAM2.1 is not the strongest frozen-feature extractor there) and well behind the strongest overall row, Original Trackastra (greedy, $7.4$), though a cosine-only comparison fails outright because the raw embedding geometry is near-uniform.
 A six-fold leave-one-condition-out cross-validation ablation, after correcting an
 earlier table whose cutoff-removed arm had silently fallen back to the masked
-architecture, shows a small one-signed tracking penalty for removing the cutoff
-(seed-42 re-run: $\Delta$AOGM $= +45.5$ mean, range $+13.4$ to $+103.1$ out of
-${\sim}225$; $\Delta$TRA $= -0.0017$; DenseFlash worse on all $6/6$ folds; single
-seed), while the cutoff remains highly restrictive ($42.7\%$ mean masked
-fraction). The spatial cutoff is therefore primarily computational with a small
-measured accuracy cost, and Amdahl's analysis explains why the $k \approx 1.75$
+architecture, shows a small but consistently one-signed tracking penalty for
+removing the cutoff (two-seed pooled: $\Delta$AOGM $= +51.2$ mean, range $+11.9$
+to $+129.2$ out of ${\sim}225$; seed-42 mean $+45.5$, seed-43 mean $+56.8$;
+$\Delta$TRA $= -0.0023$; DenseFlash worse on all $12/12$ fold-level signs), while
+the cutoff remains highly restrictive ($42.7\%$ mean masked fraction). The spatial
+cutoff is therefore beneficial at this scale --- removing it carries a small but
+consistent accuracy cost --- and Amdahl's analysis explains why the $k \approx 1.75$
 unmasked-versus-masked attention speedup yields only a few percent of training speedup: at
 the dense CachedDistAttention baseline that pairs with that ratio, attention occupies
 ${\sim}10\%$ of the step wall ($s \approx 0.098$ of the epoch), so the attention speedup's
