@@ -114,6 +114,8 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \label{tab:cv_results}
 \end{table}
 
+\noindent\textit{Provenance note (forensics).} The withdrawn version of this table was a same-architecture null: its \texttt{knn\_neighbors}$=-2$ selector had no dispatch branch and was silently routed to the dense masked class (CachedDistAttention), so both ``arms'' instantiated the same class. That fallback is demonstrated by direct execution at the pre-array code state; that the 2026-08-18 run executed that code is inferred, the old workspace being unrecoverable. The loud arm-identity guard and the native DenseFlashAttention install (installer \texttt{benchmark\_training/\allowbreak scripts/slurm/\allowbreak install\_dense\_flash.py}; root commit \texttt{2f30075}) now prevent the silent fallback (2026-10-17 CV-ablation labbook entry).
+
 \section{Spatial Cutoff: Masked-Fraction Statistic}
 \label{sec:app_masked_fraction}
 
