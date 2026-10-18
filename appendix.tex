@@ -92,25 +92,44 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 % tabular* with \extracolsep fill: full \textwidth instead of 68% natural width.
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
+% Two per-seed panels (seed 42, then the seed-43 replicate) plus a pooled row.
+% The relative AOGM penalty (paired difference over the masked arm) is tabulated
+% per fold so cib's small denominator is visible rather than hidden.
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccr@{}}
 \toprule
-& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash \\
+\multicolumn{7}{l}{\emph{Seed $42$ (Slurm array \texttt{4428930})}}\\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
 \midrule
-0 & rpsM & 0.993314 & 0.991473 & 164.750 & 210.125 \\
-1 & recA & 0.921291 & 0.918904 & 839.857 & 857.143 \\
-2 & pheA & 0.998659 & 0.998235 & 38.500 & 51.900 \\
-3 & metA & 0.990268 & 0.987098 & 218.600 & 321.700 \\
-4 & cib  & 0.999829 & 0.998628 & 6.750 & 53.500 \\
-5 & trpL & 0.995208 & 0.994086 & 39.900 & 87.100 \\
+0 & rpsM & 0.993314 & 0.991473 & 164.750 & 210.125 & $+27.54$ \\
+1 & recA & 0.921291 & 0.918904 & 839.857 & 857.143 & $+2.06$ \\
+2 & pheA & 0.998659 & 0.998235 & 38.500 & 51.900 & $+34.81$ \\
+3 & metA & 0.990268 & 0.987098 & 218.600 & 321.700 & $+47.16$ \\
+4 & cib  & 0.999829 & 0.998628 & 6.750 & 53.500 & $+692.59$ \\
+5 & trpL & 0.995208 & 0.994086 & 39.900 & 87.100 & $+118.30$ \\
 \midrule
-\multicolumn{2}{l}{Mean $\pm$ std} & $0.9831 \pm 0.0278$ & $0.9814 \pm 0.0282$ & $218.06 \pm 288.13$ & $263.58 \pm 282.44$ \\
-\multicolumn{2}{l}{Difference (pooled seeds 42+43)} & \multicolumn{2}{c}{$-0.0023$} & \multicolumn{2}{c}{$+51.2$} \\
-\multicolumn{2}{l}{Range of pooled paired difference} & \multicolumn{2}{c}{$[-0.0095, -0.0004]$} & \multicolumn{2}{c}{$[+11.9, +129.2]$} \\
+\multicolumn{2}{l}{Mean $\pm$ std} & $0.9831 \pm 0.0278$ & $0.9814 \pm 0.0282$ & $218.06 \pm 288.13$ & $263.58 \pm 282.44$ & \\
+\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.5$ AOGM, $-0.0017$ TRA; range $[+13.4,+103.1]$ AOGM, $[-0.0032,-0.0004]$ TRA} \\
+\midrule
+\multicolumn{7}{l}{\emph{Seed $43$ replicate (Slurm array \texttt{4429851})}}\\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
+\midrule
+0 & rpsM & 0.992906 & 0.991984 & 172.438 & 200.812 & $+16.45$ \\
+1 & recA & 0.922802 & 0.913290 & 831.929 & 926.000 & $+11.31$ \\
+2 & pheA & 0.998477 & 0.998083 & 43.000 & 54.900 & $+27.67$ \\
+3 & metA & 0.990854 & 0.986736 & 200.500 & 329.700 & $+64.44$ \\
+4 & cib  & 0.999892 & 0.998588 & 4.250 & 55.750 & $+1211.76$ \\
+5 & trpL & 0.995076 & 0.994415 & 46.200 & 72.100 & $+56.06$ \\
+\midrule
+\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference: mean $+56.8$ AOGM, $-0.0028$ TRA; range $[+11.9,+129.2]$ AOGM, $[-0.0095,-0.0004]$ TRA} \\
+\midrule
+\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+51.2$ AOGM, $-0.0023$ TRA; range $[+11.9,+129.2]$ AOGM, $[-0.0095,-0.0004]$ TRA}} \\
 \bottomrule
 \end{tabular*}
-\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. The per-fold rows and the mean $\pm$ std row are the seed-42 re-run (Slurm array 4428930; local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the unmasked DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. The Difference and Range rows pool the seed-42 re-run with the independent seed-43 replicate (Slurm array 4429851), i.e.\ \textbf{two seeds (42, 43)}; DenseFlash is worse at \textbf{12/12 fold-level signs} (all six folds at each seed, TRA as well as AOGM). The result is reported descriptively, without an inferential test; two seeds bound the direction but not the magnitude. The $\pm$ in the mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
+\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at \textbf{two seeds} --- seed $42$ (Slurm array \texttt{4428930}; local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and the independent seed-$43$ replicate (Slurm array \texttt{4429851}; copies under \texttt{results/cv\_rerun/s43/}; see the seed-$43$ replicate record). They \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the unmasked DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. DenseFlash is worse on \textbf{12/12 fold-level signs} (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative; all six folds at each seed), but the penalty's magnitude is \emph{seed-dependent} (paired mean $+45.5$ AOGM at seed $42$, $+56.8$ at seed $43$) and only two seeds exist; the result is reported \emph{descriptively}, with no inferential test. The relative AOGM penalty (paired difference over the masked arm) has pooled median $+41\%$ across the twelve fold-seed cells ($+31\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its tiny $4$--$7$ AOGM denominator inflates the ratio to $+693\%$ (seed $42$) and $+1212\%$ (seed $43$). The $\pm$ in the seed-$42$ mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
