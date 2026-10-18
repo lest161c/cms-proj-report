@@ -17,43 +17,6 @@ We compare five attention architectures in a controlled benchmark, fixing one di
 
 \begin{table}[tbp]
 \centering
-\caption{Naming map for the compared architectures (one display name per
-concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
-DenseMasked/CachedDistAttention, and $>0$ for the KNN-restricted variants).
-\texttt{DenseMasked} and \texttt{CachedDistAttention} denote the same
-configuration; the per-layer-distance Trackastra baseline is approximated by
-\texttt{dense\_masked} with the distance cache off, which recomputes distances
-on every call (the original class is not separately timed in the verified grid).
-Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
-CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
-\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
-backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
-fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
-non-exclusive probe match: on this stack it can also match the cuDNN fused
-kernel, so it denotes the unmasked flash path rather than proof of native
-FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
-(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
-forward.}
-\label{tab:attn_names}
-{\small
-\begin{tabularx}{\textwidth}{@{}l X l@{}}
-\toprule
-\textbf{Display name} & \textbf{Benchmark key(s) and \texttt{knn\_neighbors}} & \textbf{Dispatch (H100)} \\
-\midrule
-RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN flash \\
-DenseMasked = CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN flash \\
-DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
-SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
-SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
-\bottomrule
-\end{tabularx}
-}
-\end{table}
-
-Token reordering (sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}) was an explicit task of the project proposal. We measured its effect on SparseGather both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is negligible in both cases, the variant was discarded.
-
-\begin{table}[tbp]
-\centering
 \caption{Comparative complexity of attention architectures. Target regime is
 the measured interval in which the row is the fastest option in its class
 (with or without the spatial cutoff) on the H100 forward grid, not merely

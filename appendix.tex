@@ -351,6 +351,43 @@ The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_e
 
 \cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against DenseMasked (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). (a)~Four configurations against the reference: DenseFlash (no mask; it uses the unmasked flash path and avoids the $N{\times}N$ mask/score workspace) runs $1.7$--$14\times$ faster than CachedDistAttention across the measured range; SparseMask undercuts CachedDistAttention at every measured $N$; SparseGather is launch-bound up to $N{\approx}2048$; FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory and is the fastest mask-capable configuration at large $N$. (b)~The SparseGather context-size sweep in absolute time, colour-encoded: all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N \cdot K$, while DenseMasked is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses DenseMasked by $N{=}8192$ (larger $K$ later); $K$ matters only above $N{=}2048$; at $N{=}8192$ the sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. The configurations omitted as curves are stated numerically: the two alternate SparseGather backends (\texttt{sparse\_gather\_fused}, \texttt{sparse\_gather\_matmul}) stay within $43\%$ of SparseGather across $N$ (from $27\%$ faster to $43\%$ slower), SparseMask is $K$-insensitive (time spread ${\le}2\%$ across $K{\in}\{2,\text{...},128\}$), and adding the relative-position bias to SparseGather leaves the time ratio unchanged within $\pm 1.5\%$; drawing them would only overlay coincident lines. Per-$N$/per-$K$ values for these omitted curves are tabulated in the source artifact only: \texttt{benchmark\_attn/results/\allowbreak full\_bench\_v2\_h100\_cache\_on.csv} records the alternate-backend and relative-position rows (methods \texttt{gather\_fused}, \texttt{gather\_matmul}, \texttt{knn\_relpos}; backends \texttt{flash} and \texttt{matmul\_cublas}) and is the source of that range, while the dedicated sparse-softmax variant's forward and backward times are recorded in \texttt{benchmark\_attn/results/\allowbreak sparse\_backward\_results\_v2.csv} and reported with the backward benchmark (\cref{sec:eval_speed}).
 
+\begin{table}[tbp]
+\centering
+\caption{Naming map for the compared architectures (one display name per
+concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
+DenseMasked/CachedDistAttention, and $>0$ for the KNN-restricted variants).
+\texttt{DenseMasked} and \texttt{CachedDistAttention} denote the same
+configuration; the per-layer-distance Trackastra baseline is approximated by
+\texttt{dense\_masked} with the distance cache off, which recomputes distances
+on every call (the original class is not separately timed in the verified grid).
+Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
+CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
+\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
+backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
+fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
+non-exclusive probe match: on this stack it can also match the cuDNN fused
+kernel, so it denotes the unmasked flash path rather than proof of native
+FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
+(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
+forward.}
+\label{tab:attn_names}
+{\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Display name} & \textbf{Benchmark key(s) and \texttt{knn\_neighbors}} & \textbf{Dispatch (H100)} \\
+\midrule
+RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN flash \\
+DenseMasked = CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN flash \\
+DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
+SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
+SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+Token reordering (sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}) was an explicit task of the project proposal. We measured its effect on SparseGather both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is negligible in both cases, the variant was discarded.
+
 \section{Reproducibility}
 
 We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document (\texttt{REPRODUCIBILITY.md} in the repository), which maps every figure and table of this report to the script that produces it, the command to run it, and the data artifact it consumes. All training runs of the multi-seed sweep used the seeds $42$, $43$, and $44$, with three models per $K$ configuration; the historical single-seed runs used seed $42$ only. The code is available at
