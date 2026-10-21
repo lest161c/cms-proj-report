@@ -169,7 +169,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). \emph{(a)} Histogram of the frame-level value over the $1{,}571$ frames with at least two cells; the dashed line marks the pair-weighted overall mean of $42.7\%$. \emph{(b)} The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The isolated bin at $1.0$ is exactly the $213$ two-cell frames whose cells lie mutually beyond the cutoff; they contain $0.6\%$ of all cells and contribute negligibly to the mean.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). \emph{(a)} Histogram of the frame-level value over the $1{,}571$ frames with at least two cells; the dashed line marks the pair-weighted overall mean of $42.7\%$. \emph{(b)} The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The isolated bin at $1.0$ is exactly the $213$ two-cell frames whose cells lie mutually beyond the cutoff; they contain $0.6\%$ of all cells and contribute negligibly to the mean. This is a same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 
