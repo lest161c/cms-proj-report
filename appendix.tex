@@ -171,36 +171,36 @@ Two of the accounted components sit outside the attention kernel and are quoted 
 \setlength{\tabcolsep}{4pt}
 % tabular* with \extracolsep fill: full \textwidth instead of 68% natural width.
 % Two per-seed panels (seed 42, then the seed-43 replicate) plus a pooled row.
-% The relative AOGM penalty (paired difference over the masked arm) is tabulated
-% per fold so cib's small denominator is visible rather than hidden.
+% The absolute AOGM difference (DenseFlash $-$ CachedDistAttention) is tabulated
+% per fold.
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccr@{}}
 \toprule
 \multicolumn{7}{l}{\emph{Seed $42$}}\\
-& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & $\Delta$AOGM \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
-Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
+Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & (absolute) \\
 \midrule
-0 & rpsM & 0.993382 & 0.991533 & 159.750 & 214.688 & $+34.39$ \\
-1 & recA & 0.932559 & 0.925800 & 690.929 & 774.643 & $+12.12$ \\
-2 & pheA & 0.998673 & 0.998612 & 38.100 & 40.500 & $+6.30$ \\
-3 & metA & 0.990498 & 0.987935 & 189.200 & 264.700 & $+39.90$ \\
-4 & cib  & 0.999949 & 0.998963 & 2.000 & 35.250 & $+1662.50$ \\
-5 & trpL & 0.995139 & 0.994618 & 40.800 & 66.100 & $+62.01$ \\
+0 & rpsM & 0.993382 & 0.991533 & 159.750 & 214.688 & $+54.94$ \\
+1 & recA & 0.932559 & 0.925800 & 690.929 & 774.643 & $+83.71$ \\
+2 & pheA & 0.998673 & 0.998612 & 38.100 & 40.500 & $+2.40$ \\
+3 & metA & 0.990498 & 0.987935 & 189.200 & 264.700 & $+75.50$ \\
+4 & cib  & 0.999949 & 0.998963 & 2.000 & 35.250 & $+33.25$ \\
+5 & trpL & 0.995139 & 0.994618 & 40.800 & 66.100 & $+25.30$ \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & $0.9850 \pm 0.0237$ & $0.9829 \pm 0.0258$ & $186.80 \pm 235.39$ & $232.65 \pm 257.79$ & \\
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.9$ AOGM, $-0.0021$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0068,-0.0001]$ TRA} \\
 \midrule
 \multicolumn{7}{l}{\emph{Seed $43$ replicate}}\\
-& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & Rel.\ AOGM \\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & $\Delta$AOGM \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
-Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & penalty (\%) \\
+Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & (absolute) \\
 \midrule
-0 & rpsM & 0.993371 & 0.991207 & 161.375 & 226.500 & $+40.36$ \\
-1 & recA & 0.931841 & 0.924681 & 718.571 & 797.643 & $+11.00$ \\
-2 & pheA & 0.998707 & 0.998406 & 37.300 & 48.100 & $+28.95$ \\
-3 & metA & 0.990106 & 0.987833 & 208.400 & 275.000 & $+31.96$ \\
-4 & cib  & 0.999797 & 0.998318 & 8.000 & 60.750 & $+659.38$ \\
-5 & trpL & 0.995133 & 0.994665 & 41.000 & 61.500 & $+50.00$ \\
+0 & rpsM & 0.993371 & 0.991207 & 161.375 & 226.500 & $+65.13$ \\
+1 & recA & 0.931841 & 0.924681 & 718.571 & 797.643 & $+79.07$ \\
+2 & pheA & 0.998707 & 0.998406 & 37.300 & 48.100 & $+10.80$ \\
+3 & metA & 0.990106 & 0.987833 & 208.400 & 275.000 & $+66.60$ \\
+4 & cib  & 0.999797 & 0.998318 & 8.000 & 60.750 & $+52.75$ \\
+5 & trpL & 0.995133 & 0.994665 & 41.000 & 61.500 & $+20.50$ \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & $0.9848 \pm 0.0239$ & $0.9825 \pm 0.0261$ & $195.77 \pm 244.60$ & $244.92 \pm 262.38$ & \\
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference: mean $+49.1$ AOGM, $-0.0023$ TRA; range $[+10.8,+79.1]$ AOGM, $[-0.0072,-0.0003]$ TRA} \\
@@ -208,7 +208,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+47.5$ AOGM, $-0.0022$ TRA; 95\% CI $[+32.1,+62.0]$ AOGM, $[-0.0036,-0.0011]$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0072,-0.0001]$ TRA}} \\
 \bottomrule
 \end{tabular*}
-\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at seeds $42$ and $43$; each fold trains on five conditions and tests the sixth. The absolute AOGM here is a cross-condition number and is \emph{not} comparable to the paper's in-domain $23/2/6$ split, which trains on the test conditions, has no \texttt{recA} test video, and uses batch $192$/delta $1$; only the paired difference is interpreted. Removing the cutoff worsened tracking accuracy in all $12/12$ fold--seed comparisons (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative), but the penalty is small and only two seeds exist: pooled $+47.5$ AOGM, $+45.9$ at seed $42$ and $+49.1$ at seed $43$. The relative AOGM penalty (paired difference over the masked arm) has median $+37\%$ across the twelve cells ($+33\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its small denominator inflates the ratio to $+1663\%$ (seed $42$) and $+659\%$ (seed $43$). The $\pm$ in the mean rows is the across-condition spread, not measurement noise. Per-condition masked AOGM is $160.6$ (\texttt{rpsM}), $704.8$ (\texttt{recA}), $37.7$ (\texttt{pheA}), $198.8$ (\texttt{metA}), $5.0$ (\texttt{cib}), and $40.9$ (\texttt{trpL}), with median $100.4$ across the twelve cells. The \texttt{recA} fold is driven by two videos (\texttt{151027}-06 and \texttt{151027}-10, $57$--$62\%$ of its error); \texttt{151027}-10 is the empty-frames video the reference omits from training but our CV includes. Excluding it lowers \texttt{recA} to $551$--$583$; excluding both gives $388$--$414$.}
+\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at seeds $42$ and $43$; each fold trains on five conditions and tests the sixth. The absolute AOGM here is a cross-condition number and is \emph{not} comparable to the paper's in-domain $23/2/6$ split, which trains on the test conditions, has no \texttt{recA} test video, and uses batch $192$/delta $1$; only the paired difference is interpreted. Removing the cutoff worsened tracking accuracy in all $12/12$ fold--seed comparisons (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative), but the penalty is small and only two seeds exist: pooled $+47.5$ AOGM, $+45.9$ at seed $42$ and $+49.1$ at seed $43$. Removing the cutoff increases AOGM in every fold; the table reports the absolute paired difference. Relative penalties are not used as a summary because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable; excluding \texttt{cib}, the median relative penalty is $+33\%$. The $\pm$ in the mean rows is the across-condition spread, not measurement noise. Per-condition masked AOGM is $160.6$ (\texttt{rpsM}), $704.8$ (\texttt{recA}), $37.7$ (\texttt{pheA}), $198.8$ (\texttt{metA}), $5.0$ (\texttt{cib}), and $40.9$ (\texttt{trpL}), with median $100.4$ across the twelve cells. The \texttt{recA} fold is driven by two videos (\texttt{151027}-06 and \texttt{151027}-10, $57$--$62\%$ of its error); \texttt{151027}-10 is the empty-frames video the reference omits from training but our CV includes. Excluding it lowers \texttt{recA} to $551$--$583$; excluding both gives $388$--$414$.}
 \label{tab:cv_results}
 \end{table}
 
