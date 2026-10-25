@@ -152,32 +152,43 @@ The project proposal proposed pretraining the association head on unlabeled fram
 \subsection{Edge Probing: Which Features Encode Cell Identity?}
 \label{sec:edge_probing}
 
-The question of this section is which feature information is available to the association machinery independently of end-to-end training; the answer is that explicit position, not feature dimensionality, carries the association signal. We follow the probing protocol of \cref{sec:probe_protocol}: linear and MLP probes predict valid associations from frozen cell embeddings, comparing seven feature types under $10$-fold cross-validation over $29$ frame pairs, repeated over three probe seeds ($42/43/44$). The $10$-fold choice here is complementary to, not inconsistent with, the 6-fold protocol of the cutoff ablation (\cref{sec:eval_cv}): the ablation's folds are the six vanvliet conditions (leave-one-condition-out by design), whereas the probe's folds are frame pairs, for which the standard 10-fold split is used.
+The question of this section is which feature information is available to the association machinery independently of end-to-end training; the answer is that explicit position and coarse geometry, not feature dimensionality, carry the within-experiment association signal. We follow the K-nearest-neighbour candidate-classification protocol of \cref{sec:probe_protocol}: for every anchor cell in frame $t$, the candidate set is the $K{=}19$ nearest cells in frame $t{+}1$ by centroid distance, where $K$ is the smallest value that covers $100\%$ of the true matches on the training split (all $10$ frame-CV folds and all $6$ LOCO folds; about $3$--$4$k anchors per fold). The MLP probe is the main comparison and a linear probe is the control; each is trained over three probe seeds ($42/43/44$). We report top-1 accuracy, precision, recall, F1, and negative log-likelihood (NLL), with no balanced accuracy in the new protocol. Chance is $1/19 \approx 0.053$. Seven feature rows are available; \texttt{sam21} is unavailable because the optional \texttt{sam2} package and checkpoint are missing from the run environment.
 
-The result (MLP probes, mean $\pm$ standard deviation across seeds): DINOv2 ($0.920 \pm 0.005$), HOCT 2D + posenc ($0.913 \pm 0.031$), CNN DynaCLR ($0.907 \pm 0.050$), posenc+7D ($0.904 \pm 0.068$), HOCT 2D ($0.829 \pm 0.084$), Regionprops 7D ($0.802 \pm 0.028$), and CNN end-to-end ($0.500 \pm 0.000$); linear probes fail on this within-experiment \texttt{rpsM} frame-pair CV (balanced accuracy $0.50$--$0.57$), and the condition-split linear probes that reach $0.59$--$0.70$ in-sample still sit at chance out-of-condition (\cref{tab:app_edge_condition_split}). Averaged over the $29$ frame pairs (the per-frame-pair balanced accuracy, seed-averaged across the three seeds and then averaged over pairs), the posenc-carrying variants, DINOv2, and the CNN encoder improve on plain 7D regionprops by $0.13$--$0.16$ balanced accuracy (DINOv2 $+0.163$, CNN DynaCLR $+0.150$, posenc+7D $+0.132$, HOCT+posenc $+0.132$), whereas plain HOCT 2D ($+0.028$) improves only marginally. These per-pair gains exceed the differences of the per-seed CV means tabulated in \cref{tab:app_edge} ($+0.118$, $+0.105$, $+0.102$, $+0.111$, same order), because the table aggregates a fold-level validation metric (a mean over validation batches), not the per-frame-pair metric. DINOv2 is the most seed-stable feature set, while the posenc-carrying handcrafted variants carry the larger cross-seed spread; the probe seeds sample probe-initialization and batch-order noise only, since the frozen encoders are identical across seeds.
+Under frame-pair cross-validation, the MLP top-1 accuracies rank as follows (mean over seeds): Hu 20D $0.8174$, Regionprops 13D $0.8173$, frozen DynaCLR CNN $0.8016$, the position-only baseline $0.8012$, Regionprops 7D $0.7867$, DINOv2 $0.6239$, and the NT-Xent CNN $0.4470$. Under leave-one-condition-out (LOCO) evaluation the ranking changes: frozen DynaCLR $0.7807$, position-only $0.7706$, Regionprops 13D $0.7633$, Hu 20D $0.7613$, Regionprops 7D $0.7320$, DINOv2 $0.5944$, and NT-Xent $0.4355$. The linear control stays near chance over every feature and both protocols (top-1 $0.021$--$0.111$; chance $0.053$).
 
-These probe-level rankings parallel the end-to-end extractor comparison of the pre-trained-feature line of work~\cite{achard2025thesis}, which on Bacteria found foundation-model features (SAM2.1) to be the strongest frozen extractor while well-normalized shallow features remained competitive; on DeepCell, SAM2.1 is not the strongest (CoTracker3 $18.62$, WRFEAT $19.11$, WRFEAT-DO $19.31$, microSAM $19.71$ versus SAM2.1 $19.93$). Our probe reproduces both patterns on frozen features; the two settings are not directly comparable, since a probe measures how separably the feature information encodes associations, whereas the extractor comparison measures tracking accuracy after training the association head.
+The interpretation is that explicit position and coarse geometry carry most of the in-domain signal: the position-only baseline effectively ties the frozen DynaCLR row, and the handcrafted Hu and Regionprops features lead the frame-CV ranking. Under the condition shift, the frozen DynaCLR encoder transfers best; DINOv2 drops by roughly $0.03$ top-1 from its already weaker frame-CV level, and the NT-Xent encoder remains weak in both protocols. The held-out condition \texttt{recA} is the hardest for every feature: frozen DynaCLR reaches $0.489$ there while the other rows span $0.14$--$0.37$, whereas \texttt{pheA} and \texttt{cib} are the easiest. The earlier binary balanced-accuracy probe in the appendix is a legacy baseline with a different input distribution and metric; its numbers are not comparable to the top-1 results reported here.
+
+
+
+
 
 \begin{table}[tbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Feature & In-sample & Held-out (LOCO) & Gap \\
+Feature & Frame-CV top-1 & LOCO top-1 & LOCO F1 & LOCO NLL \\
 \midrule
-CNN DynaCLR (frozen) & $0.9203$ & $0.8087 \pm 0.0452$ & $-0.1116$ \\
-HOCT 2D + Fourier & $0.9398$ & $0.7755 \pm 0.0809$ & $-0.1643$ \\
-HOCT 2D & $0.9190$ & $0.7460 \pm 0.0907$ & $-0.1730$ \\
-Regionprops 7D + Fourier & $0.9231$ & $0.7444 \pm 0.0810$ & $-0.1787$ \\
-DINOv2 (frozen) & $0.9181$ & $0.6953 \pm 0.0479$ & $-0.2228$ \\
-CNN NT-Xent (frozen) & $0.7408$ & $0.6472 \pm 0.0914$ & $-0.0936$ \\
-Regionprops 7D & $0.8373$ & $0.6400 \pm 0.0893$ & $-0.1973$ \\
+CNN DynaCLR (frozen) & $0.8016 \pm 0.0050$ & $0.7807 \pm 0.0067$ & $0.7828 \pm 0.0042$ & $0.8536 \pm 0.0511$ \\
+Position-only & $0.8012 \pm 0.0020$ & $0.7706 \pm 0.0017$ & $0.7490 \pm 0.0067$ & $0.9014 \pm 0.0051$ \\
+Regionprops 13D & $0.8173 \pm 0.0010$ & $0.7633 \pm 0.0013$ & $0.7641 \pm 0.0011$ & $1.1197 \pm 0.0347$ \\
+Hu 20D & $0.8174 \pm 0.0004$ & $0.7613 \pm 0.0018$ & $0.7602 \pm 0.0020$ & $1.5090 \pm 0.1686$ \\
+Regionprops 7D & $0.7867 \pm 0.0039$ & $0.7320 \pm 0.0009$ & $0.7303 \pm 0.0017$ & $1.2056 \pm 0.0014$ \\
+DINOv2 (frozen) & $0.6239 \pm 0.0064$ & $0.5944 \pm 0.0016$ & $0.5998 \pm 0.0039$ & $1.3117 \pm 0.0082$ \\
+CNN NT-Xent (frozen) & $0.4470 \pm 0.0056$ & $0.4355 \pm 0.0014$ & $0.4326 \pm 0.0017$ & $2.0716 \pm 0.0152$ \\
 \bottomrule
 \end{tabular*}
-    \caption{LOCO edge probing on vanvliet (MLP probes): balanced accuracy pooled on the five in-sample conditions versus the held-out condition, mean $\pm$ standard deviation across the six leave-one-condition-out folds; the low-quality-flagged experiment is excluded. Both CNN encoders are trained on vanvliet with no semantic annotations, NT-Xent over augmented single-patch views versus the DynaCLR same-track pairing (ScaledCNN with batch norm, \cref{sec:injection}), so the comparison is same-data, different-objective; both read patch centres from the ground-truth tracking masks, and the DynaCLR recipe additionally defines its positive pairs by track identity. The NT-Xent encoder is the contrastive-objective baseline retained here for comparison (\cref{tab:app_edge}). Per-condition held-out values: \cref{tab:app_edge_loco}. F1 is omitted: the positive candidate rate differs strongly between conditions (e.g.\ $20\%$ in \texttt{trpL} versus $3\%$ pooled in-sample), inflating held-out F1 independently of feature quality.}
-\label{tab:edge_condition_split}
+    \caption{K-nearest-neighbour candidate probing on vanvliet (MLP probe): top-1 accuracy, F1, and negative log-likelihood for the seven available feature rows, mean $\pm$ sample standard deviation across probe seeds $42/43/44$. Frame-CV averages each seed over the $10$ held-out frame folds; LOCO averages each seed over the $6$ held-out conditions. Candidate sets use $K{=}19$, the smallest $K$ with $100\%$ true-match coverage; chance is $1/19 \approx 0.053$. The position-only row uses no appearance features. \texttt{sam21} is unavailable because the optional \texttt{sam2} package and checkpoint are missing. The legacy balanced-accuracy probe in the appendix is not comparable to these top-1 values.}
+\label{tab:edge_probe_knn}
 \end{table}
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{21_edge_probe_knn.pdf}
+    \caption{K-nearest-neighbour candidate-probe top-1 accuracy (MLP, mean over probe seeds $42/43/44$) for the seven feature rows, ordered by frame-CV top-1. Blue bars are within-experiment frame-pair cross-validation ($10$ folds); orange bars are the leave-one-condition-out overall result ($6$ held-out conditions). The dashed line marks chance at $1/19 \approx 0.053$. The table reports the corresponding standard deviations; \texttt{sam21} is unavailable.}
+    \label{fig:edge_probe_knn}
+\end{figure}
 
 \subsection{Learned Features under the Trained Protocol}
 \label{sec:cnn_injection}

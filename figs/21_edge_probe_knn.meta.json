@@ -1,0 +1,106 @@
+{
+  "figure": "21_edge_probe_knn",
+  "created_utc": "2026-10-25T17:08:47.739642+00:00",
+  "generator": "report-shorten/scripts/plot_edge_probe_knn.py",
+  "sources": [
+    "benchmark_ssl/results/probes/knn/cluster/frame_cv/summary.csv",
+    "benchmark_ssl/results/probes/knn/cluster/loco/summary.csv",
+    "docs/agent-state/specs/0046-meeting-22-10-remarks/artifacts/knn_probe_summary.csv"
+  ],
+  "metric": "top1_accuracy",
+  "probe": "mlp",
+  "protocol_k": 19,
+  "chance_level": 0.05263157894736842,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "aggregation": "mean and sample standard deviation (ddof=1) across seeds of each seed's mean over 10 frame-CV folds or 6 LOCO held-out conditions",
+  "feature_order": [
+    "hu_20d",
+    "regionprops_13d",
+    "cnn_frozen",
+    "posenc",
+    "regionprops_7d",
+    "dino",
+    "cnn_ntxent"
+  ],
+  "values": {
+    "frame_cv": {
+      "hu_20d": {
+        "mean": 0.8174034614892033,
+        "std": 0.00038260945844082866,
+        "n_seeds": 3
+      },
+      "regionprops_13d": {
+        "mean": 0.8172816849194448,
+        "std": 0.0009632278682248133,
+        "n_seeds": 3
+      },
+      "cnn_frozen": {
+        "mean": 0.8016432058401913,
+        "std": 0.004958078340928677,
+        "n_seeds": 3
+      },
+      "posenc": {
+        "mean": 0.8011707099663189,
+        "std": 0.002019800119221238,
+        "n_seeds": 3
+      },
+      "regionprops_7d": {
+        "mean": 0.7867058744119667,
+        "std": 0.003885782155674555,
+        "n_seeds": 3
+      },
+      "dino": {
+        "mean": 0.623891486983022,
+        "std": 0.006401891157737596,
+        "n_seeds": 3
+      },
+      "cnn_ntxent": {
+        "mean": 0.4470483500991918,
+        "std": 0.005599286837831914,
+        "n_seeds": 3
+      }
+    },
+    "loco_overall": {
+      "hu_20d": {
+        "mean": 0.7613167874156782,
+        "std": 0.0018336324904209636,
+        "n_seeds": 3
+      },
+      "regionprops_13d": {
+        "mean": 0.7633479051340193,
+        "std": 0.0013098168986063288,
+        "n_seeds": 3
+      },
+      "cnn_frozen": {
+        "mean": 0.780674363450966,
+        "std": 0.006659720743975597,
+        "n_seeds": 3
+      },
+      "posenc": {
+        "mean": 0.7705552449482798,
+        "std": 0.001693306748310702,
+        "n_seeds": 3
+      },
+      "regionprops_7d": {
+        "mean": 0.731959445319878,
+        "std": 0.0008864609433832731,
+        "n_seeds": 3
+      },
+      "dino": {
+        "mean": 0.5944497878652966,
+        "std": 0.0016379304490407626,
+        "n_seeds": 3
+      },
+      "cnn_ntxent": {
+        "mean": 0.43551354247312424,
+        "std": 0.001361783765342293,
+        "n_seeds": 3
+      }
+    }
+  },
+  "note": "Seven MLP feature rows are plotted; sam21 is unavailable because the optional sam2 package and checkpoint are missing."
+}

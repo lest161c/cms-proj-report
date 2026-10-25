@@ -100,7 +100,7 @@ We pretrained a lightweight convolutional encoder with the NT-Xent contrastive o
 Feature injection, training, and evaluation follow the reference protocol~\cite{achard2025thesis}. The features are embedded by a projection head and concatenated with the positional encodings and shallow features during token construction (\cref{sec:injection}). For the Bacteria (vanvliet) dataset we use $320\times320$ crops, batch size $55$, and a temporal cutoff of $1$ frame; for DeepCell we use $256\times256$ crops, batch size $128$, a temporal cutoff of $2$ frames, and a spatial position cutoff of $96$ pixels. Both use a four-frame window, $d_{\mathrm{model}} = 256$, dropout $0.05$, learning rate $10^{-4}$, $1{,}000$ epochs with $5$ warm-up epochs, $32{,}000$ samples per epoch, and a maximum of $2{,}048$ tokens, with feature augmentation (rotated views) and feature disambiguation enabled. Each dataset is trained over three seeds. Tracking metrics are computed with the traccuracy pipeline (v0.3.0).
 
 \subsection{Edge-Probing Protocol}
-\label{sec:probe_protocol}
+\label{sec:probe_protocol_legacy}
 
 To assess what the frozen encoders actually encode, we trained linear and \ac{MLP} probes for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, the probe predicts whether the pair forms a valid association. Seven feature types were compared (regionprops 7D with and without positional encoding, HOCT-style 2D features with and without positional encoding, DINOv2, and the two CNN encoders) under $10$-fold cross-validation over $29$ frame pairs of the vanvliet dataset, repeated over three probe seeds ($42/43/44$). Probes were trained on a balanced $50$--$50\%$ positive/negative sampler and evaluated on the natural candidate distribution; input features were z-standardized per dataset split, following the HOCT protocol. This analysis calibrates the feature comparison: it establishes which feature information is available to the association machinery independently of end-to-end training (\cref{sec:ssl}, results in \cref{sec:edge_probing}).
 
@@ -254,7 +254,94 @@ wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ &
 \section{Edge Probing: Full Results}
 \label{sec:app_edge_full}
 
-This appendix collects the full edge-probing tables. \cref{tab:app_edge} measures within-experiment separability ($10$-fold frame-held-out, not condition-held-out), a probe ceiling for in-domain association information, and anchors the within-experiment ranking and the parity between positional and learned features quoted in \cref{sec:edge_probing}. \cref{tab:app_edge_loco} is the cross-condition counterpart, breaking the leave-one-condition-out folds behind \cref{tab:edge_condition_split} down per held-out condition and showing that fold difficulty, not noise, drives the cross-condition spread. \cref{tab:app_edge_condition_split} resolves the single-condition split into both probe architectures and both metrics, documenting the linear-probe failure, the class-rate asymmetry behind the F1 caveat, and the end-to-end CNN's seed instability.
+This appendix collects the full probe tables. The K-NN probe in \cref{sec:app_knn_probe} reports top-1, precision, recall, F1, and NLL at $K=19$ with $100\%$ coverage, whereas the legacy binary all-pairs probe below reports balanced accuracy and is retained only as a baseline; the two protocols are not directly comparable. \cref{tab:app_edge} measures within-experiment separability ($10$-fold frame-held-out, not condition-held-out), a probe ceiling for in-domain association information, and anchors the within-experiment ranking and the parity between positional and learned features quoted in \cref{sec:edge_probing}. \cref{tab:app_edge_loco} is the cross-condition counterpart, breaking the leave-one-condition-out folds behind \cref{tab:app_edge_loco} down per held-out condition and showing that fold difficulty, not noise, drives the cross-condition spread. \cref{tab:app_edge_condition_split} resolves the single-condition split into both probe architectures and both metrics, documenting the linear-probe failure, the class-rate asymmetry behind the F1 caveat, and the end-to-end CNN's seed instability.
+
+\subsection{K-Nearest-Neighbour Feature Probe: Full Results}
+\label{sec:app_knn_probe}
+
+The K-NN probe scores each anchor's $K=19$ nearest candidates in the next frame and applies a softmax over the $K$ scores; candidate construction uses coordinates only, and $K=19$ covers the true match for every anchor ($100\%$ coverage). Frame CV is $10$-fold over frame pairs; LOCO overall is the per-seed mean over the six held-out conditions. Values are mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; chance top-1 accuracy is $1/19 \approx 0.053$. Seven feature rows are available because \texttt{sam21} is missing from the run environment.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+\multicolumn{7}{l}{\emph{(a) MLP probe}} \\
+Feature & Protocol & Top-1 & Prec. & Rec. & F1 & NLL \\
+\midrule
+Hu 20D & Frame CV & $0.8174 \pm 0.0004$ & $0.8346 \pm 0.0040$ & $0.8047 \pm 0.0050$ & $0.8186 \pm 0.0024$ & $0.5848 \pm 0.0060$ \\
+ & LOCO & $0.7613 \pm 0.0018$ & $0.7748 \pm 0.0029$ & $0.7470 \pm 0.0065$ & $0.7602 \pm 0.0020$ & $1.5090 \pm 0.1686$ \\
+\addlinespace[1pt]
+Regionprops 13D & Frame CV & $0.8173 \pm 0.0010$ & $0.8293 \pm 0.0024$ & $0.8099 \pm 0.0022$ & $0.8186 \pm 0.0005$ & $0.5949 \pm 0.0014$ \\
+ & LOCO & $0.7633 \pm 0.0013$ & $0.7684 \pm 0.0012$ & $0.7606 \pm 0.0014$ & $0.7641 \pm 0.0011$ & $1.1197 \pm 0.0347$ \\
+\addlinespace[1pt]
+CNN DynaCLR (frozen) & Frame CV & $0.8016 \pm 0.0050$ & $0.8193 \pm 0.0050$ & $0.7932 \pm 0.0076$ & $0.8051 \pm 0.0036$ & $0.6999 \pm 0.0134$ \\
+ & LOCO & $0.7807 \pm 0.0067$ & $0.7986 \pm 0.0056$ & $0.7693 \pm 0.0052$ & $0.7828 \pm 0.0042$ & $0.8536 \pm 0.0511$ \\
+\addlinespace[1pt]
+Position-only & Frame CV & $0.8012 \pm 0.0020$ & $0.7736 \pm 0.0127$ & $0.8119 \pm 0.0009$ & $0.7890 \pm 0.0069$ & $0.7681 \pm 0.0078$ \\
+ & LOCO & $0.7706 \pm 0.0017$ & $0.7051 \pm 0.0149$ & $0.8056 \pm 0.0063$ & $0.7490 \pm 0.0067$ & $0.9014 \pm 0.0051$ \\
+\addlinespace[1pt]
+Regionprops 7D & Frame CV & $0.7867 \pm 0.0039$ & $0.7674 \pm 0.0042$ & $0.8079 \pm 0.0029$ & $0.7863 \pm 0.0012$ & $0.6824 \pm 0.0062$ \\
+ & LOCO & $0.7320 \pm 0.0009$ & $0.7300 \pm 0.0047$ & $0.7322 \pm 0.0065$ & $0.7303 \pm 0.0017$ & $1.2056 \pm 0.0014$ \\
+\addlinespace[1pt]
+DINOv2 (frozen) & Frame CV & $0.6239 \pm 0.0064$ & $0.6189 \pm 0.0071$ & $0.6464 \pm 0.0042$ & $0.6306 \pm 0.0043$ & $1.2055 \pm 0.0114$ \\
+ & LOCO & $0.5944 \pm 0.0016$ & $0.5963 \pm 0.0129$ & $0.6094 \pm 0.0159$ & $0.5998 \pm 0.0039$ & $1.3117 \pm 0.0082$ \\
+\addlinespace[1pt]
+CNN NT-Xent (frozen) & Frame CV & $0.4470 \pm 0.0056$ & $0.4602 \pm 0.0007$ & $0.4416 \pm 0.0052$ & $0.4453 \pm 0.0033$ & $1.9717 \pm 0.0024$ \\
+ & LOCO & $0.4355 \pm 0.0014$ & $0.4498 \pm 0.0140$ & $0.4269 \pm 0.0121$ & $0.4326 \pm 0.0017$ & $2.0716 \pm 0.0152$ \\
+\midrule
+\multicolumn{7}{l}{\emph{(b) Linear probe}} \\
+Feature & Protocol & Top-1 & Prec. & Rec. & F1 & NLL \\
+\midrule
+Hu 20D & Frame CV & $0.0726 \pm 0.0027$ & $0.0747 \pm 0.0017$ & $0.4541 \pm 0.0233$ & $0.1274 \pm 0.0021$ & $2.9091 \pm 0.0331$ \\
+ & LOCO & $0.0743 \pm 0.0036$ & $0.0753 \pm 0.0012$ & $0.4100 \pm 0.0150$ & $0.1264 \pm 0.0016$ & $4.6085 \pm 2.2915$ \\
+\addlinespace[1pt]
+Regionprops 13D & Frame CV & $0.0741 \pm 0.0012$ & $0.0759 \pm 0.0008$ & $0.4204 \pm 0.0167$ & $0.1278 \pm 0.0023$ & $2.8853 \pm 0.0032$ \\
+ & LOCO & $0.0735 \pm 0.0012$ & $0.0763 \pm 0.0008$ & $0.3792 \pm 0.0176$ & $0.1264 \pm 0.0017$ & $2.8864 \pm 0.0010$ \\
+\addlinespace[1pt]
+CNN DynaCLR (frozen) & Frame CV & $0.0688 \pm 0.0002$ & $0.0665 \pm 0.0004$ & $0.5624 \pm 0.0296$ & $0.1181 \pm 0.0002$ & $2.9017 \pm 0.0005$ \\
+ & LOCO & $0.0643 \pm 0.0012$ & $0.0668 \pm 0.0007$ & $0.5838 \pm 0.0193$ & $0.1196 \pm 0.0004$ & $2.9032 \pm 0.0002$ \\
+\addlinespace[1pt]
+Position-only & Frame CV & $0.0268 \pm 0.0007$ & $0.0644 \pm 0.0004$ & $0.7261 \pm 0.0122$ & $0.1183 \pm 0.0009$ & $2.9328 \pm 0.0007$ \\
+ & LOCO & $0.0259 \pm 0.0001$ & $0.0627 \pm 0.0002$ & $0.6869 \pm 0.0055$ & $0.1149 \pm 0.0002$ & $2.9375 \pm 0.0005$ \\
+\addlinespace[1pt]
+Regionprops 7D & Frame CV & $0.0702 \pm 0.0006$ & $0.0720 \pm 0.0008$ & $0.4886 \pm 0.0251$ & $0.1232 \pm 0.0010$ & $2.8893 \pm 0.0029$ \\
+ & LOCO & $0.0731 \pm 0.0008$ & $0.0695 \pm 0.0020$ & $0.5500 \pm 0.0256$ & $0.1216 \pm 0.0032$ & $2.9151 \pm 0.0497$ \\
+\addlinespace[1pt]
+DINOv2 (frozen) & Frame CV & $0.0614 \pm 0.0012$ & $0.0651 \pm 0.0010$ & $0.5856 \pm 0.0064$ & $0.1167 \pm 0.0014$ & $2.9102 \pm 0.0006$ \\
+ & LOCO & $0.0628 \pm 0.0011$ & $0.0664 \pm 0.0014$ & $0.5718 \pm 0.0364$ & $0.1187 \pm 0.0013$ & $2.9061 \pm 0.0006$ \\
+\addlinespace[1pt]
+CNN NT-Xent (frozen) & Frame CV & $0.0572 \pm 0.0028$ & $0.0544 \pm 0.0003$ & $0.8184 \pm 0.0232$ & $0.1019 \pm 0.0005$ & $2.9411 \pm 0.0009$ \\
+ & LOCO & $0.0561 \pm 0.0003$ & $0.0549 \pm 0.0005$ & $0.7607 \pm 0.0077$ & $0.1023 \pm 0.0010$ & $2.9416 \pm 0.0014$ \\
+\bottomrule
+\end{tabular*}
+\caption{K-Nearest-Neighbour feature probe, full per-feature metrics for the MLP (a) and linear (b) probes. Each cell is the mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; each seed's value is its mean over the $10$ frame-CV folds or over the six LOCO held-out conditions (LOCO overall). The probe uses $K=19$ nearest candidates, selected by coordinates only, with $100\%$ coverage for every fold and condition; chance top-1 accuracy is $1/19 \approx 0.053$. Precision, recall, and F1 are candidate-level at the validation-selected F1 threshold; NLL is the mean negative log-likelihood of the true candidate (lower is better). Seven feature rows are shown because the optional SAM~2.1 row (\texttt{sam21}) is unavailable in the run environment. The protocol is defined in \cref{sec:probe_protocol}.}
+\label{tab:app_knn_probe}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+Feature (MLP, LOCO top-1) & \texttt{rpsM} & \texttt{recA} & \texttt{pheA} & \texttt{metA} & \texttt{cib} & \texttt{trpL} & Mean \\
+\midrule
+Hu 20D & $0.8274$ & $0.2860$ & $0.9028$ & $0.8190$ & $0.8681$ & $0.8646$ & $0.7613$ \\
+Regionprops 13D & $0.8208$ & $0.3053$ & $0.9017$ & $0.8137$ & $0.8717$ & $0.8669$ & $0.7633$ \\
+CNN DynaCLR (frozen) & $0.8001$ & $0.4886$ & $0.8553$ & $0.7719$ & $0.9317$ & $0.8365$ & $0.7807$ \\
+Position-only & $0.8289$ & $0.3728$ & $0.9651$ & $0.6108$ & $0.9592$ & $0.8865$ & $0.7706$ \\
+Regionprops 7D & $0.7721$ & $0.2816$ & $0.8759$ & $0.7725$ & $0.8525$ & $0.8371$ & $0.7320$ \\
+DINOv2 (frozen) & $0.6217$ & $0.3219$ & $0.6767$ & $0.5533$ & $0.7872$ & $0.6059$ & $0.5944$ \\
+CNN NT-Xent (frozen) & $0.4137$ & $0.1386$ & $0.5298$ & $0.3980$ & $0.6427$ & $0.4902$ & $0.4355$ \\
+\bottomrule
+\end{tabular*}
+\caption{Leave-one-condition-out top-1 accuracy of the K-NN MLP probe, per held-out condition and mean over conditions. Each entry is the mean over probe seeds $42$, $43$, and $44$; rows follow the frame-CV ranking of \cref{tab:app_knn_probe}. $K=19$ with $100\%$ coverage in every held-out condition, and chance is $1/19 \approx 0.053$. Seven feature rows are shown because \texttt{sam21} is unavailable. \texttt{recA} is the hardest held-out condition for every feature; \texttt{pheA} and \texttt{cib} are the easiest.}
+\label{tab:app_knn_loco}
+\end{table}
+
+\subsection{Legacy Binary All-Pairs Probe (Balanced Accuracy)}
 
 \begin{table}[tbp]
 \centering
@@ -273,7 +360,7 @@ Regionprops 7D & $0.802 \pm 0.028$ & $0.377 \pm 0.003$ \\
 CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \bottomrule
 \end{tabular*}
-\caption{Edge-probing results across feature types (MLP probe; $10$-fold cross-validation over $29$ frame pairs from \texttt{rpsM}; protocol in \cref{sec:probe_protocol}). Entries are the mean $\pm$ standard deviation across the three probe seeds of the per-seed CV means. The frozen CNN is the current DynaCLR-pretrained ScaledCNN; the end-to-end CNN is trained from scratch with the probe. The $0.500 \pm 0.000$ row is a uniform collapse to chance across all three seeds, not stability. The same from-scratch CNN scores $0.579$ under the LOCO held-out protocol and $0.608$ under the condition-split protocol; these values are protocol-specific and not interchangeable. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown). Cross-condition transfer is quantified in \cref{tab:edge_condition_split} (main text) and \cref{tab:app_edge_condition_split} (below).}
+\caption{\textbf{Legacy binary all-pairs probe (balanced accuracy); retained as a baseline and not comparable to the K-NN top-1 tables in \cref{sec:app_knn_probe}.} Edge-probing results across feature types (MLP probe; $10$-fold cross-validation over $29$ frame pairs from \texttt{rpsM}; protocol in \cref{sec:probe_protocol_legacy}). Entries are the mean $\pm$ standard deviation across the three probe seeds of the per-seed CV means. The frozen CNN is the current DynaCLR-pretrained ScaledCNN; the end-to-end CNN is trained from scratch with the probe. The $0.500 \pm 0.000$ row is a uniform collapse to chance across all three seeds, not stability. The same from-scratch CNN scores $0.579$ under the LOCO held-out protocol and $0.608$ under the condition-split protocol; these values are protocol-specific and not interchangeable. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown). Cross-condition transfer is quantified in \cref{tab:app_edge_loco} (main text) and \cref{tab:app_edge_condition_split} (below).}
 \label{tab:app_edge}
 \end{table}
 
@@ -295,7 +382,7 @@ Regionprops 7D & $0.606$ & $0.623$ & $0.602$ & $0.830$ & $0.547$ & $0.632$ & $0.
 CNN end-to-end & $0.778$ & $0.500$ & $0.500$ & $0.563$ & $0.500$ & $0.635$ & $0.5792 \pm 0.1013$ \\
 \bottomrule
 \end{tabular*}
-\caption{Per-condition held-out balanced accuracy of the LOCO edge probing (\cref{tab:edge_condition_split}): each column is the condition left out of probe training; the entry is the pooled held-out balanced accuracy of that fold, averaged over the three probe seeds. The cross-condition spread is part of the result: fold difficulty varies (e.g.\ \texttt{metA} is consistently easiest, \texttt{recA} and \texttt{cib} hardest for most features), and the NT-Xent encoder collapses to chance on the \texttt{rpsM} fold while the DynaCLR encoder stays within $0.74$--$0.90$ everywhere. The end-to-end CNN collapses to chance in three of six folds (seed instability, cf.\ \cref{tab:app_edge_condition_split}). Aggregated from the per-seed JSONs of \texttt{benchmark\_ssl/slurm/run\_loco\_probe.sh}; summary in \texttt{results/probes/condition\_split/loco\_summary.json}.}
+\caption{\textbf{Legacy binary all-pairs probe (balanced accuracy); retained as a baseline and not comparable to the K-NN top-1 tables in \cref{sec:app_knn_probe}.} Per-condition held-out balanced accuracy of the LOCO edge probing (\cref{tab:app_edge_loco}): each column is the condition left out of probe training; the entry is the pooled held-out balanced accuracy of that fold, averaged over the three probe seeds. The cross-condition spread is part of the result: fold difficulty varies (e.g.\ \texttt{metA} is consistently easiest, \texttt{recA} and \texttt{cib} hardest for most features), and the NT-Xent encoder collapses to chance on the \texttt{rpsM} fold while the DynaCLR encoder stays within $0.74$--$0.90$ everywhere. The end-to-end CNN collapses to chance in three of six folds (seed instability, cf.\ \cref{tab:app_edge_condition_split}). Aggregated from the per-seed JSONs of \texttt{benchmark\_ssl/slurm/run\_loco\_probe.sh}; summary in \texttt{results/probes/condition\_split/loco\_summary.json}.}
 \label{tab:app_edge_loco}
 \end{table}
 
@@ -329,7 +416,7 @@ Regionprops 7D & Lin & $0.6711 \pm 0.0141$ & $0.125 \pm 0.011$ & $0.5000 \pm 0.0
 CNN end-to-end & Lin & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ \\
 \bottomrule
 \end{tabular*}
-\caption{Condition-split edge probing, full per-feature results (MLP balanced accuracy for the six leave-one-condition-out folds: \cref{tab:edge_condition_split} in the main text; this table keeps the single-held-out-condition (\texttt{trpL}) two-scope detail with both probes and both metrics). Mean $\pm$ standard deviation across the three probe seeds; the probe never trains on \texttt{trpL} pairs. The linear rows make the scope contrast explicit: out-of-condition, every linear probe sits at chance ($0.49$--$0.52$). The end-to-end CNN row is seed-unstable: two of three seeds collapse to chance ($0.500$); the surviving seed reaches $0.824$ in-sample and $0.919$ held-out. F1 is not comparable across scopes because \texttt{trpL}'s positive candidate rate ($20\%$) exceeds the in-sample rate ($3\%$). Computed by \texttt{benchmark\_ssl/slurm/run\_condition\_split\_probe.sh} plus a \texttt{cnn\_e2e} pass (batch size $64$ for the A500's $4$\,GB); per-seed results in \texttt{results/probes/condition\_split/}.}
+\caption{\textbf{Legacy binary all-pairs probe (balanced accuracy); retained as a baseline and not comparable to the K-NN top-1 tables in \cref{sec:app_knn_probe}.} Condition-split edge probing, full per-feature results (MLP balanced accuracy for the six leave-one-condition-out folds: \cref{tab:app_edge_loco} in the main text; this table keeps the single-held-out-condition (\texttt{trpL}) two-scope detail with both probes and both metrics). Mean $\pm$ standard deviation across the three probe seeds; the probe never trains on \texttt{trpL} pairs. The linear rows make the scope contrast explicit: out-of-condition, every linear probe sits at chance ($0.49$--$0.52$). The end-to-end CNN row is seed-unstable: two of three seeds collapse to chance ($0.500$); the surviving seed reaches $0.824$ in-sample and $0.919$ held-out. F1 is not comparable across scopes because \texttt{trpL}'s positive candidate rate ($20\%$) exceeds the in-sample rate ($3\%$). Computed by \texttt{benchmark\_ssl/slurm/run\_condition\_split\_probe.sh} plus a \texttt{cnn\_e2e} pass (batch size $64$ for the A500's $4$\,GB); per-seed results in \texttt{results/probes/condition\_split/}.}
 \label{tab:app_edge_condition_split}
 \end{table}
 
@@ -337,7 +424,7 @@ CNN end-to-end & Lin & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ & $0.5000 \pm 0.0
 
 \textbf{Why balanced accuracy is high but F1 is modest.} Probes are trained on a balanced $50$--$50\%$ sampler but evaluated on the natural candidate distribution, where only $\sim 1$--$2\%$ of cell pairs are positive in the within-experiment \texttt{rpsM} frame-pair CV ($3\%$ pooled across the five in-sample conditions). Balanced accuracy is insensitive to this imbalance, whereas F1 at the canonical threshold is pulled down by false positives on the negative majority; the balanced-accuracy ceiling is the feature-engineering signal, and the F1 gap reflects class imbalance rather than model weakness. Full per-feature results are in \cref{sec:app_edge_full}.
 
-\textbf{Cross-condition generalization.} The frame-pair CV above measures separability within a single experiment; cross-condition transfer is measured by a \ac{LOCO} probe protocol, mirroring the tracking CV of \cref{sec:eval_cv}: for each of the six conditions, the probe is trained on frame pairs of the other five conditions ($75$ pairs; an internal split used only for early stopping) and evaluated pooled on those in-sample pairs and on the held-out condition ($15$ pairs; the low-quality-flagged experiment excluded). Every feature drops out-of-condition (\cref{tab:edge_condition_split}): the handcrafted variants and DINOv2 lose $0.16$--$0.22$ balanced accuracy, so a substantial part of their in-sample ceilings is condition-specific. The two learned encoders transfer best, and the DynaCLR-trained ScaledCNN, the feature-injection encoder of \cref{sec:injection}, is the strongest held-out feature of all ($0.809$) with the tightest cross-condition spread ($\pm 0.045$; every fold $\geq 0.74$); the NT-Xent encoder is weakest ($0.647$, collapsing to chance on the \texttt{rpsM} fold). DINOv2's in-sample strength does not transfer ($0.695$, below the Fourier-carrying handcrafted variants). Held-out difficulty varies by condition, and \texttt{trpL}'s positive candidate rate ($20\%$ versus $3\%$ in-sample) inflates held-out F1 independently of feature quality; balanced accuracy is therefore the comparable metric, and F1 is omitted from the table.
+\textbf{Cross-condition generalization.} The frame-pair CV above measures separability within a single experiment; cross-condition transfer is measured by a \ac{LOCO} probe protocol, mirroring the tracking CV of \cref{sec:eval_cv}: for each of the six conditions, the probe is trained on frame pairs of the other five conditions ($75$ pairs; an internal split used only for early stopping) and evaluated pooled on those in-sample pairs and on the held-out condition ($15$ pairs; the low-quality-flagged experiment excluded). Every feature drops out-of-condition (\cref{tab:app_edge_loco}): the handcrafted variants and DINOv2 lose $0.16$--$0.22$ balanced accuracy, so a substantial part of their in-sample ceilings is condition-specific. The two learned encoders transfer best, and the DynaCLR-trained ScaledCNN, the feature-injection encoder of \cref{sec:injection}, is the strongest held-out feature of all ($0.809$) with the tightest cross-condition spread ($\pm 0.045$; every fold $\geq 0.74$); the NT-Xent encoder is weakest ($0.647$, collapsing to chance on the \texttt{rpsM} fold). DINOv2's in-sample strength does not transfer ($0.695$, below the Fourier-carrying handcrafted variants). Held-out difficulty varies by condition, and \texttt{trpL}'s positive candidate rate ($20\%$ versus $3\%$ in-sample) inflates held-out F1 independently of feature quality; balanced accuracy is therefore the comparable metric, and F1 is omitted from the table.
 
 % [SPEC 0034 T2] Removed appendix sections "SSL Pretraining Convergence"
 % (sec:app_ssl_convergence, fig:app_ssl_convergence / 17_ssl_convergence.pdf)
