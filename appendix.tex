@@ -259,7 +259,7 @@ This appendix collects the full probe tables. The K-NN probe in \cref{sec:app_kn
 \subsection{K-Nearest-Neighbour Feature Probe: Full Results}
 \label{sec:app_knn_probe}
 
-The K-NN probe scores each anchor's $K=19$ nearest candidates in the next frame and applies a softmax over the $K$ scores; candidate construction uses coordinates only, and $K=19$ covers the true match for every anchor ($100\%$ coverage). Frame CV is $10$-fold over frame pairs; LOCO overall is the per-seed mean over the six held-out conditions. Values are mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; chance top-1 accuracy is $1/19 \approx 0.053$. Seven feature rows are available because \texttt{sam21} is missing from the run environment.
+The K-NN probe scores each anchor's $K=19$ nearest candidates in the next frame and applies a softmax over the $K$ scores; candidate construction uses coordinates only, and $K=19$ covers the true match for every anchor ($100\%$ coverage). Frame CV is $10$-fold over frame pairs; LOCO overall is the per-seed mean over the six held-out conditions. Values are mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; chance top-1 accuracy is $1/19 \approx 0.053$. Eight feature rows are available.
 
 \begin{table}[tbp]
 \centering
@@ -285,6 +285,9 @@ Position-only & Frame CV & $0.8012 \pm 0.0020$ & $0.7736 \pm 0.0127$ & $0.8119 \
 Regionprops 7D & Frame CV & $0.7867 \pm 0.0039$ & $0.7674 \pm 0.0042$ & $0.8079 \pm 0.0029$ & $0.7863 \pm 0.0012$ & $0.6824 \pm 0.0062$ \\
  & LOCO & $0.7320 \pm 0.0009$ & $0.7300 \pm 0.0047$ & $0.7322 \pm 0.0065$ & $0.7303 \pm 0.0017$ & $1.2056 \pm 0.0014$ \\
 \addlinespace[1pt]
+SAM2.1-Hiera-B+ (frozen) & Frame CV & $0.7062 \pm 0.0028$ & $0.6816 \pm 0.0074$ & $0.7219 \pm 0.0083$ & $0.6986 \pm 0.0008$ & $0.9418 \pm 0.0029$ \\
+ & LOCO & $0.6767 \pm 0.0041$ & $0.6533 \pm 0.0105$ & $0.6958 \pm 0.0068$ & $0.6725 \pm 0.0026$ & $1.0337 \pm 0.0050$ \\
+\addlinespace[1pt]
 DINOv2 (frozen) & Frame CV & $0.6239 \pm 0.0064$ & $0.6189 \pm 0.0071$ & $0.6464 \pm 0.0042$ & $0.6306 \pm 0.0043$ & $1.2055 \pm 0.0114$ \\
  & LOCO & $0.5944 \pm 0.0016$ & $0.5963 \pm 0.0129$ & $0.6094 \pm 0.0159$ & $0.5998 \pm 0.0039$ & $1.3117 \pm 0.0082$ \\
 \addlinespace[1pt]
@@ -309,6 +312,9 @@ Position-only & Frame CV & $0.0268 \pm 0.0007$ & $0.0644 \pm 0.0004$ & $0.7261 \
 Regionprops 7D & Frame CV & $0.0702 \pm 0.0006$ & $0.0720 \pm 0.0008$ & $0.4886 \pm 0.0251$ & $0.1232 \pm 0.0010$ & $2.8893 \pm 0.0029$ \\
  & LOCO & $0.0731 \pm 0.0008$ & $0.0695 \pm 0.0020$ & $0.5500 \pm 0.0256$ & $0.1216 \pm 0.0032$ & $2.9151 \pm 0.0497$ \\
 \addlinespace[1pt]
+SAM2.1-Hiera-B+ (frozen) & Frame CV & $0.0634 \pm 0.0017$ & $0.0647 \pm 0.0008$ & $0.6524 \pm 0.0467$ & $0.1172 \pm 0.0006$ & $2.9038 \pm 0.0002$ \\
+ & LOCO & $0.0628 \pm 0.0015$ & $0.0660 \pm 0.0004$ & $0.6246 \pm 0.0280$ & $0.1191 \pm 0.0003$ & $2.8983 \pm 0.0002$ \\
+\addlinespace[1pt]
 DINOv2 (frozen) & Frame CV & $0.0614 \pm 0.0012$ & $0.0651 \pm 0.0010$ & $0.5856 \pm 0.0064$ & $0.1167 \pm 0.0014$ & $2.9102 \pm 0.0006$ \\
  & LOCO & $0.0628 \pm 0.0011$ & $0.0664 \pm 0.0014$ & $0.5718 \pm 0.0364$ & $0.1187 \pm 0.0013$ & $2.9061 \pm 0.0006$ \\
 \addlinespace[1pt]
@@ -316,7 +322,7 @@ CNN NT-Xent (frozen) & Frame CV & $0.0572 \pm 0.0028$ & $0.0544 \pm 0.0003$ & $0
  & LOCO & $0.0561 \pm 0.0003$ & $0.0549 \pm 0.0005$ & $0.7607 \pm 0.0077$ & $0.1023 \pm 0.0010$ & $2.9416 \pm 0.0014$ \\
 \bottomrule
 \end{tabular*}
-\caption{K-Nearest-Neighbour feature probe, full per-feature metrics for the MLP (a) and linear (b) probes. Each cell is the mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; each seed's value is its mean over the $10$ frame-CV folds or over the six LOCO held-out conditions (LOCO overall). The probe uses $K=19$ nearest candidates, selected by coordinates only, with $100\%$ coverage for every fold and condition; chance top-1 accuracy is $1/19 \approx 0.053$. Precision, recall, and F1 are candidate-level at the validation-selected F1 threshold; NLL is the mean negative log-likelihood of the true candidate (lower is better). Seven feature rows are shown because the optional SAM~2.1 row (\texttt{sam21}) is unavailable in the run environment. The protocol is defined in \cref{sec:probe_protocol}.}
+\caption{K-Nearest-Neighbour feature probe, full per-feature metrics for the MLP (a) and linear (b) probes. Each cell is the mean $\pm$ sample standard deviation across probe seeds $42$, $43$, and $44$; each seed's value is its mean over the $10$ frame-CV folds or over the six LOCO held-out conditions (LOCO overall). The probe uses $K=19$ nearest candidates, selected by coordinates only, with $100\%$ coverage for every fold and condition; chance top-1 accuracy is $1/19 \approx 0.053$. Precision, recall, and F1 are candidate-level at the validation-selected F1 threshold; NLL is the mean negative log-likelihood of the true candidate (lower is better). Eight feature rows are shown. The protocol is defined in \cref{sec:probe_protocol}.}
 \label{tab:app_knn_probe}
 \end{table}
 
@@ -333,11 +339,12 @@ Regionprops 13D & $0.8208$ & $0.3053$ & $0.9017$ & $0.8137$ & $0.8717$ & $0.8669
 CNN DynaCLR (frozen) & $0.8001$ & $0.4886$ & $0.8553$ & $0.7719$ & $0.9317$ & $0.8365$ & $0.7807$ \\
 Position-only & $0.8289$ & $0.3728$ & $0.9651$ & $0.6108$ & $0.9592$ & $0.8865$ & $0.7706$ \\
 Regionprops 7D & $0.7721$ & $0.2816$ & $0.8759$ & $0.7725$ & $0.8525$ & $0.8371$ & $0.7320$ \\
+SAM2.1-Hiera-B+ (frozen) & $0.7013$ & $0.5096$ & $0.7512$ & $0.6052$ & $0.7938$ & $0.6989$ & $0.6767$ \\
 DINOv2 (frozen) & $0.6217$ & $0.3219$ & $0.6767$ & $0.5533$ & $0.7872$ & $0.6059$ & $0.5944$ \\
 CNN NT-Xent (frozen) & $0.4137$ & $0.1386$ & $0.5298$ & $0.3980$ & $0.6427$ & $0.4902$ & $0.4355$ \\
 \bottomrule
 \end{tabular*}
-\caption{Leave-one-condition-out top-1 accuracy of the K-NN MLP probe, per held-out condition and mean over conditions. Each entry is the mean over probe seeds $42$, $43$, and $44$; rows follow the frame-CV ranking of \cref{tab:app_knn_probe}. $K=19$ with $100\%$ coverage in every held-out condition, and chance is $1/19 \approx 0.053$. Seven feature rows are shown because \texttt{sam21} is unavailable. \texttt{recA} is the hardest held-out condition for every feature; \texttt{pheA} and \texttt{cib} are the easiest.}
+\caption{Leave-one-condition-out top-1 accuracy of the K-NN MLP probe, per held-out condition and mean over conditions. Each entry is the mean over probe seeds $42$, $43$, and $44$; rows follow the frame-CV ranking of \cref{tab:app_knn_probe}. $K=19$ with $100\%$ coverage in every held-out condition, and chance is $1/19 \approx 0.053$. Eight feature rows are shown. \texttt{recA} is the hardest held-out condition for every feature; \texttt{pheA} and \texttt{cib} are the easiest.}
 \label{tab:app_knn_loco}
 \end{table}
 
