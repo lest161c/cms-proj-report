@@ -1,7 +1,7 @@
 \section{Dataset Statistics}
 \label{sec:app_dataset_stats}
 
-The per-sample number of cells $N$ is the sequence length the attention mechanism has to process and therefore determines the relevant computational regime of the model. \cref{tab:app_dataset_stats} provides the full statistics underlying the summary in \cref{sec:dataset_stats} of the main text.
+\cref{tab:app_dataset_stats} provides the full statistics underlying the summary in \cref{sec:dataset_stats} of the main text.
 
 \begin{table}[tbp]
 \centering
@@ -47,13 +47,9 @@ Cell instances & $75{,}828$ & $49{,}078$ \\
 \quad objects per window & $161.6$ & -- \\
 \bottomrule
 \end{tabular*}
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments (window $= 4$, no spatial crop applied during their training or evaluation); the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}: Bacteria $320\times320$, DeepCell $256\times256$). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}: windows ($1{,}171$) counts the stride-1 four-frame windows of that 24-sequence train+val split; pooled windows ($1{,}187$) is the same pool plus \texttt{recA/151028-01} (16 windows), the scope over which the pooled-objects total ($191{,}808$) is computed.}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments; the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}: windows ($1{,}171$) counts the stride-1 four-frame windows of that 24-sequence train+val split; pooled windows ($1{,}187$) is the same pool plus \texttt{recA/151028-01} (16 windows), the scope over which the pooled-objects total ($191{,}808$) is computed.}
 \label{tab:app_dataset_stats}
 \end{table}
-
-\noindent The DeepCell statistics were recomputed from the TRA label masks of the $12$-sequence test split (identical copies exist at \texttt{data/deepcell/test} and on the cluster); cell instances are counted as distinct nonzero GT labels per frame (\texttt{results/dataset\_stats/\allowbreak deepcell\_test\_instances.json}). The $12$-video test split corresponds to the official DynamicNuclearNet tracking test split~\cite{achard2025thesis}; the train/val copies in the working tree are subsets of the official splits and are not used for evaluation. The DeepCell column replaced earlier values ($1{,}985$ frames) that could not be reproduced from any dataset copy.
-
-The two scopes differ in kind. The training-conditions scope is in-sample by construction, which is the correct basis for architecture selection because every variant sees the same data; the \texttt{trpL} scope is genuinely held out. The two are not directly comparable: AOGM is an absolute error count that scales with condition size, and the in-sample pool is dominated by the difficult \texttt{recA} condition (TRA $0.935$), whereas \texttt{trpL} is intrinsically easy. The like-for-like comparison is therefore the \texttt{trpL} pair in \cref{tab:knn_sweep_multi}, where held-out is worse than trained for every configuration. The near-zero standard deviations of the high-accuracy rows are a property of the deterministic evaluation, not a frozen pipeline: the greedy linker applies fixed rules, so each trained model yields one discrete decision set, and seeds differ only where two models make different decisions. The in-sample dense, $K{=}8$, and $K{=}16$ rows and the in-training dense, $K{=}4$, and $K{=}16$ rows round to $\pm 0.0000$ at four decimals; the remaining in-sample rows and the held-out columns retain measurable TRA spread (up to $7\times10^{-4}$ in-sample at $K{=}2$), while the integer AOGM counts vary as $\pm 0.3$--$10$. Byte-identical metrics across seeds and configurations (exact $\pm 0.000$) occurred only in the previous protocol, where all models had trained on \texttt{trpL} and made identical decisions there; they disappear under the held-out protocol. A weight-space comparison of the earlier checkpoints supports this reading: the byte-identical pairs are mutually near-orthogonal (mean cosine $\approx 0.003$), so the identical metrics reflect a shared decision set, not duplicated models. The cross-dataset evaluation on DeepCell (\cref{sec:deepcell}) provides the out-of-sample check in the strongest available form: the three-seed K-sweep checkpoints of the corrected protocol transfer to a fully unseen dataset within seed variance of the dense baseline, so no variant exhibits overfitting that the in-sample comparison would have missed.
 
 \section{Model and Training Configuration}
 \label{sec:app_impl_config}
@@ -82,18 +78,17 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
 \bottomrule
 \end{tabular}
 }%
-\caption{Model and training configuration shared by all runs (historical single-seed values; seed $42$ only). The multi-seed $K$-sweep extends this to seven configurations (the dense baseline and $K \in \{2, 4, 8, 16, 32, 64\}$) and the three seeds $42$, $43$, $44$ (\cref{tab:knn_sweep_multi}).}
+\caption{Model and training configuration for the K-sweep and cutoff-ablation runs (seed $42$ values); the learned-feature injection protocol uses the reference configuration in \cref{sec:injection_protocol}. The multi-seed $K$-sweep extends this to seven configurations and the three seeds $42$, $43$, $44$ (\cref{tab:knn_sweep_multi}).}
 \label{tab:app_impl_config}
 \end{table}
 
 \label{sec:training_config}
 
-The transformer model follows the standard Trackastra configuration (\cref{tab:app_impl_config} lists the complete hyperparameters). We use the default posenc+7D input features as in Trackastra (the $7$-dimensional regionprops vector concatenated with learned positional encodings). We construct the \ac{KNN} neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{2, 4, 8, 16, 32, 64\}$ plus the dense baseline (no KNN restriction). The $K$-sweep models use $d_{\text{model}} = 320$, $L = 6$ encoder and decoder layers, window $4$, dropout $0.05$, max tokens $2048$, $32{,}000$ train samples per epoch, and a $500$-epoch cap, identical across runs except for \texttt{knn\_neighbors} and the seed; we did not perform a substantial hyperparameter analysis, as the parameters were taken from the Trackastra defaults.
+The transformer model follows the standard Trackastra configuration (\cref{tab:app_impl_config}). We use the default posenc+7D input features as in Trackastra. We construct the \ac{KNN} neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{2, 4, 8, 16, 32, 64\}$ plus the dense baseline. The $K$-sweep models are identical across runs except for \texttt{knn\_neighbors} and the seed; we did not perform a substantial hyperparameter analysis.
 
-For the K-sweep, training consumed every experiment with TRA ground truth from five vanvliet condition directories~\cite{vanvliet2018} (rpsM, recA, pheA, metA, cib; $26$ valid experiments), from which $32{,}000$ training samples are drawn per epoch; the \texttt{trpL} directory ($6$ experiments) is held out of training. For evaluation, we used the traccuracy pipeline (v0.4.3) with a greedy linker on all $32$ experiments. The training-conditions scope is in-sample by construction and is therefore a fair basis for comparing the $K$-sweep configurations against each other under identical conditions, but not a held-out accuracy claim; the \texttt{trpL} scope is genuinely held out. The low-quality-flagged experiment \texttt{150303-08\_BAD} is excluded from every K-sweep evaluation scope.
+For the K-sweep, training consumed every experiment with TRA ground truth from five vanvliet condition directories~\cite{vanvliet2018} (rpsM, recA, pheA, metA, cib; $26$ valid experiments), from which $32{,}000$ training samples are drawn per epoch; the \texttt{trpL} directory ($6$ experiments) is held out of training. For evaluation, we used the traccuracy pipeline (v0.4.3) with a greedy linker on all $32$ experiments. The low-quality-flagged experiment \texttt{150303-08\_BAD} is excluded from every K-sweep evaluation scope.
 
-\paragraph{Spatial cutoff ablation protocol.}
-To test whether the spatial cutoff affects tracking accuracy, we trained two configurations under a 6-fold leave-one-condition-out cross-validation on vanvliet, holding out each of the six conditions (rpsM, recA, pheA, metA, cib, trpL) in turn and training on the remaining five. The compared configurations are the masked baseline (\texttt{knn\_neighbors}$=-1$; CachedDistAttention with spatial cutoff mask; on the H100 stack masked SDPA dispatches to the fused cuDNN flash kernel, still materializing the $N \times N$ mask/score workspace) and DenseFlash (\texttt{knn\_neighbors}$=-2$; no spatial cutoff mask; the unmasked flash path, probe label \texttt{flash}). Both use identical hyperparameters: window$=4$, dropout$=0.05$, $d_{\text{model}}=320$, 6 encoder + 6 decoder layers, $100$ epochs, seed$=42$. The traccuracy version for this ablation cannot be established from its artifacts and is therefore not asserted. An earlier version of this ablation was withdrawn: its DenseFlash arm passed an unknown \texttt{knn\_neighbors}$=-2$ sentinel that had no dispatch branch and was silently routed to the dense masked class (CachedDistAttention), so the two ``arms'' instantiated the same architecture. A loud guard that aborts when \texttt{knn\_neighbors}$=-2$ does not map to DenseFlashAttention, together with the native DenseFlashAttention install, now prevents that silent fallback, so the valid re-run genuinely compares DenseFlash with CachedDistAttention.
+The spatial cutoff ablation uses the same hyperparameters for both compared configurations: a four-frame window, dropout $0.05$, $d_{\text{model}}=320$, six encoder and six decoder layers, and $100$ epochs.
 
 \subsection{Feature Encoder Pretraining Protocol}
 
@@ -108,6 +103,63 @@ Feature injection, training, and evaluation follow the reference protocol~\cite{
 \label{sec:probe_protocol}
 
 To assess what the frozen encoders actually encode, we trained linear and \ac{MLP} probes for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, the probe predicts whether the pair forms a valid association. Seven feature types were compared (regionprops 7D with and without positional encoding, HOCT-style 2D features with and without positional encoding, DINOv2, and the two CNN encoders) under $10$-fold cross-validation over $29$ frame pairs of the vanvliet dataset, repeated over three probe seeds ($42/43/44$). Probes were trained on a balanced $50$--$50\%$ positive/negative sampler and evaluated on the natural candidate distribution; input features were z-standardized per dataset split, following the HOCT protocol. This analysis calibrates the feature comparison: it establishes which feature information is available to the association machinery independently of end-to-end training (\cref{sec:ssl}, results in \cref{sec:edge_probing}).
+
+\clearpage
+\section{Attention Benchmark: Full Configuration Detail}
+\label{sec:app_speed_detail}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
+    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention (dashed line at ratio $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, with the CachedDistAttention reference (dashed): all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N{\cdot}K$, while CachedDistAttention is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses CachedDistAttention by $N{=}8192$ (larger $K$ later). Curves that coincide are omitted and stated instead: the alternate SparseGather backends stay within $43\%$ of SparseGather (from $27\%$ faster to $43\%$ slower), SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
+    \label{fig:app_speed_detail}
+\end{figure}
+
+\cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against CachedDistAttention (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). DenseFlash runs $1.75$--$14.4\times$ faster than CachedDistAttention across the measured range, and FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory. At $N{=}8192$ the SparseGather context-size sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. Per-$N$/per-$K$ values for the omitted curves are tabulated in the source artifact only: \texttt{benchmark\_attn/results/\allowbreak full\_bench\_v2\_h100\_cache\_on.csv} records the alternate-backend and relative-position rows (methods \texttt{gather\_fused}, \texttt{gather\_matmul}, \texttt{knn\_relpos}; backends \texttt{flash} and \texttt{matmul\_cublas}), while the dedicated sparse-softmax variant's forward and backward times are recorded in \texttt{benchmark\_attn/results/\allowbreak sparse\_backward\_results\_v2.csv} and reported with the backward benchmark (\cref{sec:eval_speed}).
+
+\begin{table}[tbp]
+\centering
+\caption{Naming map for the compared architectures (one display name per
+concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
+CachedDistAttention, and $>0$ for the KNN-restricted variants).
+\texttt{DenseMasked} = \texttt{CachedDistAttention} =
+\texttt{RelativePositionalAttention} with the distance cache on; the
+per-layer-distance Trackastra baseline is approximated by
+\texttt{dense\_masked} with the distance cache off, which recomputes distances
+on every call (the original class is not separately timed in the verified grid).
+Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
+CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
+\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
+backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
+fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
+non-exclusive probe match: on this stack it can also match the cuDNN fused
+kernel, so it denotes the unmasked flash path rather than proof of native
+FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
+(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
+forward.}
+\label{tab:attn_names}
+{\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Display name} & \textbf{Benchmark key(s) and \texttt{knn\_neighbors}} & \textbf{Dispatch (H100)} \\
+\midrule
+RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN flash \\
+CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN flash \\
+DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
+SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
+SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+Token reordering is evaluated with the attention benchmark in \cref{sec:eval_speed}.
+
+The external MiniMax block-sparse kernel is measured but stays off the practical frontier at every $N$ ($0.55$\,ms and $48$\,MB at $N{=}256$; $293$\,ms and $44$\,GB at $N{=}8192$), so it remains a reference configuration rather than a candidate architecture.
+
+The backward pass completes the isolated picture. The consolidated backward benchmark measures forward, backward, and total step time for six configurations: DenseFlash, CachedDistAttention, SparseMask, SparseGather (Gather-KNN), a dedicated SparseSoftmaxAttention variant that computes softmax over only the $K$ gathered neighbours, and FlexAttention. At $N = 8192$ ($K = 16$) the sparse configurations keep backward flash-class: SparseSoftmaxAttention reaches $1.70$\,ms and SparseMask $1.69$\,ms, about $1.8\times$ the DenseFlash backward ($0.94$\,ms), so the concern that autograd through a masked or gathered attention necessarily costs $O(N^2)$ did not materialize on this stack. Because SparseSoftmaxAttention computes softmax over only the $K$ gathered neighbours, its backward is structurally $O(N \cdot K)$ rather than $O(N^2)$; across the six measured sequence lengths at fixed $K{=}16$ the measured backward stays near $1.0$\,ms from $N{=}128$ ($0.99$\,ms) to $N{=}2048$ ($1.03$\,ms) before rising to $1.70$\,ms at $N{=}8192$, consistent with the neighbour-count scaling rather than a quadratic blow-up at the measured sizes. The heaviest sparse backward is SparseGather's at $2.55$\,ms, ahead of FlexAttention's $2.38$\,ms, so FlexAttention's forward advantage partially erodes under training-scale gradients. The quadratic cost on this stack lives in the forward pass of CachedDistAttention ($5.82$\,ms forward versus $1.68$\,ms backward).
+
+Two of the accounted components sit outside the attention kernel and are quoted here for completeness. The block-wise parental-softmax normalization of \cref{sec:trackastra} is computed in vectorized form, replacing a per-block loop over the $N \times N$ association matrix with a single block-wise reduction. This yields a $1.47\times$ operator speedup on the reduction-arithmetic sub-step only. The whole chain is synchronization-bound; no norm-only end-to-end speedup is measured. An identity ablation sharpens this picture: replacing the chain with a pass-through (profiler-free, identical configuration) cuts batch-compute time from $202.5$ to $124.2$\,s per epoch, so the normalization chain is the largest single component of the training step at $38.7\,\%$ of the step wall. Its cost is host-side, not arithmetic. The per-element Python loop over the batch forces $240$ device synchronizations per step (block-boundary scalars read back from the GPU), and the chain's GPU kernels account for only $1.6$--$2.1\,\%$ of the step wall. The production whole-chain speedup is therefore $k \approx 1.00$: both the serial and vectorized implementations perform the same $240$ device synchronizations per step, and only the arithmetic between them changes. This is also why the production end-to-end gain is not resolvable: the vectorization accelerates the reduction arithmetic between the synchronizations, which both norm implementations perform; the remaining optimization candidate is a synchronization-free batched normalization, not fused arithmetic. The fast-regionprops implementation reports a $10$--$80\times$ operator speedup over scikit-image~\cite{weigert2025fastregionprops}; in the profiled \texttt{wrfeat} configuration the region properties are a one-time dataset-construction cost, precomputed before training starts, so they do not recur in the per-epoch loader and the measured data wait of $0.5\,\%$ carries none of them. A faster extractor therefore changes dataset setup and inference latency, not the epoch wall clock, and the $1.00$ prediction is structural (no recurring epoch share) rather than an inference from the worker slack.
 
 \clearpage
 \section{Spatial Cutoff Ablation: Per-Fold Results}
@@ -155,11 +207,9 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+51.2$ AOGM, $-0.0023$ TRA; range $[+11.9,+129.2]$ AOGM, $[-0.0095,-0.0004]$ TRA}} \\
 \bottomrule
 \end{tabular*}
-\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at \textbf{two seeds} --- seed $42$ (local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and the independent seed-$43$ replicate (copies under \texttt{results/cv\_rerun/s43/}; see the seed-$43$ replicate record). They \textbf{supersede a previously published version of this table}, whose DenseFlash arm predated the unmasked DenseFlashAttention implementation, so its \texttt{knn\_neighbors=-2} selector fell back to CachedDistAttention and the two ``arms'' were the same architecture. DenseFlash is worse on \textbf{12/12 fold-level signs} (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative; all six folds at each seed), but the penalty's magnitude is \emph{seed-dependent} (paired mean $+45.5$ AOGM at seed $42$, $+56.8$ at seed $43$) and only two seeds exist; the result is reported \emph{descriptively}, with no inferential test. The relative AOGM penalty (paired difference over the masked arm) has pooled median $+41\%$ across the twelve fold-seed cells ($+31\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its tiny $4$--$7$ AOGM denominator inflates the ratio to $+693\%$ (seed $42$) and $+1212\%$ (seed $43$). The $\pm$ in the seed-$42$ mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
+\caption{6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at \textbf{two seeds}: seed $42$ (local \texttt{summary.json} copies under \texttt{results/cv\_rerun/}) and the independent seed-$43$ replicate (copies under \texttt{results/cv\_rerun/s43/}; see the seed-$43$ replicate record). Removing the cutoff worsened tracking accuracy in all 12 fold--seed comparisons (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative; all six folds at each seed), but the penalty's magnitude is \emph{seed-dependent} (paired mean $+45.5$ AOGM at seed $42$, $+56.8$ at seed $43$) and only two seeds exist. The relative AOGM penalty (paired difference over the masked arm) has pooled median $+41\%$ across the twelve fold-seed cells ($+31\%$ excluding \texttt{cib}); \texttt{cib} is quoted separately because its tiny $4$--$7$ AOGM denominator inflates the ratio to $+693\%$ (seed $42$) and $+1212\%$ (seed $43$). The $\pm$ in the seed-$42$ mean row is the across-condition spread of the held-out folds (AOGM std ${\approx}288$), not measurement noise.}
 \label{tab:cv_results}
 \end{table}
-
-\noindent\textit{Provenance note (forensics).} The withdrawn version of this table was a same-architecture null: its \texttt{knn\_neighbors}$=-2$ selector had no dispatch branch and was silently routed to the dense masked class (CachedDistAttention), so both ``arms'' instantiated the same class. That fallback is demonstrated by direct execution at the pre-array code state; that the 2026-08-18 run executed that code is inferred, the old workspace being unrecoverable. The loud arm-identity guard and the native DenseFlashAttention install (installer \texttt{benchmark\_training/\allowbreak scripts/slurm/\allowbreak install\_dense\_flash.py}; root commit \texttt{2f30075}) now prevent the silent fallback (2026-10-17 CV-ablation labbook entry).
 
 \section{Spatial Cutoff: Masked-Fraction Statistic}
 \label{sec:app_masked_fraction}
@@ -169,14 +219,41 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). \emph{(a)} Histogram of the frame-level value over the $1{,}571$ frames with at least two cells; the dashed line marks the pair-weighted overall mean of $42.7\%$. \emph{(b)} The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The isolated bin at $1.0$ is exactly the $213$ two-cell frames whose cells lie mutually beyond the cutoff; they contain $0.6\%$ of all cells and contribute negligibly to the mean. This is a same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a) Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells: each frame is weighted by its number of directed cell pairs, the same weighting as the overall mean; the dashed line marks $42.7\%$. (b) The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The $213$ two-cell frames at $1.0$ contain $0.6\%$ of all cells and contribute negligibly to the pair-weighted distribution ($0.004\%$ of pairs); unweighted, they are $13.6\%$ of frames. This is a same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
+
+\clearpage
+\section{Coordinate Solvability of the Proposed Association Pretext}
+\label{sec:app_pretext}
+
+\begin{table}[H]
+\centering
+\small
+% tabular* with \extracolsep fill: full \textwidth instead of 94% natural width.
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Distortion & Registration (ICP) & Warp-family solver & Oracle (true warp) & Random \\
+\midrule
+identity & $1.000$ & $1.000$ & $1.000$ & $0.028$ \\
+translation & $1.000$ & $1.000$ & $1.000$ & $0.026$ \\
+affine ($10^\circ$, scale $0.9$--$1.1$) & $0.964$ & $1.000$ & $1.000$ & $0.027$ \\
+affine ($25^\circ$, scale $0.7$--$1.3$) & $0.686$ & $1.000$ & $1.000$ & $0.029$ \\
+per-cell jitter $\sigma{=}4$ & $0.999$ & -- & $0.999$ & $0.027$ \\
+per-cell jitter $\sigma{=}8$ & $0.956$ & -- & $0.953$ & $0.026$ \\
+\midrule
+\textbf{applied configuration} (affine $10^\circ$ + jitter $4$ + dropout $0.1$) & $\mathbf{0.854}$ & $\mathbf{0.982}$ & $\mathbf{0.999}$ & $0.032$ \\
+wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ & $0.900$ & $0.933$ & $0.031$ \\
+\bottomrule
+\end{tabular*}
+\caption{Fraction of warp-induced identity correspondences recovered from cell coordinates alone, on 92 vanvliet frames from 8 experiments (mean $42.7$ cells per frame; range $20$--$135$; $15$ warp draws per frame; seed $42$). The registration column is a single-start ICP matcher whose initialization fails under large rotations --- under the strong affine only $62\%$ of its runs converge and $37\%$ lock into a wrong local optimum --- so its values are a lower bound, not a solvability limit; the earlier artifact quoted these numbers as the headline. The warp-family column knows the pretext's own warp family (rotation composed with independent $x/y$ scale) and is initialization-free: it recovers every pure-affine configuration exactly and $0.982$/$0.900$ under the applied/wider full configurations, against a random-assignment level of ${\sim}0.03$. The oracle column hands the matcher the true warp and isolates the residual per-cell ambiguity (jitter versus inter-cell spacing): $0.999$ and $0.933$. The warp-family column is empty ($--$) for the jitter-only rows, which apply no global transform. These numbers characterise the supervision signal --- the labels are largely a function of the coordinate inputs the pretext model already receives --- and neither measure what a trained model learns nor devalue the pretext by themselves (\cref{sec:pretext}).}
+\label{tab:app_pretext}
+\end{table}
 
 \section{Edge Probing: Full Results}
 \label{sec:app_edge_full}
 
-This appendix collects the full edge-probing tables. They answer three different questions and are ordered accordingly. \cref{tab:app_edge} measures within-experiment separability: its $10$-fold cross-validation holds out frames, not conditions, of a single experiment, so its numbers are a probe ceiling for the features' in-domain association information; it anchors the within-experiment ranking and the parity between positional and learned features quoted in \cref{sec:edge_probing}. \cref{tab:app_edge_loco} is the cross-condition counterpart: the leave-one-condition-out folds behind \cref{tab:edge_condition_split}, broken down per held-out condition, showing that fold difficulty --- not noise --- drives the cross-condition spread. \cref{tab:app_edge_condition_split} resolves the single-condition split into both probe architectures and both metrics, documenting the linear-probe failure, the class-rate asymmetry behind the F1 caveat, and the end-to-end CNN's seed instability.
+This appendix collects the full edge-probing tables. \cref{tab:app_edge} measures within-experiment separability ($10$-fold frame-held-out, not condition-held-out), a probe ceiling for in-domain association information, and anchors the within-experiment ranking and the parity between positional and learned features quoted in \cref{sec:edge_probing}. \cref{tab:app_edge_loco} is the cross-condition counterpart, breaking the leave-one-condition-out folds behind \cref{tab:edge_condition_split} down per held-out condition and showing that fold difficulty, not noise, drives the cross-condition spread. \cref{tab:app_edge_condition_split} resolves the single-condition split into both probe architectures and both metrics, documenting the linear-probe failure, the class-rate asymmetry behind the F1 caveat, and the end-to-end CNN's seed instability.
 
 \begin{table}[tbp]
 \centering
@@ -195,7 +272,7 @@ Regionprops 7D & $0.802 \pm 0.028$ & $0.377 \pm 0.003$ \\
 CNN end-to-end (128D) & $0.500 \pm 0.000$ & $0.000 \pm 0.000$ \\
 \bottomrule
 \end{tabular*}
-\caption{Edge-probing results across feature types (MLP probe; $10$-fold cross-validation over $29$ consecutive frame pairs, all from \texttt{rpsM} --- the pair-scan cap of the protocol selects the first condition; protocol in \cref{sec:probe_protocol}). Entries are the mean $\pm$ standard deviation across the three probe seeds of the per-seed CV means; per-frame-pair gains against the 7D reference are quoted in \cref{sec:edge_probing}. The frozen CNN row uses the current DynaCLR-pretrained encoder (ScaledCNN with batch norm, \cref{sec:ssl}); the end-to-end CNN row is a ScaledCNN trained from scratch jointly with the probe, i.e.\ with no pretrained encoder. An earlier row measured a superseded NT-Xent checkpoint ($0.772 \pm 0.010$) and is retired. The $0.500 \pm 0.000$ quoted here and in \cref{sec:edge_probing} is the seed-averaged $10$-fold within-experiment \texttt{rpsM} mean (per-seed values in \texttt{results/probes/\allowbreak unified\_probe\_results\_cv10\_merged\_s\{42,43,44\}.json}); all three seeds sit at the chance floor there, so the zero spread is a uniform collapse rather than stability. The same from-scratch end-to-end CNN is $0.5792 \pm 0.1013$ as a pooled held-out mean under the cross-condition LOCO protocol (\cref{tab:app_edge_loco}) and $0.6079 \pm 0.1526$ in-sample under the condition-split protocol (\cref{tab:app_edge_condition_split}), where two of three seeds collapse to chance and only the surviving seed carries the spread ($0.824$ in-sample, $0.919$ held-out). The three values are protocol-specific and not interchangeable. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown). Cross-condition transfer (in-sample vs.\ held-out \texttt{trpL}) is quantified in \cref{tab:edge_condition_split} (main text) and \cref{tab:app_edge_condition_split} (below).}
+\caption{Edge-probing results across feature types (MLP probe; $10$-fold cross-validation over $29$ frame pairs from \texttt{rpsM}; protocol in \cref{sec:probe_protocol}). Entries are the mean $\pm$ standard deviation across the three probe seeds of the per-seed CV means. The frozen CNN is the current DynaCLR-pretrained ScaledCNN; the end-to-end CNN is trained from scratch with the probe. The $0.500 \pm 0.000$ row is a uniform collapse to chance across all three seeds, not stability. The same from-scratch CNN scores $0.579$ under the LOCO held-out protocol and $0.608$ under the condition-split protocol; these values are protocol-specific and not interchangeable. All linear probes fail (balanced accuracy $0.50$--$0.57$; not shown). Cross-condition transfer is quantified in \cref{tab:edge_condition_split} (main text) and \cref{tab:app_edge_condition_split} (below).}
 \label{tab:app_edge}
 \end{table}
 
@@ -255,46 +332,17 @@ CNN end-to-end & Lin & $0.5000 \pm 0.0000$ & $0.000 \pm 0.000$ & $0.5000 \pm 0.0
 \label{tab:app_edge_condition_split}
 \end{table}
 
-\textbf{Normalization.} Input features are z-standardized per dataset split, following the HOCT protocol. The standardization is leakage-safe: statistics are fit on the training folds only and applied to the validation fold before probe training. Per-feature statistics (mean $0$, std $1$) verify the normalization; histograms cannot, since z-scoring is an affine transform that preserves distribution shape. Standardization measurably changes probing results: it helps MLP probes ($+0.040$ balanced accuracy for regionprops 7D) but hurts linear probes ($-0.046$).
+\textbf{Normalization.} Input features are z-standardized per dataset split, following the HOCT protocol. The standardization is leakage-safe: statistics are fit on the training folds only and applied to the validation fold before probe training. Per-feature statistics (mean $0$, std $1$) verify the normalization; histograms cannot, since z-scoring is an affine transform that preserves distribution shape.
 
-\textbf{Why balanced accuracy is high but F1 is modest.} Probes are trained on a balanced $50$--$50\%$ sampler but evaluated on the natural candidate distribution, where only $\sim 1$--$2\%$ of cell pairs are positive in the within-experiment \texttt{rpsM} frame-pair CV ($3\%$ pooled across the five in-sample conditions). Balanced accuracy averages recall over both classes and is insensitive to this imbalance, whereas F1 at the canonical threshold is pulled down by false positives on the negative majority. The two metrics measure different things on an imbalanced candidate set; the balanced-accuracy ceiling is the feature-engineering signal, and the F1 gap reflects class imbalance rather than model weakness. Full per-feature results are in \cref{sec:app_edge_full}.
+\textbf{Why balanced accuracy is high but F1 is modest.} Probes are trained on a balanced $50$--$50\%$ sampler but evaluated on the natural candidate distribution, where only $\sim 1$--$2\%$ of cell pairs are positive in the within-experiment \texttt{rpsM} frame-pair CV ($3\%$ pooled across the five in-sample conditions). Balanced accuracy is insensitive to this imbalance, whereas F1 at the canonical threshold is pulled down by false positives on the negative majority; the balanced-accuracy ceiling is the feature-engineering signal, and the F1 gap reflects class imbalance rather than model weakness. Full per-feature results are in \cref{sec:app_edge_full}.
 
-\textbf{Cross-condition generalization.} The frame-pair CV above measures separability within a single experiment; how the features transfer across conditions is measured by a leave-one-condition-out (LOCO) probe protocol, mirroring the tracking CV of \cref{sec:eval_cv}: for each of the six conditions, the probe is trained on frame pairs of the other five conditions ($75$ pairs; an internal split used only for early stopping) and evaluated pooled on those in-sample pairs and on the held-out condition ($15$ pairs; the low-quality-flagged experiment excluded). Every feature drops out-of-condition (\cref{tab:edge_condition_split}): the handcrafted variants and DINOv2 lose $0.16$--$0.22$ balanced accuracy, so a substantial part of their in-sample ceilings is condition-specific. The two learned encoders transfer best, and the DynaCLR-trained ScaledCNN --- the feature-injection encoder of \cref{sec:injection} --- is the strongest held-out feature of all ($0.809$) with the tightest cross-condition spread ($\pm 0.045$; every fold $\geq 0.74$); the NT-Xent encoder is weakest ($0.647$, collapsing to chance on the \texttt{rpsM} fold). DINOv2's in-sample strength does not transfer ($0.695$, below the Fourier-carrying handcrafted variants). Two reading caveats: held-out difficulty varies by condition (the cross-condition spread is part of the result), and \texttt{trpL} has a much higher positive candidate rate ($20\%$ versus $3\%$ in-sample), which inflates held-out F1 independently of feature quality; balanced accuracy is therefore the comparable metric, and F1 is omitted from the table.
+\textbf{Cross-condition generalization.} The frame-pair CV above measures separability within a single experiment; cross-condition transfer is measured by a \ac{LOCO} probe protocol, mirroring the tracking CV of \cref{sec:eval_cv}: for each of the six conditions, the probe is trained on frame pairs of the other five conditions ($75$ pairs; an internal split used only for early stopping) and evaluated pooled on those in-sample pairs and on the held-out condition ($15$ pairs; the low-quality-flagged experiment excluded). Every feature drops out-of-condition (\cref{tab:edge_condition_split}): the handcrafted variants and DINOv2 lose $0.16$--$0.22$ balanced accuracy, so a substantial part of their in-sample ceilings is condition-specific. The two learned encoders transfer best, and the DynaCLR-trained ScaledCNN, the feature-injection encoder of \cref{sec:injection}, is the strongest held-out feature of all ($0.809$) with the tightest cross-condition spread ($\pm 0.045$; every fold $\geq 0.74$); the NT-Xent encoder is weakest ($0.647$, collapsing to chance on the \texttt{rpsM} fold). DINOv2's in-sample strength does not transfer ($0.695$, below the Fourier-carrying handcrafted variants). Held-out difficulty varies by condition, and \texttt{trpL}'s positive candidate rate ($20\%$ versus $3\%$ in-sample) inflates held-out F1 independently of feature quality; balanced accuracy is therefore the comparable metric, and F1 is omitted from the table.
 
 % [SPEC 0034 T2] Removed appendix sections "SSL Pretraining Convergence"
 % (sec:app_ssl_convergence, fig:app_ssl_convergence / 17_ssl_convergence.pdf)
 % and "CNN Feature Injection: Variant Detail" (sec:app_cnn_variants,
 % tab:app_cnn). Archived with the redirect analysis
 % (docs/agent-state/research/18-report-change-analysis-achard.md).
-
-\clearpage
-\section{Coordinate Solvability of the Proposed Association Pretext}
-\label{sec:app_pretext}
-
-\begin{table}[H]
-\centering
-\small
-% tabular* with \extracolsep fill: full \textwidth instead of 94% natural width.
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lc@{}}
-\toprule
-Distortion & Coordinate-only accuracy \\
-\midrule
-identity & $1.000$ \\
-translation & $1.000$ \\
-affine ($10^\circ$, scale $0.9$--$1.1$) & $0.969$ \\
-affine ($25^\circ$, scale $0.7$--$1.3$) & $0.706$ \\
-per-cell jitter $\sigma{=}4$ & $0.999$ \\
-per-cell jitter $\sigma{=}8$ & $0.957$ \\
-\midrule
-\textbf{applied configuration} (affine $10^\circ$ + jitter $4$ + dropout $0.1$) & $\mathbf{0.863}$ \\
-wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.626$ \\
-\midrule
-random assignment (chance) & $0.04$ \\
-\bottomrule
-\end{tabular*}
-\caption{Fraction of warp-induced identity correspondences recovered by a coordinate-only affine-registration solver, on vanvliet frames (mean $30$ cells per frame). Rotation is the only distortion family that materially challenges the solver: identity, translation, and per-cell jitter stay at or near perfect, and under the applied configuration --- the proposal's pretext --- it still recovers $0.863$, ${\sim}21\times$ the random-assignment level; only the wider configuration, with the larger affine range, degrades it substantially ($0.626$). Explicit position therefore carries most of the pretext's supervision (\cref{sec:pretext}).}
-\label{tab:app_pretext}
-\end{table}
 
 % \clearpage: the tall run-detail table cannot share this section's start
 % page after the upstream reflow (float checker, ADR-0013 pattern).
@@ -331,85 +379,28 @@ DeepCell & microSAM~\cite{achard2025thesis,archit2025microsam} & $19.71 \pm 0.93
 DeepCell & DINOv2~\cite{achard2025thesis,oquab2024dinov2} & $20.82 \pm 1.83$ & $7.21 \pm 1.46$ & $13.61 \pm 0.48$ & $0.9679 \pm 0.0085$ \\
 DeepCell & CoTracker3~\cite{achard2025thesis,karaev2025cotracker3} & $18.62 \pm 0.99$ & $5.29 \pm 0.99$ & $13.33$ & $0.9810 \pm 0.0072$ \\
 DeepCell & Original Trackastra (greedy)~\cite{gallusser2024trackastra} & $7.4$ & -- & -- & $0.96$ \\
-DeepCell & \textbf{DynaCLR ScaledCNN (ours)} & $26.9 \pm 2.2$ & $14.9 \pm 2.5$ & $11.9 \pm 0.4$ & $0.922 \pm 0.012$ \\
+DeepCell & \textbf{DynaCLR ScaledCNN (ours, 28/2)} & $26.9 \pm 2.2$ & $14.9 \pm 2.5$ & $11.9 \pm 0.4$ & $0.922 \pm 0.012$ \\
+DeepCell & \textbf{DynaCLR ScaledCNN (ours, 91/27)} & $19.35 \pm 0.76$ & $5.74 \pm 0.47$ & $13.61 \pm 0.48$ & $0.9810 \pm 0.0065$ \\
 \bottomrule
 \end{tabular}
-\caption{Full learned-feature injection metrics (AOGM and its AOGM-A/AOGM-D decompositions, Division F1). Reference rows are the published values from the reference work~\cite{achard2025thesis}; our rows use the reference's aggregation (value = mean across test videos; spread = mean across videos of the across-run standard deviation).}
+\caption{Full learned-feature injection metrics (AOGM and its AOGM-A/AOGM-D decompositions, Division F1). Reference rows are the published values from the reference work~\cite{achard2025thesis}; our rows use the reference's aggregation (value = mean across test videos; spread = mean across videos of the across-run standard deviation). Both DeepCell head-training splits are reported for our encoder: the $28/2$ subset and the reference-matched $91/27$ split.}
 \label{tab:app_feature_injection}
 \end{table}
 
-The training configuration is a documented one-to-one mapping to the reference configs (\cref{sec:injection_protocol}); the only unavoidable deviation is the three seed values, which the reference configs do not specify. The DeepCell arm uses the available $28/2$ train/validation subset against the same $12$-video test split (the reference uses $91/27$ train/validation); the Bacteria arm drops the experiment omitted by the reference work. Metrics are computed with traccuracy (v0.3.0) under the reference's greedy linker and spatial cutoffs.
-
-Two further protocol deviations are material and are flagged here: our injected features are a single $64\times64$ centroid crop per cell, whereas the reference's trained rows average a patch grid over the cell mask (\texttt{mean\_patches\_exact}), a semantics difference not controlled for here; and the DeepCell arm trains on a smaller split ($28/2$) than the reference ($91/27$).
+The crop-semantics deviation remains uncontrolled: our injected features are a single $64\times64$ centroid crop per cell, whereas the reference's trained rows average a patch grid over the cell mask (\texttt{mean\_patches\_exact}). The DeepCell head-data split is now measured rather than open: the $28/2$ arm reaches $26.9 \pm 2.2$ AOGM and the $91/27$ arm $19.35 \pm 0.76$ on the same frozen encoder and test split, a delta of $-7.55$ AOGM. The DeepCell test split was never seen by the encoder.
 
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
 The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl/.venv} environment used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
 
-\clearpage
-\section{Attention Benchmark: Full Configuration Detail}
-\label{sec:app_speed_detail}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs DenseMasked (dashed line at ratio $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, with the DenseMasked reference (dashed): all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N{\cdot}K$, while DenseMasked is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses DenseMasked by $N{=}8192$ (larger $K$ later). Curves that coincide are omitted and stated instead: the alternate SparseGather backends stay within $43\%$ of SparseGather (from $27\%$ faster to $43\%$ slower), SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
-    \label{fig:app_speed_detail}
-\end{figure}
-
-\cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against DenseMasked (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). (a)~Four configurations against the reference: DenseFlash (no mask; it uses the unmasked flash path and avoids the $N{\times}N$ mask/score workspace) runs $1.7$--$14\times$ faster than CachedDistAttention across the measured range; SparseMask undercuts CachedDistAttention at every measured $N$; SparseGather is launch-bound up to $N{\approx}2048$; FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory and is the fastest mask-capable configuration at large $N$. (b)~The SparseGather context-size sweep in absolute time, colour-encoded: all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N \cdot K$, while DenseMasked is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses DenseMasked by $N{=}8192$ (larger $K$ later); $K$ matters only above $N{=}2048$; at $N{=}8192$ the sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. The configurations omitted as curves are stated numerically: the two alternate SparseGather backends (\texttt{sparse\_gather\_fused}, \texttt{sparse\_gather\_matmul}) stay within $43\%$ of SparseGather across $N$ (from $27\%$ faster to $43\%$ slower), SparseMask is $K$-insensitive (time spread ${\le}2\%$ across $K{\in}\{2,\text{...},128\}$), and adding the relative-position bias to SparseGather leaves the time ratio unchanged within $\pm 1.5\%$; drawing them would only overlay coincident lines. Per-$N$/per-$K$ values for these omitted curves are tabulated in the source artifact only: \texttt{benchmark\_attn/results/\allowbreak full\_bench\_v2\_h100\_cache\_on.csv} records the alternate-backend and relative-position rows (methods \texttt{gather\_fused}, \texttt{gather\_matmul}, \texttt{knn\_relpos}; backends \texttt{flash} and \texttt{matmul\_cublas}) and is the source of that range, while the dedicated sparse-softmax variant's forward and backward times are recorded in \texttt{benchmark\_attn/results/\allowbreak sparse\_backward\_results\_v2.csv} and reported with the backward benchmark (\cref{sec:eval_speed}).
-
-\begin{table}[tbp]
-\centering
-\caption{Naming map for the compared architectures (one display name per
-concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
-DenseMasked/CachedDistAttention, and $>0$ for the KNN-restricted variants).
-\texttt{DenseMasked} and \texttt{CachedDistAttention} denote the same
-configuration; the per-layer-distance Trackastra baseline is approximated by
-\texttt{dense\_masked} with the distance cache off, which recomputes distances
-on every call (the original class is not separately timed in the verified grid).
-Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
-CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
-\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
-backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
-fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
-non-exclusive probe match: on this stack it can also match the cuDNN fused
-kernel, so it denotes the unmasked flash path rather than proof of native
-FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
-(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
-forward.}
-\label{tab:attn_names}
-{\small
-\begin{tabularx}{\textwidth}{@{}l X l@{}}
-\toprule
-\textbf{Display name} & \textbf{Benchmark key(s) and \texttt{knn\_neighbors}} & \textbf{Dispatch (H100)} \\
-\midrule
-RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN flash \\
-DenseMasked = CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN flash \\
-DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
-SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
-SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
-\bottomrule
-\end{tabularx}
-}
-\end{table}
-
-Token reordering (sorting tokens by spatial proximity so that gathered key and value vectors lie in contiguous memory, following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}) was an explicit task of the project proposal. We measured its effect on SparseGather both on random coordinate data ($0.97$--$1.03\times$) and on real vanvliet cell centroids ($2{,}202$ centroids; $L=12$, fp16, RTX A500: $0.992$--$1.023\times$). Since the gain is negligible in both cases, the variant was discarded.
-
-The external MiniMax block-sparse kernel is measured but stays off the practical frontier at every $N$ ($0.55$\,ms and $48$\,MB at $N{=}256$; $293$\,ms and $44$\,GB at $N{=}8192$), so it remains a reference configuration rather than a candidate architecture.
-
-The backward pass completes the isolated picture. The consolidated backward benchmark measures forward, backward, and total step time for six configurations --- DenseFlash, DenseMasked (CachedDistAttention), SparseMask, SparseGather (Gather-KNN), a dedicated SparseSoftmaxAttention variant that computes softmax over only the $K$ gathered neighbours, and FlexAttention. At $N = 8192$ ($K = 16$) the sparse configurations keep backward flash-class: SparseSoftmaxAttention reaches $1.70$\,ms and SparseMask $1.69$\,ms, about $1.8\times$ the DenseFlash backward ($0.94$\,ms), so the concern that autograd through a masked or gathered attention necessarily costs $O(N^2)$ did not materialize on this stack. Because SparseSoftmaxAttention computes softmax over only the $K$ gathered neighbours, its backward is structurally $O(N \cdot K)$ rather than $O(N^2)$; across the six measured sequence lengths at fixed $K{=}16$ the measured backward stays near $1.0$\,ms from $N{=}128$ ($0.99$\,ms) to $N{=}2048$ ($1.03$\,ms) before rising to $1.70$\,ms at $N{=}8192$, consistent with the neighbour-count scaling rather than a quadratic blow-up at the measured sizes. The heaviest sparse backward is SparseGather's at $2.55$\,ms, ahead of FlexAttention's $2.38$\,ms, so FlexAttention's forward advantage partially erodes under training-scale gradients. The quadratic cost on this stack lives in the forward pass of CachedDistAttention ($5.82$\,ms forward versus $1.68$\,ms backward).
-
-Two of the accounted components sit outside the attention kernel and are quoted here for completeness. The block-wise parental-softmax normalization of \cref{sec:trackastra} is computed in vectorized form, replacing a per-block loop over the $N \times N$ association matrix with a single block-wise reduction, which yields a $1.47\times$ operator speedup and a $1.24\times$ training-step speedup at $N = 256$ (batch $8$) --- numbers measured at a deliberately norm-heavy operating point (fp32, no dataloader) in which the serial norm accounts for $60\,\%$ of the step. An identity ablation sharpens this picture: replacing the chain with a pass-through (profiler-free, identical configuration) cuts batch-compute time from $202.5$ to $124.2$\,s per epoch, so the normalization chain is the largest single component of the training step at $38.7\,\%$ of the step wall --- but its cost is host-side, not arithmetic. The per-element Python loop over the batch forces $240$ device synchronizations per step (block-boundary scalars read back from the GPU), and the chain's GPU kernels account for only $1.6$--$2.1\,\%$ of the step wall. This is also why the measured end-to-end gain vanished ($0.97\times$): the vectorization accelerated the reduction arithmetic between the synchronizations, which both norm implementations perform; the remaining optimization candidate is a synchronization-free batched normalization, not fused arithmetic. The fast-regionprops implementation reports a $10$--$80\times$ operator speedup over scikit-image~\cite{weigert2025fastregionprops}; in the profiled \texttt{wrfeat} configuration the region properties are a one-time dataset-construction cost, precomputed before training starts, so they do not recur in the per-epoch loader and the measured data wait of $0.5\,\%$ carries none of them. A faster extractor therefore changes dataset setup and inference latency, not the epoch wall clock, and the $1.00$ prediction is structural (no recurring epoch share) rather than an inference from the worker slack.
-
-% \clearpage: the relocated naming-map table cannot share section I's closing
-% page after the upstream reflow, so it would print on Reproducibility's page
+% \clearpage: the relocated naming-map table cannot share the Attention-detail
+% section's closing page after the upstream reflow, so it would print on Reproducibility's page
 % (float checker, ADR-0013 pattern).
 \clearpage
 \section{Reproducibility}
 
-We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document (\texttt{REPRODUCIBILITY.md} in the repository), which maps every figure and table of this report to the script that produces it, the command to run it, and the data artifact it consumes. All training runs of the multi-seed sweep used the seeds $42$, $43$, and $44$, with three models per $K$ configuration; the historical single-seed runs used seed $42$ only. The code is available at
+We documented all experiment configurations, compute jobs, model checkpoints, and evaluation commands in a dedicated reproducibility document (\texttt{REPRODUCIBILITY.md} in the repository), which maps every figure and table of this report to the script that produces it, the command to run it, and the data artifact it consumes. All training runs of the multi-seed sweep used the seeds $42$, $43$, and $44$, with three models per $K$ configuration; the single-seed runs used seed $42$ only. The code is available at
 \begin{raggedright}
 \url{https://github.com/lest161c/bench-transformer-cell-tracking}
 \end{raggedright}
