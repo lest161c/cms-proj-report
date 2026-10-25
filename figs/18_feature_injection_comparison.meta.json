@@ -1,6 +1,6 @@
 {
   "figure": "18_feature_injection_comparison",
-  "created_utc": "2026-10-25T13:16:19.296105+00:00",
+  "created_utc": "2026-10-25T13:45:12.769816+00:00",
   "generator": "report-shorten/scripts/generate_feature_injection_figure.py",
   "sources": [
     "papers/cyril_thesis.txt (Tables 3.4/3.5 reference rows)",
@@ -16,7 +16,6 @@
       "General-2D": 49.58
     },
     "deepcell": {
-      "ours (28/2)": 26.9,
       "ours (91/27)": 19.35,
       "SAM2.1": 19.93,
       "WRFEAT-DO": 19.31,
@@ -24,5 +23,5 @@
       "General-2D": 23.04
     }
   },
-  "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. DeepCell reports both head-training splits (28/2 and 91/27) on the same frozen encoder and test videos."
+  "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. The DeepCell panel shows the protocol-matched 91/27 head-training arm on the frozen encoder and test videos; the earlier 28/2 arm is tabulated in Tables 5/13."
 }

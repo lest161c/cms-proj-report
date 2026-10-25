@@ -7,9 +7,9 @@ values are the mean across the test videos, the reference's Tables 3.4/3.5
 convention). Data: Achard's thesis Tables 3.4/3.5 (reference) and our Et-Ultra
 runs (SPEC 0033; `benchmark_ssl/results/etultra_eval/`); see labbook E19 for the
 aggregation-convention correction (Bacteria 8.81). The DeepCell panel carries
-both of our head-training splits on the same frozen encoder and test videos:
-the earlier 28/2 arm (26.9) and the reference-matched 91/27 arm (19.35,
-SPEC 0044 T8).
+the protocol-matched 91/27 head-training arm (19.35, SPEC 0044 T8) on the same
+frozen encoder and test videos as the reference; the earlier 28/2 arm (26.9)
+is tabulated in Tables 5/13 rather than plotted.
 
 Run from the repository root:
     benchmark_ssl/.venv/bin/python report-shorten/scripts/generate_feature_injection_figure.py
@@ -32,12 +32,10 @@ import numpy as np
 REPORT = Path(__file__).resolve().parents[1]
 OUT = REPORT / "figs" / "18_feature_injection_comparison.pdf"
 
-# Okabe-Ito slots, matching the report style. The light vermilion tint marks
-# the earlier DeepCell 28/2 head split so both of our bars stay in the
-# vermilion slot while remaining distinguishable (the 28/2 bar is also hatched).
+# Okabe-Ito slots, matching the report style. Our single DeepCell bar uses the
+# vermilion slot; the 28/2 arm is not plotted (see Tables 5/13).
 OKABE = {"black": "#000000", "orange": "#E69F00", "skyblue": "#56B4E9",
-         "green": "#009E73", "blue": "#0072B2", "vermilion": "#D55E00",
-         "vermilion_light": "#F0A06A"}
+         "green": "#009E73", "blue": "#0072B2", "vermilion": "#D55E00"}
 
 # AOGM (lower is better). "ours" is our DynaCLR ScaledCNN+BN (mean over 3 seeds).
 # Each row is (label, AOGM, facecolor, hatch-or-None).
@@ -49,7 +47,6 @@ BACTERIA = [
     ("General-2D", 49.58, OKABE["orange"], None),
 ]
 DEEPCELL = [
-    ("ours\n(28/2)", 26.9, OKABE["vermilion_light"], "///"),
     ("ours\n(91/27)", 19.35, OKABE["vermilion"], None),
     ("SAM2.1", 19.93, OKABE["blue"], None),
     ("WRFEAT-DO", 19.31, OKABE["green"], None),
@@ -104,7 +101,7 @@ def main() -> int:
             "bacteria": {name.replace("\n", " "): value for name, value, _, _ in BACTERIA},
             "deepcell": {name.replace("\n", " "): value for name, value, _, _ in DEEPCELL},
         },
-        "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. DeepCell reports both head-training splits (28/2 and 91/27) on the same frozen encoder and test videos.",
+        "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. The DeepCell panel shows the protocol-matched 91/27 head-training arm on the frozen encoder and test videos; the earlier 28/2 arm is tabulated in Tables 5/13.",
     }
     OUT.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
     print(f"Wrote {OUT} and sidecar")
