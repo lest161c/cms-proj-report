@@ -47,7 +47,7 @@ BACTERIA = [
     ("General-2D", 49.58, OKABE["orange"], None),
 ]
 DEEPCELL = [
-    ("ours\n(91/27)", 19.35, OKABE["vermilion"], None),
+    ("ours", 19.35, OKABE["vermilion"], None),
     ("SAM2.1", 19.93, OKABE["blue"], None),
     ("WRFEAT-DO", 19.31, OKABE["green"], None),
     ("CoTracker3", 18.62, OKABE["skyblue"], None),
@@ -101,7 +101,7 @@ def main() -> int:
             "bacteria": {name.replace("\n", " "): value for name, value, _, _ in BACTERIA},
             "deepcell": {name.replace("\n", " "): value for name, value, _, _ in DEEPCELL},
         },
-        "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. The DeepCell panel shows the protocol-matched 91/27 head-training arm on the frozen encoder and test videos; the earlier 28/2 arm is tabulated in Tables 5/13.",
+        "note": "AOGM per model, mean across the test videos (his Tables 3.4/3.5 convention); ours = DynaCLR ScaledCNN+BN, 3 seeds. The DeepCell panel is our protocol-matched arm on the frozen encoder and test videos; the head-training split details are in the caption and Tables 5/13.",
     }
     OUT.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
     print(f"Wrote {OUT} and sidecar")
