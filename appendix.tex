@@ -84,7 +84,7 @@ Training & Optimizer & AdamW (weight decay $10^{-4}$) \\
 
 \label{sec:training_config}
 
-The transformer model follows the standard Trackastra configuration (\cref{tab:app_impl_config}). We use the default posenc+7D input features as in Trackastra. We construct the \ac{KNN} neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{2, 4, 8, 16, 32, 64\}$ plus the dense baseline. The $K$-sweep models are identical across runs except for \texttt{knn\_neighbors} and the seed; we did not perform a substantial hyperparameter analysis.
+The transformer model follows the standard Trackastra configuration (\cref{tab:app_impl_config}). We use the default \ac{posenc}+7D input features as in Trackastra. We construct the \ac{KNN} neighborhood graph per frame from cell centroids using pairwise Euclidean distances and nearest-neighbor selection, varying the number of neighbors $K$ across $\{2, 4, 8, 16, 32, 64\}$ plus the dense baseline. The $K$-sweep models are identical across runs except for \texttt{knn\_neighbors} and the seed; we did not perform a substantial hyperparameter analysis.
 
 For the K-sweep, training consumed every experiment with TRA ground truth from five vanvliet condition directories~\cite{vanvliet2018} (rpsM, recA, pheA, metA, cib; $26$ valid experiments), from which $32{,}000$ training samples are drawn per epoch; the \texttt{trpL} directory ($6$ experiments) is held out of training. For evaluation, we used the traccuracy pipeline (v0.4.3) with a greedy linker on all $32$ experiments. The low-quality-flagged experiment \texttt{150303-08\_BAD} is excluded from every K-sweep evaluation scope.
 
