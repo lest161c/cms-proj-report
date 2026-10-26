@@ -117,6 +117,44 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
 
 \cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against CachedDistAttention (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). DenseFlash runs $1.75$--$14.4\times$ faster than CachedDistAttention across the measured range, and FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory. At $N{=}8192$ the SparseGather context-size sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. Per-$N$/per-$K$ values for the omitted curves are tabulated in the source artifact only: \texttt{benchmark\_attn/results/\allowbreak full\_bench\_v2\_h100\_cache\_on.csv} records the alternate-backend and relative-position rows (methods \texttt{gather\_fused}, \texttt{gather\_matmul}, \texttt{knn\_relpos}; backends \texttt{flash} and \texttt{matmul\_cublas}), while the dedicated sparse-softmax variant's forward and backward times are recorded in \texttt{benchmark\_attn/results/\allowbreak sparse\_backward\_results\_v2.csv} and reported with the backward benchmark (\cref{sec:eval_speed}).
 
+The per-layer distance-cache effect discussed in \cref{sec:eval_speed} is isolated in \cref{fig:dist_cache_effect}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{16_dist_cache_effect.pdf}
+    \caption{Isolated effect of the per-layer distance work, as the single-layer ($L = 1$) forward-only operator-time ratio, forward time without the distance cache divided by forward time with the distance cache (the \texttt{dist\_cache} flag; H100 verified grid, fp16). For CachedDistAttention (\texttt{dense\_masked}, \texttt{knn\_neighbors=-1}) the flag toggles the shared $2$-D distance cache, a $1.26$--$1.76\times$ range. For SparseMask ($K{=}16$) the same flag instead moves the KNN-index construction inside the timed forward, so its $2.22$--$2.60\times$ range measures KNN/mask-construction cost, not the cross-layer distance cache. These are isolated operator ratios, not end-to-end training speedups: the end-to-end cache effect is unresolved, predicted ${\approx}1.02$--$1.04$ (\cref{tab:e2e_accounting}). The effect is method- and $N$-dependent rather than a constant multiplier. Per-backend detail for the gather family: \cref{fig:app_speed_detail}.}
+    \label{fig:dist_cache_effect}
+\end{figure}
+
+The kernel/mask decomposition behind the masked-dense cost is shown in \cref{fig:mask_decomposition}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{20_mask_decomposition.pdf}
+    \caption{Mask-overhead decomposition (H100, fp16, $B{=}1$, forced-backend arms with per-row kernel-name verification). (a) Additive-mask construction in isolation, quadratic in $N$ for both decay modes and both distance-cache regimes. (b) Kernel-level forward times at the dispatchable head dimension $d_{\text{head}}{=}64$: the unmasked FA2 and cuDNN kernels are intrinsically comparable (cuDNN faster); carrying a prebuilt float mask into cuDNN costs $2.1\times$; the memory-efficient kernel is slower still; the causal arm (no $N{\times}N$ mask input) is the fastest cuDNN configuration. (c) Incremental peak memory of the causal arm (linear) vs a prebuilt \emph{bool} mask (the dispatcher materializes it to float at $O(N^2)$: $1032$\,MB at $N{=}8192$).}
+    \label{fig:mask_decomposition}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $N$ & Inference & Grad-forward & Note \\
+\midrule
+DenseFlash & 32768 & $319.6$\,ms / $6.4$\,GB & $320.4$\,ms / $6.5$\,GB & fits both \\
+CachedDistAttention & 4096 & $85.3$\,ms / $36.3$\,GB & $85.0$\,ms / $36.3$\,GB & fits both \\
+SparseMask ($K{=}16$) & 4096 & $21.9$\,ms / $17.2$\,GB & $21.7$\,ms / $17.2$\,GB & fits both \\
+SparseGather matmul ($K{=}16$) & 32768 & $266.8$\,ms / $50.9$\,GB & OOM & inference only \\
+FlexAttention & 32768 & $1380.3$\,ms / $6.4$\,GB & $1375.8$\,ms / $6.5$\,GB & fits both \\
+\bottomrule
+\end{tabular}
+\caption{One representative shape per method, forward pass only ($L{=}1$, $B{=}64$, fp16, shared spatial graph). Inference is measured under \texttt{torch.no\_grad}; grad-forward builds the autograd graph but does not call backward. The SparseGather $K{=}16$ grad-forward OOM is the saved gathered $K/V$ activations; inference fits. These rows isolate the mode effect and are not a full grid. Source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}.}
+\label{tab:app_mode_ablation}
+\end{table}
+
+The mode effect is concentrated in the gather path: its manual gather and matmul keep large tensors for the backward pass, while the fused SDPA paths (DenseFlash, FlexAttention, SparseMask, CachedDistAttention) save compact state. At $N{=}32768$ that activation memory is the difference between the $50.9$\,GB inference working set and the training-forward out-of-memory.
+
 \begin{table}[tbp]
 \centering
 \caption{Naming map for the compared architectures (one display name per
@@ -160,6 +198,34 @@ The external MiniMax block-sparse kernel is measured but stays off the practical
 The backward pass completes the isolated picture. The consolidated backward benchmark measures forward, backward, and total step time for six configurations: DenseFlash, CachedDistAttention, SparseMask, SparseGather (Gather-KNN), a dedicated SparseSoftmaxAttention variant that computes softmax over only the $K$ gathered neighbours, and FlexAttention. At $N = 8192$ ($K = 16$) the sparse configurations keep backward flash-class: SparseSoftmaxAttention reaches $1.70$\,ms and SparseMask $1.69$\,ms, about $1.8\times$ the DenseFlash backward ($0.94$\,ms), so the concern that autograd through a masked or gathered attention necessarily costs $O(N^2)$ did not materialize on this stack. Because SparseSoftmaxAttention computes softmax over only the $K$ gathered neighbours, its backward is structurally $O(N \cdot K)$ rather than $O(N^2)$; across the six measured sequence lengths at fixed $K{=}16$ the measured backward stays near $1.0$\,ms from $N{=}128$ ($0.99$\,ms) to $N{=}2048$ ($1.03$\,ms) before rising to $1.70$\,ms at $N{=}8192$, consistent with the neighbour-count scaling rather than a quadratic blow-up at the measured sizes. The heaviest sparse backward is SparseGather's at $2.55$\,ms, ahead of FlexAttention's $2.38$\,ms, so FlexAttention's forward advantage partially erodes under training-scale gradients. The quadratic cost on this stack lives in the forward pass of CachedDistAttention ($5.82$\,ms forward versus $1.68$\,ms backward).
 
 Two of the accounted components sit outside the attention kernel and are quoted here for completeness. The block-wise parental-softmax normalization of \cref{sec:trackastra} is computed in vectorized form, replacing a per-block loop over the $N \times N$ association matrix with a single block-wise reduction. This yields a $1.47\times$ operator speedup on the reduction-arithmetic sub-step only. The whole chain is synchronization-bound; no norm-only end-to-end speedup is measured. An identity ablation sharpens this picture: replacing the chain with a pass-through (profiler-free, identical configuration) cuts batch-compute time from $202.5$ to $124.2$\,s per epoch, so the normalization chain is the largest single component of the training step at $38.7\,\%$ of the step wall. Its cost is host-side, not arithmetic. The per-element Python loop over the batch forces $240$ device synchronizations per step (block-boundary scalars read back from the GPU), and the chain's GPU kernels account for only $1.6$--$2.1\,\%$ of the step wall. The production whole-chain speedup is therefore $k \approx 1.00$: both the serial and vectorized implementations perform the same $240$ device synchronizations per step, and only the arithmetic between them changes. This is also why the production end-to-end gain is not resolvable: the vectorization accelerates the reduction arithmetic between the synchronizations, which both norm implementations perform; the remaining optimization candidate is a synchronization-free batched normalization, not fused arithmetic. The fast-regionprops implementation reports a $10$--$80\times$ operator speedup over scikit-image~\cite{weigert2025fastregionprops}; in the profiled \texttt{wrfeat} configuration the region properties are a one-time dataset-construction cost, precomputed before training starts, so they do not recur in the per-epoch loader and the measured data wait of $0.5\,\%$ carries none of them. A faster extractor therefore changes dataset setup and inference latency, not the epoch wall clock, and the $1.00$ prediction is structural (no recurring epoch share) rather than an inference from the worker slack.
+
+\subsection{Projection equations for unmeasured points}
+\label{sec:app_projection}
+
+The dotted segments in \cref{fig:speed_vs_n,fig:memory_vs_n} are least-squares
+polynomial fits, never measurements. For time $t(N)$ and memory $m(N)$ the
+fitted models are
+\begin{align}
+t(N) &= a_t N^2 + b_t N + c_t \quad \text{(CachedDistAttention, SparseMask)},
+\label{eq:projection_time_quad}\\
+t(N) &= a_t N + b_t \quad \text{(SparseGather)},
+\label{eq:projection_time_lin}\\
+m(N) &= a_m N^2 + b_m N + c_m \quad \text{(CachedDistAttention, SparseMask)},
+\label{eq:projection_memory_quad}\\
+m(N) &= a_m N + b_m \quad \text{(SparseGather)}.
+\label{eq:projection_memory_lin}
+\end{align}
+The coefficients are obtained with \texttt{numpy.polyfit} on all successful
+measured points of that series, in linear $N$ (not log-log). The fit is
+evaluated only beyond the last measured $N$, up to $32768$, and drawn dotted;
+measured points always take precedence. DenseFlash and FlexAttention are
+measured to $N{=}32768$ and are not projected. The SparseGather $K{=}16$
+training-forward run OOMs at $N{=}32768$; its inference run measures that
+shape, so the inference figure has no SparseGather projection there. The
+per-series coefficients and the fitted range are recorded in the
+\texttt{.meta.json} sidecars next to the figures
+(\texttt{curated/figures/01\_speed\_vs\_n\_h100.meta.json},
+\texttt{04\_memory\_vs\_n.meta.json}).
 
 \clearpage
 \section{Spatial Cutoff Ablation: Per-Fold Results}
