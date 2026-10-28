@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
 """Bootstrapped version of the multi-seed K-sweep metrics figure.
 
-Replaces the mean±std bands of ``plot_knn_sweep_metrics()`` in
-``results/generate_plots.py`` with 95% bootstrap CIs computed from the
-per-sequence evaluation files, not from the three per-seed aggregates:
+The figure is a within-condition generalization test, not an
+in-sample-vs-held-out comparison: condition difficulty dominates any absolute
+cross-condition comparison (the held-out condition trpL is among the easiest),
+so the only comparison that can express the generalization prior ("held-out
+performs worse") is paired on the same trpL sequences. The figure plots
 
-* in-sample scope: two-level cluster bootstrap — sequences are resampled
-  within each of the five training conditions, the five conditions
-  themselves are resampled as clusters, and the whole draw is stratified
-  by training seed (condition heterogeneity, e.g. the recA tail, is part
-  of the uncertainty);
-* trpL held-out scope: sequence bootstrap within each seed;
-* paired Δ(held-out − in-training) for the five matched configurations
-  (baseline, k4, k16, k32, k64): paired sequence bootstrap within seed on
-  the trpL sequences shared by both arms.
+* trpL held-out: checkpoints trained WITHOUT trpL (the K-sweep runs);
+* trpL in training: the same configurations trained WITH trpL (the pre-fix
+  reference runs behind the report table's in-training columns; no such runs
+  exist for K=2/8, which are plotted held-out only);
+
+each with 95% bootstrap CIs computed from the per-sequence evaluation files,
+stratified by training seed (sequence bootstrap within seed). The two-level
+cluster bootstrap over conditions and sequences is still computed for the
+in-sample scope and for the grand average over all six conditions
+("avg on ALL", the configuration-ranking metric), but only recorded in the
+sidecar, not plotted.
 
 Data: ``results/knn_sweep_multiseed/runs/<run>/eval_<COND>.csv`` (JSON
 ``{sequence: {TRA, AOGM}}``). Held-out arm: newest post-fix run per
 (config, seed) with the SPEC 0039 provenance gate enforced (same
 resolution as ``aggregate_multiseed_eval.py``). In-training arm: newest
 pre-fix (2026-09) run per (config, seed) — checkpoints trained WITH
-trpL, the legacy reference the report table's Δ columns use; these eval
-files predate the provenance gate, so a missing sidecar is reported but
-not fatal there.
+trpL; these eval files predate the provenance gate, so a missing sidecar
+is reported but not fatal there.
 
 Output: ``report-shorten/figs/knn_sweep_metrics_bootstrap.{pdf,svg}``
 plus a ``.meta.json`` sidecar with the point estimates, CI bounds, and
@@ -71,8 +74,8 @@ DELTA_CONFIGS = ["baseline", "k4", "k16", "k32", "k64"]
 
 K_SWEEP_CONFIGS = ["k2", "k4", "k8", "k16", "k32", "k64", "baseline"]
 K_SWEEP_TICKS = ["2", "4", "8", "16", "32", "64", "dense"]
-OI_BLUE = palette.BLUE
 OI_VERMILION = palette.VERMILION
+OI_GREEN = palette.GREEN
 
 
 def load_sequences(run_dir: str | Path, condition: str) -> dict[str, tuple[float, float]]:
@@ -278,6 +281,16 @@ def collect_statistics(clean: dict, prefix: dict) -> dict:
                 for s in seeds]))
             stats[(config, "insample", metric)] = {
                 "mean": insample_point, "ci": ci(insample_draws)}
+            # grand average over all six conditions ("avg on ALL"): the
+            # configuration-ranking metric, recorded but not plotted
+            all_conditions = dict(condition_values)
+            all_conditions["trpL"] = heldout
+            per_seed_all = [float(np.mean([np.mean(all_conditions[name][s])
+                                           for name in all_conditions]))
+                            for s in range(len(seeds))]
+            stats[(config, "all_conds", metric)] = {
+                "mean": float(np.mean(per_seed_all)),
+                "ci": ci(bootstrap_cluster(all_conditions, rng))}
     # paired Δ for the matched configurations
     for config in DELTA_CONFIGS:
         seeds = [seed for seed in agg.SEEDS
@@ -301,6 +314,10 @@ def collect_statistics(clean: dict, prefix: dict) -> dict:
                 "ci": ci(draws),
                 "per_seed": dict(zip(map(str, seeds), per_seed_delta)),
             }
+            # in-training marginal series (plotted alongside held-out)
+            stats[(config, "trpl_intraining", metric)] = {
+                "mean": float(np.mean([np.mean(v) for v in training])),
+                "ci": ci(bootstrap_sequential(training, rng))}
     return stats
 
 
@@ -340,21 +357,23 @@ def plot(stats: dict) -> None:
     values_meta = []
     for ax, (metric, y_label) in zip(axes, metrics):
         for color, marker, scope, label in [
-                (OI_BLUE, "o", "insample", "training conds. (in-sample)"),
-                (OI_VERMILION, "s", "trpl_heldout", "trpL (held out)")]:
+                (OI_VERMILION, "s", "trpl_heldout", "trpL (held out)"),
+                (OI_GREEN, "o", "trpl_intraining", "trpL (in training)")]:
             xs, means, lows, highs = [], [], [], []
             for pos, config in zip(positions, K_SWEEP_CONFIGS):
                 entry = stats.get((config, scope, metric))
-                if entry is None:
-                    continue
-                low, high = entry["ci"]
+                # NaN at missing configurations breaks the line honestly
+                mean = entry["mean"] if entry else np.nan
+                low, high = entry["ci"] if entry else (np.nan, np.nan)
                 xs.append(pos)
-                means.append(entry["mean"])
+                means.append(mean)
                 lows.append(low)
                 highs.append(high)
-                values_meta.append({"config": config, "metric": f"{metric}_{scope}",
-                                    "mean": entry["mean"],
-                                    "ci95_low": low, "ci95_high": high})
+                if entry is not None:
+                    values_meta.append({"config": config,
+                                        "metric": f"{metric}_{scope}",
+                                        "mean": mean,
+                                        "ci95_low": low, "ci95_high": high})
             ax.fill_between(xs, lows, highs, color=color, alpha=0.18,
                             linewidth=0, zorder=1)
             ax.plot(xs, means, color=color, marker=marker, markersize=3.2,
@@ -365,10 +384,11 @@ def plot(stats: dict) -> None:
         ax.set_ylabel(y_label)
         add_horizontal_grid(ax)
         remove_top_right_spines(ax)
+        plotted = ("trpl_heldout", "trpl_intraining")
         lows = [stats[(c, s, metric)]["ci"][0] for c in K_SWEEP_CONFIGS
-                for s in ("insample", "trpl_heldout") if (c, s, metric) in stats]
+                for s in plotted if (c, s, metric) in stats]
         highs = [stats[(c, s, metric)]["ci"][1] for c in K_SWEEP_CONFIGS
-                 for s in ("insample", "trpl_heldout") if (c, s, metric) in stats]
+                 for s in plotted if (c, s, metric) in stats]
         if metric == "tra":
             span = max(highs) - min(lows)
             ax.set_ylim(min(lows) - 0.15 * span, max(highs) + 0.15 * span)
@@ -384,6 +404,16 @@ def plot(stats: dict) -> None:
                                     "ci95_low": entry["ci"][0],
                                     "ci95_high": entry["ci"][1],
                                     "per_seed": entry["per_seed"]})
+    for config in agg.CONFIGS:
+        for metric in ("tra", "aogm"):
+            for scope in ("insample", "all_conds"):
+                entry = stats.get((config, scope, metric))
+                if entry is not None:
+                    values_meta.append({"config": config,
+                                        "metric": f"{metric}_{scope}",
+                                        "mean": entry["mean"],
+                                        "ci95_low": entry["ci"][0],
+                                        "ci95_high": entry["ci"][1]})
     handles, labels = axes[0].get_legend_handles_labels()
     fig.subplots_adjust(bottom=0.32)
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False,
@@ -396,9 +426,12 @@ def plot(stats: dict) -> None:
             "replicates": B,
             "rng_seed": RNG_SEED,
             "ci_percentiles": list(CI),
+            "trpl_heldout": "sequence bootstrap within seed",
+            "trpl_intraining": "sequence bootstrap within seed (pre-fix checkpoints)",
             "insample": ("two-level cluster bootstrap: sequences within "
                          "conditions, conditions as clusters; stratified by seed"),
-            "trpl_heldout": "sequence bootstrap within seed",
+            "all_conds": ("grand average over all six conditions; two-level "
+                          "cluster bootstrap as for insample; recorded, not plotted"),
             "delta": ("paired sequence bootstrap within seed on the shared "
                       "trpL sequences (post-fix held-out vs pre-fix "
                       "in-training checkpoints)"),
