@@ -65,32 +65,29 @@ Each anchor contributes a $(K,2,D)$ tensor: axis $1$ index $0$ holds the anchor 
 \begin{figure}[tbp]
     \centering
     % Edge-probe scorer schematic, drawn in the Attention-is-All-you-Need
-    % manner: vertical bottom-to-top flow, rounded pastel blocks colour-coded
+    % manner: vertical top-to-bottom flow, rounded pastel blocks colour-coded
     % by function (inputs, fusion, network, K-way prediction head).
     \begin{tikzpicture}[
         >={Latex[length=1.8mm]},
         node distance=2.5mm,
         block/.style={draw=black!40, line width=0.4pt, rounded corners=2pt,
                       minimum height=4.6mm, minimum width=28mm,
-                      align=center, font=\scriptsize, inner sep=1.5pt},
-        side/.style={font=\scriptsize, text=black!70}]
+                      align=center, font=\scriptsize, inner sep=1.5pt}]
         \node[block, fill=red!10] (anchor) {anchor $z_i^t$};
         \node[block, fill=red!10, right=4mm of anchor] (cand) {candidate $z_j^{t+1}$};
-        \node[block, fill=black!8, above=3.5mm of cand, xshift=-16mm] (concat) {concat $(2D)$};
-        \node[block, fill=blue!12, above=2.5mm of concat] (lin1) {Linear $(2D \to 128)$};
-        \node[block, fill=blue!12, above=of lin1] (relu) {ReLU};
-        \node[block, fill=blue!12, above=of relu] (lin2) {Linear $(128 \to 1)$};
-        \node[block, fill=orange!22, above=of lin2] (scores) {$K$ scores};
-        \node[block, fill=orange!22, above=of scores] (dist) {candidate distribution};
-        \draw[->] (anchor.north) -- (concat.south);
-        \draw[->] (cand.north) -- (concat.south);
+        \node[block, fill=black!8, below=3.5mm of cand, xshift=-16mm] (concat) {concat $(2D)$};
+        \node[block, fill=blue!12, below=2.5mm of concat] (lin1) {Linear $(2D \to 128)$};
+        \node[block, fill=blue!12, below=of lin1] (relu) {ReLU};
+        \node[block, fill=blue!12, below=of relu] (lin2) {Linear $(128 \to 1)$};
+        \node[block, fill=orange!22, below=of lin2] (scores) {per-candidate scores};
+        \node[block, fill=orange!22, below=of scores] (dist) {candidate distribution\\(softmax over $K$)};
+        \draw[->] (anchor.south) -- (concat.north);
+        \draw[->] (cand.south) -- (concat.north);
         \draw[->] (concat) -- (lin1);
         \draw[->] (lin1) -- (relu);
         \draw[->] (relu) -- (lin2);
-        \draw[->] (lin2) -- (scores)
-            node[side, pos=0.5, right=1.5mm] {${\times}\,K$ candidates};
-        \draw[->] (scores) -- (dist)
-            node[side, pos=0.5, right=1.5mm] {softmax};
+        \draw[->] (lin2) -- (scores);
+        \draw[->] (scores) -- (dist);
     \end{tikzpicture}
     \caption{MLP edge-probe scorer. The linear control replaces the hidden layer by a direct $2D \to 1$ map.}
     \label{fig:probe_mlp}
