@@ -238,42 +238,42 @@ per-series coefficients and the fitted range are recorded in the
 % Two per-seed panels (seed 42, then the seed-43 replicate) plus a pooled row.
 % The absolute AOGM difference (DenseFlash $-$ CachedDistAttention) is tabulated
 % per fold.
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccr@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccrrr@{}}
 \toprule
-\multicolumn{7}{l}{\emph{Seed $42$}}\\
-& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & $\Delta$AOGM \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
-Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & (absolute) \\
+\multicolumn{9}{l}{\emph{Seed $42$}}\\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & \multicolumn{3}{c}{$\Delta$ (DenseFlash $-$ CachedDistAttention)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & AOGM-A & AOGM-D \\
 \midrule
-0 & rpsM & 0.993382 & 0.991533 & 159.750 & 214.688 & $+54.94$ \\
-1 & recA & 0.932559 & 0.925800 & 690.929 & 774.643 & $+83.71$ \\
-2 & pheA & 0.998673 & 0.998612 & 38.100 & 40.500 & $+2.40$ \\
-3 & metA & 0.990498 & 0.987935 & 189.200 & 264.700 & $+75.50$ \\
-4 & cib  & 0.999949 & 0.998963 & 2.000 & 35.250 & $+33.25$ \\
-5 & trpL & 0.995139 & 0.994618 & 40.800 & 66.100 & $+25.30$ \\
+0 & rpsM & 0.993382 & 0.991533 & 159.750 & 214.688 & $+54.94$ & $+37.44$ & $+17.50$ \\
+1 & recA & 0.932559 & 0.925800 & 690.929 & 774.643 & $+83.71$ & $+40.86$ & $+42.86$ \\
+2 & pheA & 0.998673 & 0.998612 & 38.100 & 40.500 & $+2.40$ & $+2.40$ & $+0.00$ \\
+3 & metA & 0.990498 & 0.987935 & 189.200 & 264.700 & $+75.50$ & $+61.50$ & $+14.00$ \\
+4 & cib  & 0.999949 & 0.998963 & 2.000 & 35.250 & $+33.25$ & $+28.25$ & $+5.00$ \\
+5 & trpL  & 0.995139 & 0.994618 & 40.800 & 66.100 & $+25.30$ & $+19.30$ & $+6.00$ \\
 \midrule
-\multicolumn{2}{l}{Mean $\pm$ std} & $0.9850 \pm 0.0237$ & $0.9829 \pm 0.0258$ & $186.80 \pm 235.39$ & $232.65 \pm 257.79$ & \\
-\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.9$ AOGM, $-0.0021$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0068,-0.0001]$ TRA} \\
+\multicolumn{2}{l}{Mean $\pm$ std} & 0.9850 $\pm$ 0.0237 & 0.9829 $\pm$ 0.0258 & 186.80 $\pm$ 235.39 & 232.65 $\pm$ 257.79 & & & \\
+\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.9$ AOGM, $-0.0021$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0068,-0.0001]$ TRA; decomposition mean $+31.6$ AOGM-A, $+14.2$ AOGM-D} \\
 \midrule
-\multicolumn{7}{l}{\emph{Seed $43$ replicate}}\\
-& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & $\Delta$AOGM \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
-Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & DenseFlash & (absolute) \\
+\multicolumn{9}{l}{\emph{Seed $43$ replicate}}\\
+& & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & \multicolumn{3}{c}{$\Delta$ (DenseFlash $-$ CachedDistAttention)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & AOGM-A & AOGM-D \\
 \midrule
-0 & rpsM & 0.993371 & 0.991207 & 161.375 & 226.500 & $+65.13$ \\
-1 & recA & 0.931841 & 0.924681 & 718.571 & 797.643 & $+79.07$ \\
-2 & pheA & 0.998707 & 0.998406 & 37.300 & 48.100 & $+10.80$ \\
-3 & metA & 0.990106 & 0.987833 & 208.400 & 275.000 & $+66.60$ \\
-4 & cib  & 0.999797 & 0.998318 & 8.000 & 60.750 & $+52.75$ \\
-5 & trpL & 0.995133 & 0.994665 & 41.000 & 61.500 & $+20.50$ \\
+0 & rpsM & 0.993371 & 0.991207 & 161.375 & 226.500 & $+65.13$ & $+47.62$ & $+17.50$ \\
+1 & recA & 0.931841 & 0.924681 & 718.571 & 797.643 & $+79.07$ & $+34.79$ & $+44.29$ \\
+2 & pheA & 0.998707 & 0.998406 & 37.300 & 48.100 & $+10.80$ & $+8.80$ & $+2.00$ \\
+3 & metA & 0.990106 & 0.987833 & 208.400 & 275.000 & $+66.60$ & $+44.60$ & $+22.00$ \\
+4 & cib  & 0.999797 & 0.998318 & 8.000 & 60.750 & $+52.75$ & $+37.75$ & $+15.00$ \\
+5 & trpL  & 0.995133 & 0.994665 & 41.000 & 61.500 & $+20.50$ & $+20.50$ & $+0.00$ \\
 \midrule
-\multicolumn{2}{l}{Mean $\pm$ std} & $0.9848 \pm 0.0239$ & $0.9825 \pm 0.0261$ & $195.77 \pm 244.60$ & $244.92 \pm 262.38$ & \\
-\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference: mean $+49.1$ AOGM, $-0.0023$ TRA; range $[+10.8,+79.1]$ AOGM, $[-0.0072,-0.0003]$ TRA} \\
+\multicolumn{2}{l}{Mean $\pm$ std} & 0.9848 $\pm$ 0.0239 & 0.9825 $\pm$ 0.0261 & 195.77 $\pm$ 244.60 & 244.92 $\pm$ 262.38 & & & \\
+\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference: mean $+49.1$ AOGM, $-0.0023$ TRA; range $[+10.8,+79.1]$ AOGM, $[-0.0072,-0.0003]$ TRA; decomposition mean $+32.3$ AOGM-A, $+16.8$ AOGM-D} \\
 \midrule
-\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+47.5$ AOGM, $-0.0022$ TRA; 95\% CI $[+32.1,+62.0]$ AOGM, $[-0.0036,-0.0011]$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0072,-0.0001]$ TRA}} \\
+\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+47.5$ AOGM, $-0.0022$ TRA; 95\% CI $[+32.1,+62.0]$ AOGM, $[-0.0036,-0.0011]$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0072,-0.0001]$ TRA; decomposition mean $+32.0$ AOGM-A (association), $+15.5$ AOGM-D (detection)}} \\
 \bottomrule
 \end{tabular*}
-\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); per-fold values at seeds $42$ and $43$, protocol in \cref{sec:training_config}. The table reports absolute paired differences (DenseFlash $-$ CachedDistAttention); relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. The $\pm$ in the mean rows is the across-condition spread, not measurement noise.}
+\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); CachedDist. abbreviates CachedDistAttention; per-fold values at seeds $42$ and $43$, protocol in \cref{sec:training_config}. The table reports absolute paired differences (DenseFlash $-$ CachedDistAttention); relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. $\Delta$AOGM decomposes as $\Delta$AOGM-A (association: edge errors, the only association term under GT detections) plus $\Delta$AOGM-D (detection: node errors, here exclusively dropped detections at node weight $10$); the missed-division count ($\Delta$NS) is zero in every cell. The decomposition comes from an eval-only re-run of the same checkpoints under the unchanged eval protocol, whose TRA and AOGM reproduce the values above within rounding (collection: \texttt{results/cv\_rerun/cv500\_decomp/}). The $\pm$ in the mean rows is the across-condition spread, not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
@@ -319,7 +319,7 @@ wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ &
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
 
-The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py --no-built-in --checkpoints-file} over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl/.venv} environment used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
+The three-seed K-sweep checkpoints were evaluated with \texttt{cross\_dataset\_eval.py} (with the \texttt{--no-built-in} and \texttt{--checkpoints-file} flags) over $15$ checkpoints ($5$ configurations $\times$ $3$ seeds) $\times$ $12$ sequences (per-checkpoint and per-sequence results in \texttt{results/cross\_dataset/\allowbreak deepcell/\allowbreak summary.json}). Tracking metrics here were computed with traccuracy v0.4.4.dev15, the version in the \texttt{benchmark\_ssl} venv used by \texttt{cross\_dataset\_eval.slurm}; this differs from the learned-feature injection detail above (v0.3.0).
 
 % \clearpage: the relocated naming-map table cannot share the Attention-detail
 % section's closing page after the upstream reflow, so it would print on Reproducibility's page
