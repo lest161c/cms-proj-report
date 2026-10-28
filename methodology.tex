@@ -17,24 +17,29 @@ We compare five attention architectures in a controlled benchmark, fixing one di
 
 \begin{table}[tbp]
 \centering
-\caption{Comparative complexity of attention architectures. Target regime is
-the measured interval in which the row is the fastest option in its class
-(with or without the spatial cutoff) on the H100 forward grid, not merely
-faster than CachedDistAttention.}
+\caption{Comparative complexity of attention architectures. Masked rows use the fused cuDNN kernel
+on the measured H100 stack, so the Native FA-2 $\times$ marks absence of native
+FA-2, not absence of a fused kernel. DenseFlash is fastest in both time and
+memory at every measured $N$. Among cutoff-retaining variants, SparseMask is
+fastest through $N{=}2048$ and FlexAttention (not listed) from $N{=}4096$
+($0.229$\,ms/$12.6$\,MB at $4096$, $0.844$\,ms/$25.2$\,MB at $8192$).
+SparseGather is on no measured frontier: it beats CachedDistAttention from
+$N{=}2048$, loses to SparseMask through $N{=}4096$, and at $N{=}8192$ is
+slower and larger than FlexAttention ($0.990$\,ms/$199$\,MB versus
+$0.844$\,ms/$25.2$\,MB) and slower than DenseFlash ($0.355$\,ms).}
 \label{tab:complexity}
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccl@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Native FA-2} & \textbf{Locality} & \textbf{Target Regime} \\
+\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Native FA-2} & \textbf{Locality} \\
 \midrule
-RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & --- (baseline) \\
-CachedDistAttention (DenseMasked) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & --- (dense reference) \\
-DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & all measured $N$ \\
-SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & --- \\
-SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 2048$ (cutoff-retaining) \\
+RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
+CachedDistAttention & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
+DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ \\
+SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark \\
+SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
 \bottomrule
-\multicolumn{6}{@{}p{\dimexpr\textwidth-4\tabcolsep\relax}@{}}{\footnotesize SparseMask materializes an $N \times N$ Boolean mask; the SparseGather gather formulation avoids it. Masked rows use the fused cuDNN flash kernel on the measured H100 stack, so the Native FA-2 $\times$ marks absence of native FA-2, not absence of a fused kernel. DenseFlash is fastest in both time and memory at every measured $N$. Among cutoff-retaining variants, SparseMask is fastest through $N{=}2048$ and FlexAttention (not listed) from $N{=}4096$ ($0.229$\,ms/$12.6$\,MB at $4096$, $0.844$\,ms/$25.2$\,MB at $8192$). SparseGather is on no measured frontier: it beats CachedDistAttention from $N{=}2048$, loses to SparseMask through $N{=}4096$, and at $N{=}8192$ is slower and larger than FlexAttention ($0.990$\,ms/$199$\,MB versus $0.844$\,ms/$25.2$\,MB) and slower than DenseFlash ($0.355$\,ms).}
 \end{tabular}
 }
 \end{table}
