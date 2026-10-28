@@ -10,7 +10,7 @@ At vanvliet-scale sequence lengths the $B{=}1$ reference puts every practical co
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n_h100.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer, fp16, $B{=}64$, inference mode). Dotted: quadratic projections for the masked variants (fit rule: \cref{sec:app_projection}). SparseGather uses its current \texttt{matmul} implementation; the earlier \texttt{sdpa} and \texttt{fused} implementations are limited to $B\cdot N\leq65{,}535$. Backend labels are probe-checked against dispatched CUDA kernels; \texttt{flash} denotes the unmasked flash path rather than native FlashAttention-2. Per-backend and per-$K$ detail: \cref{fig:app_speed_detail}.}
+    \caption{Attention forward time on the H100 (per-layer, fp16, $B{=}64$, inference mode). Dotted: quadratic projections for the masked variants (fit rule: \cref{sec:app_projection}). SparseGather uses its current \texttt{matmul} implementation; the earlier \texttt{sdpa} and \texttt{fused} implementations are limited to $B\cdot N\leq65{,}535$. Backend labels are probe-checked against dispatched CUDA kernels; \texttt{flash} denotes the unmasked flash path rather than native FlashAttention-2. Per-backend and per-$K$ detail: \cref{fig:app_speed_detail}.}
     \label{fig:speed_vs_n}
 \end{figure}
 
@@ -21,7 +21,7 @@ Memory separates the families more sharply than time (\cref{fig:memory_vs_n}). A
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{04_memory_vs_n.pdf}
-    \caption{Attention forward-pass memory vs.\ sequence length $N$ on the H100 ($B{=}64$, inference mode, fp16, $L{=}1$). Dashed: FlexAttention, which coincides with DenseFlash; dotted: quadratic projections for CachedDistAttention and SparseMask (\cref{sec:app_projection}).}
+    \caption{Attention forward-pass memory on the H100 ($B{=}64$, inference mode, fp16, $L{=}1$). FlexAttention is drawn dashed only so its overlap with DenseFlash stays visible; dotted: quadratic projections for CachedDistAttention and SparseMask (\cref{sec:app_projection}).}
     \label{fig:memory_vs_n}
 \end{figure}
 
@@ -69,7 +69,7 @@ $64$         & $0.9839 \pm 0.0003$ & $209.9 \pm 8.0$ & $0.9953 \pm 0.0001$ & $37
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{knn_sweep_metrics_bootstrap.pdf}
-    \caption{Tracking metrics versus the neighbour count $K$ on vanvliet, averaged over all six conditions: TRA and AOGM. Line: three-seed mean; band: $95\%$ cluster-bootstrap CI over conditions and sequences, stratified by seed. In-sample and held-out \texttt{trpL} values: \cref{tab:knn_sweep_multi}.}
+    \caption{Tracking metrics on vanvliet averaged over all six conditions. Line: three-seed mean; band: $95\%$ cluster-bootstrap CI over conditions and sequences, stratified by seed. In-sample and held-out \texttt{trpL} values: \cref{tab:knn_sweep_multi}.}
     \label{fig:knn_sweep_metrics}
 \end{figure}
 
@@ -131,7 +131,7 @@ CNN NT-Xent (frozen) & $0.5778 \pm 0.0037$ & $0.5634 \pm 0.0004$ & $0.5604 \pm 0
 Nearest-centroid ($K{=}1$) & $0.812$ & $0.811$ & --- & --- \\
 \bottomrule
 \end{tabular*}
-    \caption{K-nearest-neighbour candidate probing on vanvliet (MLP probe): top-1 accuracy, F1, and negative log-likelihood for the eight feature rows plus a nearest-centroid $K{=}1$ baseline (geometry-only rule, top-1 only), mean $\pm$ sample standard deviation across probe seeds $42/43/44$. Protocol: \cref{sec:probe_protocol}.}
+    \caption{K-nearest-neighbour candidate probing on vanvliet (MLP probe), mean $\pm$ sample standard deviation across probe seeds $42/43/44$; the nearest-centroid $K{=}1$ row is a geometry-only rule, not a trained probe, and is evaluated on top-1 only. Protocol: \cref{sec:probe_protocol}.}
 \label{tab:edge_probe_knn}
 \end{table}
 
@@ -163,7 +163,7 @@ Original Trackastra (greedy)~\cite{gallusser2024trackastra} & $29.0$ & -- & $11.
 \bottomrule
 \end{tabular}
 }
-\caption{Learned-feature injection under the trained protocol: our encoder (DynaCLR ScaledCNN) against the reference's published rows on the Bacteria (vanvliet) and DeepCell benchmarks; ours uses the reference-matched $91/27$ association-head training split on the same frozen encoder. The exposure column records whether the encoder saw the evaluation split during pretraining. Published rows without a seed spread are point estimates; the Original Trackastra DeepCell value is the paper's greedy AOGM with GT detections.}
+\caption{Learned-feature injection under the trained protocol: our DynaCLR ScaledCNN against the reference's published rows; ours uses the reference-matched $91/27$ association-head training split on the same frozen encoder. The exposure column records whether the encoder saw the evaluation split during pretraining. Published rows without a seed spread are point estimates; the Original Trackastra DeepCell value is the paper's greedy AOGM with GT detections.}
 \label{tab:feature_injection}
 \end{table}
 

@@ -47,7 +47,7 @@ Cell instances & $75{,}828$ & $49{,}078$ \\
 \quad objects per window & $161.6$ & -- \\
 \bottomrule
 \end{tabular*}
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments; the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}). In the split statistics, \emph{windows} counts the stride-1 four-frame windows of the 24-sequence vanvliet training/validation split (22 train + 2 val), and \emph{pooled windows} adds \texttt{recA/151028-01} (16 windows), the scope of the pooled-objects total.}
+\caption{Full dataset statistics for vanvliet~\cite{vanvliet2018} and DeepCell~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments; the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}). In the split statistics, \emph{windows} counts the stride-1 four-frame windows of the 24-sequence vanvliet training/validation split (22 train + 2 val), and \emph{pooled windows} adds \texttt{recA/151028-01} (16 windows), the scope of the pooled-objects total.}
 \label{tab:app_dataset_stats}
 \end{table}
 
@@ -111,7 +111,7 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep. Curves that coincide are omitted: the successive SparseGather implementations stay within $43\%$ of one another, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
+    \caption{Attention forward time on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Ratio to CachedDistAttention, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep. Curves that coincide are omitted: the successive SparseGather implementations stay within $43\%$ of one another, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
     \label{fig:app_speed_detail}
 \end{figure}
 
@@ -122,7 +122,7 @@ The per-layer distance-cache effect discussed in \cref{sec:eval_speed} is isolat
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{16_dist_cache_effect.pdf}
-    \caption{Isolated effect of the per-layer distance work: single-layer ($L = 1$) forward-only operator-time ratio, forward time without the distance cache divided by forward time with it (the \texttt{dist\_cache} flag; H100 verified grid, fp16). For CachedDistAttention the flag toggles the shared $2$-D distance cache; for SparseMask ($K{=}16$) it instead moves the KNN-index construction inside the timed forward, so its ratio measures mask-construction cost, not the cross-layer cache. Isolated operator ratios, not end-to-end training speedups (\cref{sec:eval_amdahl}); per-backend detail for the gather family: \cref{fig:app_speed_detail}.}
+    \caption{Isolated effect of the per-layer distance work: single-layer ($L = 1$) forward-only ratio of forward time without vs.\ with the distance cache (\texttt{dist\_cache} flag; H100 verified grid, fp16). For CachedDistAttention the flag toggles the shared $2$-D distance cache; for SparseMask ($K{=}16$) it instead moves the KNN-index construction inside the timed forward, so its ratio measures mask-construction cost, not the cross-layer cache. Per-backend detail for the gather family: \cref{fig:app_speed_detail}.}
     \label{fig:dist_cache_effect}
 \end{figure}
 
@@ -131,7 +131,7 @@ The kernel/mask decomposition behind the masked-dense cost is shown in \cref{fig
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{20_mask_decomposition.pdf}
-    \caption{Mask-overhead decomposition (H100, fp16, $B{=}1$, forced-backend arms with per-row kernel-name verification). (a)~Additive-mask construction in isolation. (b)~Kernel-level forward times at the dispatchable head dimension $d_{\text{head}}{=}64$, including cuDNN carrying a prebuilt float mask and the causal arm without an $N{\times}N$ mask input. (c)~Incremental peak memory of the causal arm (linear) vs a prebuilt \emph{bool} mask, which the dispatcher materializes to float at $O(N^2)$.}
+    \caption{Mask-overhead decomposition (H100, fp16, $B{=}1$, forced-backend arms with per-row kernel-name verification). (a)~Mask construction in isolation; (b)~kernel-level forward times; (c)~incremental peak memory, with the prebuilt \emph{bool} mask materialized to float at $O(N^2)$ inside the dispatcher.}
     \label{fig:mask_decomposition}
 \end{figure}
 
@@ -285,7 +285,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs. (b)~Per-condition means, sparsest (cib) to densest (rpsM); the dashed line repeats the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Distribution over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs; (b)~per condition, sparsest (cib) to densest (rpsM), the dashed line repeating the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 

@@ -19,9 +19,9 @@ In the benchmark configuration, \texttt{DenseMasked} is a config key, not a disp
 
 \begin{table}[tbp]
 \centering
-\caption{Comparative complexity of the attention architectures. A $\times$ in
+\caption{Complexity of the compared attention architectures. A $\times$ in
 the Native FA-2 column marks the absence of native FlashAttention-2, not of a
-fused kernel: the masked rows dispatch to the fused cuDNN path. Measured
+fused kernel (masked rows dispatch to the fused cuDNN path). Measured
 cost: \cref{sec:eval_speed}.}
 \label{tab:complexity}
 {\footnotesize
