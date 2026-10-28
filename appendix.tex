@@ -47,7 +47,7 @@ Cell instances & $75{,}828$ & $49{,}078$ \\
 \quad objects per window & $161.6$ & -- \\
 \bottomrule
 \end{tabular*}
-\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments; the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}). The split statistics cover the vanvliet training/validation split of 24 sequences (22 train + 2 val) defined in \texttt{vanvliet\allowbreak\_baseline\allowbreak\_clean\allowbreak.yaml}: windows ($1{,}171$) counts the stride-1 four-frame windows of that 24-sequence train+val split; pooled windows ($1{,}187$) is the same pool plus \texttt{recA/151028-01} (16 windows), the scope over which the pooled-objects total ($191{,}808$) is computed.}
+\caption{Full dataset statistics for the vanvliet dataset~\cite{vanvliet2018} and the DeepCell dataset~\cite{schwartz2023}. The per-sample $N$ rows describe the full-frame windows used in the attention and $K$-sweep experiments; the learned-feature injection protocol instead trains and evaluates on spatial crops (\cref{sec:injection_protocol}). In the split statistics, \emph{windows} counts the stride-1 four-frame windows of the 24-sequence vanvliet training/validation split (22 train + 2 val), and \emph{pooled windows} adds \texttt{recA/151028-01} (16 windows), the scope of the pooled-objects total.}
 \label{tab:app_dataset_stats}
 \end{table}
 
@@ -111,7 +111,7 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention (dashed line at ratio $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, with the CachedDistAttention reference (dashed): all $K$ share the launch-bound ${\sim}0.28$\,ms plateau below $N{\approx}1024$ and then scale with $N{\cdot}K$, while CachedDistAttention is dominated by its $N{\times}N$ attention above $N{\approx}2048$, so every $K$ crosses CachedDistAttention by $N{=}8192$ (larger $K$ later). Curves that coincide are omitted and stated instead: the successive SparseGather implementations stay within $43\%$ of one another (from $27\%$ faster to $43\%$ slower), SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
+    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention (dashed line at $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, dashed curve: CachedDistAttention reference. Curves that coincide are omitted: the successive SparseGather implementations stay within $43\%$ of one another, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
     \label{fig:app_speed_detail}
 \end{figure}
 
@@ -122,7 +122,7 @@ The per-layer distance-cache effect discussed in \cref{sec:eval_speed} is isolat
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{16_dist_cache_effect.pdf}
-    \caption{Isolated effect of the per-layer distance work, as the single-layer ($L = 1$) forward-only operator-time ratio, forward time without the distance cache divided by forward time with the distance cache (the \texttt{dist\_cache} flag; H100 verified grid, fp16). For CachedDistAttention (\texttt{dense\_masked}, \texttt{knn\_neighbors=-1}) the flag toggles the shared $2$-D distance cache, a $1.26$--$1.76\times$ range. For SparseMask ($K{=}16$) the same flag instead moves the KNN-index construction inside the timed forward, so its $2.22$--$2.60\times$ range measures KNN/mask-construction cost, not the cross-layer distance cache. These are isolated operator ratios, not end-to-end training speedups: the end-to-end cache effect is unresolved, predicted ${\approx}1.02$--$1.04$ (\cref{tab:e2e_accounting}). The effect is method- and $N$-dependent rather than a constant multiplier. Per-backend detail for the gather family: \cref{fig:app_speed_detail}.}
+    \caption{Isolated effect of the per-layer distance work: single-layer ($L = 1$) forward-only operator-time ratio, forward time without the distance cache divided by forward time with it (the \texttt{dist\_cache} flag; H100 verified grid, fp16). For CachedDistAttention the flag toggles the shared $2$-D distance cache; for SparseMask ($K{=}16$) it instead moves the KNN-index construction inside the timed forward, so its ratio measures mask-construction cost, not the cross-layer cache. Isolated operator ratios, not end-to-end training speedups (\cref{sec:eval_amdahl}); per-backend detail for the gather family: \cref{fig:app_speed_detail}.}
     \label{fig:dist_cache_effect}
 \end{figure}
 
@@ -131,7 +131,7 @@ The kernel/mask decomposition behind the masked-dense cost is shown in \cref{fig
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{20_mask_decomposition.pdf}
-    \caption{Mask-overhead decomposition (H100, fp16, $B{=}1$, forced-backend arms with per-row kernel-name verification). (a) Additive-mask construction in isolation, quadratic in $N$ for both decay modes and both distance-cache regimes. (b) Kernel-level forward times at the dispatchable head dimension $d_{\text{head}}{=}64$: the unmasked FA2 and cuDNN kernels are intrinsically comparable (cuDNN faster); carrying a prebuilt float mask into cuDNN costs $2.1\times$; the memory-efficient kernel is slower still; the causal arm (no $N{\times}N$ mask input) is the fastest cuDNN configuration. (c) Incremental peak memory of the causal arm (linear) vs a prebuilt \emph{bool} mask (the dispatcher materializes it to float at $O(N^2)$: $1032$\,MB at $N{=}8192$).}
+    \caption{Mask-overhead decomposition (H100, fp16, $B{=}1$, forced-backend arms with per-row kernel-name verification). (a)~Additive-mask construction in isolation. (b)~Kernel-level forward times at the dispatchable head dimension $d_{\text{head}}{=}64$, including cuDNN carrying a prebuilt float mask and the causal arm without an $N{\times}N$ mask input. (c)~Incremental peak memory of the causal arm (linear) vs a prebuilt \emph{bool} mask, which the dispatcher materializes to float at $O(N^2)$.}
     \label{fig:mask_decomposition}
 \end{figure}
 
@@ -149,7 +149,7 @@ SparseGather matmul ($K{=}16$) & 32768 & $266.8$\,ms / $50.9$\,GB & OOM & infere
 FlexAttention & 32768 & $1380.3$\,ms / $6.4$\,GB & $1375.8$\,ms / $6.5$\,GB & fits both \\
 \bottomrule
 \end{tabular}
-\caption{One representative shape per method, forward pass only ($L{=}1$, $B{=}64$, fp16, shared spatial graph). Inference is measured under \texttt{torch.no\_grad}; grad-forward builds the autograd graph but does not call backward. The SparseGather $K{=}16$ grad-forward OOM is the saved gathered $K/V$ activations; inference fits. These rows isolate the mode effect and are not a full grid. Source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}.}
+\caption{Inference vs grad-forward at one representative shape per method (forward pass only; $L{=}1$, $B{=}64$, fp16, shared spatial graph). Grad-forward builds the autograd graph but does not call backward; the SparseGather $K{=}16$ grad-forward OOM is the retained gathered $K/V$ activations. The rows isolate the mode effect, not a full grid. Source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}.}
 \label{tab:app_mode_ablation}
 \end{table}
 
@@ -185,11 +185,8 @@ $N$ & Prepare (ms) & Compile (s) & Total setup (s) & Setup peak (MiB) & Steady (
 \caption{FlexAttention setup and steady state at $B{=}64$ on the H100
 (fp16, $L{=}1$, inference mode, cold Inductor cache). Prepare: block-mask
 construction plus compiled-wrapper creation. Compile: first-call overhead
-after subtracting one steady-state execution. Total setup: prepare plus
-compile, excluding the one execution already counted in the steady-state
-column. Setup peak: transient high-water mark during prepare. The first shape
-in a fresh process is slower ($3.2$\,s compile at $N{=}128$); the retained
-block-mask state is small. Source:
+minus one steady-state execution. Total setup: prepare plus compile. Setup
+peak: transient high-water mark during prepare. Source:
 \texttt{benchmark\_attn/results/\allowbreak flex\_setup\_h100\_b64.csv}.}
 \label{tab:app_flex_setup}
 \end{table}
@@ -197,34 +194,21 @@ block-mask state is small. Source:
 \begin{table}[tbp]
 \centering
 \caption{Naming map for the compared architectures (one display name per
-concept; the \texttt{knn\_neighbors} selector is $-2$ for DenseFlash, $-1$ for
-CachedDistAttention, and $>0$ for the KNN-restricted variants).
-\texttt{DenseMasked} = \texttt{CachedDistAttention} =
-\texttt{RelativePositionalAttention} with the distance cache on; the
-per-layer-distance Trackastra baseline is approximated by
-\texttt{dense\_masked} with the distance cache off, which recomputes distances
-on every call (the original class is not separately timed in the verified grid).
-Results text uses the registry keys, which add a \texttt{sparse\_} prefix to the
-CSV keys (\texttt{gather\_sdpa}$\rightarrow$\texttt{sparse\_gather\_sdpa},
-\texttt{mask\_knn}$\rightarrow$\texttt{sparse\_mask}). Dispatch names the SDPA
-backend selected on the H100; \emph{cuDNN flash} is the masked cuDNN
-fused-attention path, not FlashAttention-2. The \texttt{flash} label is a
-non-exclusive probe match: on this stack it can also match the cuDNN fused
-kernel, so it denotes the unmasked flash path rather than proof of native
-FlashAttention-2. Masked rows still build and pass an explicit $N\times N$ mask
-(and, for CachedDistAttention, an additive distance-decay bias) inside the timed
-forward.}
+concept). Dispatch names the SDPA backend selected on the H100; \emph{cuDNN} is
+the masked fused-attention path. Masked rows build and pass an explicit
+$N\times N$ mask (for CachedDistAttention, additionally the distance-decay
+bias) inside the timed forward.}
 \label{tab:attn_names}
 {\small
 \begin{tabularx}{\textwidth}{@{}l X l@{}}
 \toprule
 \textbf{Display name} & \textbf{Benchmark key(s) and \texttt{knn\_neighbors}} & \textbf{Dispatch (H100)} \\
 \midrule
-RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN flash \\
-CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN flash \\
+RelativePositionalAttention & \texttt{dense\_masked} (cache off) & cuDNN \\
+CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}$=-1$ & cuDNN \\
 DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
 SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
-SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN flash \\
+SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN \\
 \bottomrule
 \end{tabularx}
 }
@@ -313,7 +297,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+47.5$ AOGM, $-0.0022$ TRA; 95\% CI $[+32.1,+62.0]$ AOGM, $[-0.0036,-0.0011]$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0072,-0.0001]$ TRA}} \\
 \bottomrule
 \end{tabular*}
-\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); protocol in \cref{sec:training_config}. Per-fold values are given at seeds $42$ and $43$; each fold trains on five conditions and tests the sixth. The absolute AOGM here is a cross-condition number and is \emph{not} comparable to the paper's in-domain $23/2/6$ split, which trains on the test conditions, has no \texttt{recA} test video, and uses batch $192$/delta $1$; only the paired difference is interpreted. Removing the cutoff worsened tracking accuracy in all $12/12$ fold--seed comparisons (DenseFlash $-$ CachedDistAttention: AOGM positive, TRA negative), but the penalty is small and only two seeds exist: pooled $+47.5$ AOGM, $+45.9$ at seed $42$ and $+49.1$ at seed $43$. Removing the cutoff increases AOGM in every fold; the table reports the absolute paired difference. Relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. The $\pm$ in the mean rows is the across-condition spread, not measurement noise. Per-condition masked AOGM is $160.6$ (\texttt{rpsM}), $704.8$ (\texttt{recA}), $37.7$ (\texttt{pheA}), $198.8$ (\texttt{metA}), $5.0$ (\texttt{cib}), and $40.9$ (\texttt{trpL}), with median $100.4$ across the twelve cells. The \texttt{recA} fold is driven by two videos (\texttt{151027}-06 and \texttt{151027}-10, $57$--$62\%$ of its error); \texttt{151027}-10 is the empty-frames video the reference omits from training but our CV includes. Excluding it lowers \texttt{recA} to $551$--$583$; excluding both gives $388$--$414$.}
+\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); per-fold values at seeds $42$ and $43$, protocol in \cref{sec:training_config}. The table reports absolute paired differences (DenseFlash $-$ CachedDistAttention); relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. The $\pm$ in the mean rows is the across-condition spread, not measurement noise.}
 \label{tab:cv_results}
 \end{table}
 
@@ -325,7 +309,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a) Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells: each frame is weighted by its number of directed cell pairs, the same weighting as the overall mean; the dashed line marks $42.7\%$. (b) The same statistic averaged per condition, from the sparsest (cib) to the densest (rpsM); the dashed line repeats the overall mean. The $213$ two-cell frames at $1.0$ contain $0.6\%$ of all cells and contribute negligibly to the pair-weighted distribution ($0.004\%$ of pairs); unweighted, they are $13.6\%$ of frames. This is a same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs; the dashed line marks the overall mean. (b)~The same statistic averaged per condition, sparsest (cib) to densest (rpsM). Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 
@@ -336,8 +320,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{table}[H]
 \centering
 \small
-% tabular* with \extracolsep fill: full \textwidth instead of 94% natural width.
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X cccc@{}}
 \toprule
 Distortion & Registration (ICP) & Warp-family solver & Oracle (true warp) & Random \\
 \midrule
@@ -351,8 +334,9 @@ per-cell jitter $\sigma{=}8$ & $0.956$ & -- & $0.953$ & $0.026$ \\
 \textbf{applied configuration} (affine $10^\circ$ + jitter $4$ + dropout $0.1$) & $\mathbf{0.854}$ & $\mathbf{0.982}$ & $\mathbf{0.999}$ & $0.032$ \\
 wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ & $0.900$ & $0.933$ & $0.031$ \\
 \bottomrule
-\end{tabular*}
-\caption{Fraction of warp-induced identity correspondences recovered from cell coordinates alone, on 92 vanvliet frames from 8 experiments (mean $42.7$ cells per frame; range $20$--$135$; $15$ warp draws per frame; seed $42$). The registration column is a single-start ICP matcher whose initialization fails under large rotations --- under the strong affine only $62\%$ of its runs converge and $37\%$ lock into a wrong local optimum --- so its values are a lower bound, not a solvability limit; the earlier artifact quoted these numbers as the headline. The warp-family column knows the pretext's own warp family (rotation composed with independent $x/y$ scale) and is initialization-free: it recovers every pure-affine configuration exactly and $0.982$/$0.900$ under the applied/wider full configurations, against a random-assignment level of ${\sim}0.03$. The oracle column hands the matcher the true warp and isolates the residual per-cell ambiguity (jitter versus inter-cell spacing): $0.999$ and $0.933$. The warp-family column is empty ($--$) for the jitter-only rows, which apply no global transform. These numbers characterise the supervision signal --- the labels are largely a function of the coordinate inputs the pretext model already receives --- and neither measure what a trained model learns nor devalue the pretext by themselves (\cref{sec:pretext}).}
+\end{tabularx}
+\captionsetup{format=plain}
+\caption{Fraction of warp-induced identity correspondences recovered from cell coordinates alone (92 vanvliet frames, 8 experiments, 15 warp draws per frame, seed $42$). The warp-family entry is empty for jitter-only rows, which apply no global transform; these rates characterise the supervision signal, not what a trained model learns (\cref{sec:pretext}).}
 \label{tab:app_pretext}
 \end{table}
 
