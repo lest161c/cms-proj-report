@@ -231,20 +231,14 @@ fitted models are
 \begin{align}
 t(N) &= a_t N^2 + b_t N + c_t \quad \text{(CachedDistAttention, SparseMask)},
 \label{eq:projection_time_quad}\\
-t(N) &= a_t N + b_t \quad \text{(SparseGather)},
-\label{eq:projection_time_lin}\\
-m(N) &= a_m N^2 + b_m N + c_m \quad \text{(CachedDistAttention, SparseMask)},
-\label{eq:projection_memory_quad}\\
-m(N) &= a_m N + b_m \quad \text{(SparseGather)}.
-\label{eq:projection_memory_lin}
+m(N) &= a_m N^2 + b_m N + c_m \quad \text{(CachedDistAttention, SparseMask)}.
+\label{eq:projection_memory_quad}
 \end{align}
 The coefficients are obtained with \texttt{numpy.polyfit} on all successful
 measured points of that series, in linear $N$ (not log-log). The fit is
 evaluated only beyond the last measured $N$, up to $32768$, and drawn dotted;
-measured points always take precedence. DenseFlash and FlexAttention are
-measured to $N{=}32768$ and are not projected. The SparseGather $K{=}16$
-training-forward run OOMs at $N{=}32768$; its inference run measures that
-shape, so the inference figure has no SparseGather projection there. The
+measured points always take precedence. DenseFlash, FlexAttention, and
+SparseGather are measured to $N{=}32768$ and are not projected. The
 per-series coefficients and the fitted range are recorded in the
 \texttt{.meta.json} sidecars next to the figures
 (\texttt{curated/figures/01\_speed\_vs\_n\_h100.meta.json},
