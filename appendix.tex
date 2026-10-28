@@ -135,27 +135,9 @@ The kernel/mask decomposition behind the masked-dense cost is shown in \cref{fig
     \label{fig:mask_decomposition}
 \end{figure}
 
-\begin{table}[tbp]
-\centering
-\scriptsize
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Method & $N$ & Inference & Grad-forward & Note \\
-\midrule
-DenseFlash & 32768 & $319.6$\,ms / $6.4$\,GB & $320.4$\,ms / $6.5$\,GB & fits both \\
-CachedDistAttention & 4096 & $85.3$\,ms / $36.3$\,GB & $85.0$\,ms / $36.3$\,GB & fits both \\
-SparseMask ($K{=}16$) & 4096 & $21.9$\,ms / $17.2$\,GB & $21.7$\,ms / $17.2$\,GB & fits both \\
-SparseGather matmul ($K{=}16$) & 32768 & $266.8$\,ms / $50.9$\,GB & OOM & inference only \\
-FlexAttention & 32768 & $1380.3$\,ms / $6.4$\,GB & $1375.8$\,ms / $6.5$\,GB & fits both \\
-\bottomrule
-\end{tabular}
-\caption{Inference vs grad-forward at one representative shape per method (forward pass only; $L{=}1$, $B{=}64$, fp16, shared spatial graph). Grad-forward builds the autograd graph but does not call backward; the SparseGather $K{=}16$ grad-forward OOM is the retained gathered $K/V$ activations. The rows isolate the mode effect, not a full grid. Source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}.}
-\label{tab:app_mode_ablation}
-\end{table}
+The inference-versus-grad-forward mode effect is within noise for the fused SDPA paths: at the representative measured shapes, grad-forward times and working sets agree with the inference values to within ${\sim}2\%$ (DenseFlash $320.4$ vs $319.6$\,ms and $6.5$ vs $6.4$\,GB at $N{=}32768$; grad-forward builds the autograd graph but does not call backward). The exception is the gather path: its manual gather and matmul keep large tensors for the backward pass, while the fused paths save compact state. At $N{=}32768$ that activation memory is the difference between the $50.9$\,GB inference working set and the SparseGather $K{=}16$ training-forward out-of-memory (source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}).
 
-The mode effect is concentrated in the gather path: its manual gather and matmul keep large tensors for the backward pass, while the fused SDPA paths (DenseFlash, FlexAttention, SparseMask, CachedDistAttention) save compact state. At $N{=}32768$ that activation memory is the difference between the $50.9$\,GB inference working set and the training-forward out-of-memory.
-
-FlexAttention's steady-state values in \cref{tab:app_mode_ablation} exclude
+FlexAttention's steady-state values exclude
 one-time setup, which \cref{tab:app_flex_setup} records at $B{=}64$.
 Block-mask construction takes $5$--$39$\,ms, the first compiled call costs
 $1.05$--$1.16$\,s per shape after the first ($3.2$\,s for the first shape in
