@@ -1,9 +1,0 @@
-{
-  "figure": "probe_mlp",
-  "created_utc": "2026-10-28T13:43:41.932504+00:00",
-  "generator": "report-shorten/scripts/generate_probe_figure.py",
-  "sources": [
-    "schematic defined in the generator source; no data inputs"
-  ],
-  "values": "diagram geometry defined in generate_probe_figure.py"
-}

@@ -40,8 +40,6 @@ def main():
         generate_knn_sweep_bootstrap_figure.main()
     except FileNotFoundError as error:
         print(f'  ⚠ skipping knn_sweep_metrics_bootstrap: {error}')
-    import generate_probe_figure
-    generate_probe_figure.main()
 
 
 if __name__ == '__main__':
