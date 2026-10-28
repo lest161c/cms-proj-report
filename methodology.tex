@@ -28,8 +28,8 @@ faster than CachedDistAttention.}
 \toprule
 \textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Native FA-2} & \textbf{Locality} & \textbf{Target Regime} \\
 \midrule
-RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- (baseline) \\
-CachedDistAttention (DenseMasked) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ (masked) & \checkmark & --- (dense reference) \\
+RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & --- (baseline) \\
+CachedDistAttention (DenseMasked) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & --- (dense reference) \\
 DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ & all measured $N$ \\
 SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark & --- \\
 SparseMask & $\mathcal{O}(N k d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark & $\leq 2048$ (cutoff-retaining) \\
