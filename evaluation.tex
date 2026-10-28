@@ -10,7 +10,7 @@ At vanvliet-scale sequence lengths the $B{=}1$ reference puts every practical co
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n_h100.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer, fp16, $B{=}64$, inference mode). Solid: measured; dotted: quadratic projections for the masked variants (fit rule: \cref{sec:app_projection}). SparseGather uses its current \texttt{matmul} implementation; the earlier \texttt{sdpa} and \texttt{fused} implementations are limited to $B\cdot N\leq65{,}535$. Backend labels are probe-checked against dispatched CUDA kernels; \texttt{flash} denotes the unmasked flash path rather than native FlashAttention-2. Per-backend and per-$K$ detail: \cref{fig:app_speed_detail}.}
+    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer, fp16, $B{=}64$, inference mode). Dotted: quadratic projections for the masked variants (fit rule: \cref{sec:app_projection}). SparseGather uses its current \texttt{matmul} implementation; the earlier \texttt{sdpa} and \texttt{fused} implementations are limited to $B\cdot N\leq65{,}535$. Backend labels are probe-checked against dispatched CUDA kernels; \texttt{flash} denotes the unmasked flash path rather than native FlashAttention-2. Per-backend and per-$K$ detail: \cref{fig:app_speed_detail}.}
     \label{fig:speed_vs_n}
 \end{figure}
 
@@ -21,7 +21,7 @@ Memory separates the families more sharply than time (\cref{fig:memory_vs_n}). A
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{04_memory_vs_n.pdf}
-    \caption{Attention forward-pass memory vs.\ sequence length $N$ on the H100 ($B{=}64$, inference mode, fp16, $L{=}1$, log-log). Solid: measured; dashed: FlexAttention, drawn dashed because its memory is identical to DenseFlash's; dotted: quadratic projections for CachedDistAttention and SparseMask (\cref{sec:app_projection}). The grey line marks the $94$\,GB H100 VRAM limit.}
+    \caption{Attention forward-pass memory vs.\ sequence length $N$ on the H100 ($B{=}64$, inference mode, fp16, $L{=}1$). Dashed: FlexAttention, which coincides with DenseFlash; dotted: quadratic projections for CachedDistAttention and SparseMask (\cref{sec:app_projection}).}
     \label{fig:memory_vs_n}
 \end{figure}
 
@@ -69,7 +69,7 @@ $64$         & $0.9839 \pm 0.0003$ & $209.9 \pm 8.0$ & $0.9953 \pm 0.0001$ & $37
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{knn_sweep_metrics_bootstrap.pdf}
-    \caption{Multi-seed tracking $K$-sweep on vanvliet: TRA (left) and AOGM (right) versus the neighbour count $K$. Lines: three-seed means; bands: $95\%$ bootstrap CIs from the per-sequence evaluations (in-sample: conditions and sequences clustered; held-out \texttt{trpL}: sequences; stratified by seed). Blue: in-sample mean over the five training conditions; orange: held-out \texttt{trpL}. Means and seed spread: \cref{tab:knn_sweep_multi}.}
+    \caption{Multi-seed tracking $K$-sweep on vanvliet: TRA and AOGM versus the neighbour count $K$. Lines: three-seed means; bands: $95\%$ bootstrap CIs from the per-sequence evaluations (in-sample: conditions and sequences clustered; held-out \texttt{trpL}: sequences; stratified by seed). Means and seed spread: \cref{tab:knn_sweep_multi}.}
     \label{fig:knn_sweep_metrics}
 \end{figure}
 

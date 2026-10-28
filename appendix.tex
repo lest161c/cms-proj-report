@@ -111,7 +111,7 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{01_speed_vs_n_h100_detail.pdf}
-    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention (dashed line at $1.0$) for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep, colour encodes $K$, dashed curve: CachedDistAttention reference. Curves that coincide are omitted: the successive SparseGather implementations stay within $43\%$ of one another, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
+    \caption{Attention forward time vs.\ sequence length $N$ on the H100 (per-layer forward pass, $L = 1$, fp16). (a)~Forward-time ratio vs CachedDistAttention for all architectures, sparse variants at $K{=}16$; (b)~absolute forward time for the SparseGather context-size sweep. Curves that coincide are omitted: the successive SparseGather implementations stay within $43\%$ of one another, SparseMask is $K$-insensitive (time spread ${\le}2\%$ over $K{\in}\{2,\text{...},128\}$), and the relative-position bias changes the ratio by ${\pm}1.5\%$ at most.}
     \label{fig:app_speed_detail}
 \end{figure}
 
@@ -285,7 +285,7 @@ Fold & Held-out & CachedDistAttention & DenseFlash & CachedDistAttention & Dense
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs; the dashed line marks the overall mean. (b)~The same statistic averaged per condition, sparsest (cib) to densest (rpsM). Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Pair-weighted histogram of the frame-level value over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs. (b)~Per-condition means, sparsest (cib) to densest (rpsM); the dashed line repeats the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 
