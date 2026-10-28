@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
 """Bootstrapped version of the multi-seed K-sweep metrics figure.
 
-The figure is a within-condition generalization test, not an
-in-sample-vs-held-out comparison: condition difficulty dominates any absolute
-cross-condition comparison (the held-out condition trpL is among the easiest),
-so the only comparison that can express the generalization prior ("held-out
-performs worse") is paired on the same trpL sequences. The figure plots
+The figure shows how the tracking metrics change with the neighbour count
+$K$, averaged over all six vanvliet conditions — the configuration-ranking
+view, in which every configuration is evaluated on the same data. The band
+is a 95% two-level cluster bootstrap CI (sequences within conditions,
+conditions as clusters, stratified by training seed) computed from the
+per-sequence evaluation files, not from the three per-seed aggregates.
 
-* trpL held-out: checkpoints trained WITHOUT trpL (the K-sweep runs);
-* trpL in training: the same configurations trained WITH trpL (the pre-fix
-  reference runs behind the report table's in-training columns; no such runs
-  exist for K=2/8, which are plotted held-out only);
-
-each with 95% bootstrap CIs computed from the per-sequence evaluation files,
-stratified by training seed (sequence bootstrap within seed). The two-level
-cluster bootstrap over conditions and sequences is still computed for the
-in-sample scope and for the grand average over all six conditions
-("avg on ALL", the configuration-ranking metric), but only recorded in the
-sidecar, not plotted.
+Not plotted (but recorded in the sidecar): the in-sample (five training
+conditions) and held-out trpL scopes and the paired
+Δ(held-out − in-training) for the five matched configurations. Condition
+difficulty dominates absolute cross-condition comparisons (trpL is among
+the easiest conditions), so the generalization prior ("held-out performs
+worse") is only expressible within trpL; the report states that test in
+the text rather than the figure.
 
 Data: ``results/knn_sweep_multiseed/runs/<run>/eval_<COND>.csv`` (JSON
 ``{sequence: {TRA, AOGM}}``). Held-out arm: newest post-fix run per
@@ -74,8 +71,7 @@ DELTA_CONFIGS = ["baseline", "k4", "k16", "k32", "k64"]
 
 K_SWEEP_CONFIGS = ["k2", "k4", "k8", "k16", "k32", "k64", "baseline"]
 K_SWEEP_TICKS = ["2", "4", "8", "16", "32", "64", "dense"]
-OI_VERMILION = palette.VERMILION
-OI_GREEN = palette.GREEN
+OI_BLUE = palette.BLUE
 
 
 def load_sequences(run_dir: str | Path, condition: str) -> dict[str, tuple[float, float]]:
@@ -356,39 +352,30 @@ def plot(stats: dict) -> None:
     metrics = [("tra", "TRA"), ("aogm", "AOGM")]
     values_meta = []
     for ax, (metric, y_label) in zip(axes, metrics):
-        for color, marker, scope, label in [
-                (OI_VERMILION, "s", "trpl_heldout", "trpL (held out)"),
-                (OI_GREEN, "o", "trpl_intraining", "trpL (in training)")]:
-            xs, means, lows, highs = [], [], [], []
-            for pos, config in zip(positions, K_SWEEP_CONFIGS):
-                entry = stats.get((config, scope, metric))
-                # NaN at missing configurations breaks the line honestly
-                mean = entry["mean"] if entry else np.nan
-                low, high = entry["ci"] if entry else (np.nan, np.nan)
-                xs.append(pos)
-                means.append(mean)
-                lows.append(low)
-                highs.append(high)
-                if entry is not None:
-                    values_meta.append({"config": config,
-                                        "metric": f"{metric}_{scope}",
-                                        "mean": mean,
-                                        "ci95_low": low, "ci95_high": high})
-            ax.fill_between(xs, lows, highs, color=color, alpha=0.18,
-                            linewidth=0, zorder=1)
-            ax.plot(xs, means, color=color, marker=marker, markersize=3.2,
-                    linewidth=1.1, zorder=3, label=label)
+        xs, means, lows, highs = [], [], [], []
+        for pos, config in zip(positions, K_SWEEP_CONFIGS):
+            entry = stats.get((config, "all_conds", metric))
+            if entry is None:
+                continue
+            low, high = entry["ci"]
+            xs.append(pos)
+            means.append(entry["mean"])
+            lows.append(low)
+            highs.append(high)
+        ax.fill_between(xs, lows, highs, color=OI_BLUE, alpha=0.18,
+                        linewidth=0, zorder=1)
+        ax.plot(xs, means, color=OI_BLUE, marker="o", markersize=3.2,
+                linewidth=1.1, zorder=3)
         ax.set_xticks(positions)
         ax.set_xticklabels(K_SWEEP_TICKS, fontsize=7)
         ax.set_xlabel("Neighbour count $K$")
         ax.set_ylabel(y_label)
         add_horizontal_grid(ax)
         remove_top_right_spines(ax)
-        plotted = ("trpl_heldout", "trpl_intraining")
-        lows = [stats[(c, s, metric)]["ci"][0] for c in K_SWEEP_CONFIGS
-                for s in plotted if (c, s, metric) in stats]
-        highs = [stats[(c, s, metric)]["ci"][1] for c in K_SWEEP_CONFIGS
-                 for s in plotted if (c, s, metric) in stats]
+        lows = [stats[(c, "all_conds", metric)]["ci"][0]
+                for c in K_SWEEP_CONFIGS if (c, "all_conds", metric) in stats]
+        highs = [stats[(c, "all_conds", metric)]["ci"][1]
+                 for c in K_SWEEP_CONFIGS if (c, "all_conds", metric) in stats]
         if metric == "tra":
             span = max(highs) - min(lows)
             ax.set_ylim(min(lows) - 0.15 * span, max(highs) + 0.15 * span)
@@ -414,10 +401,7 @@ def plot(stats: dict) -> None:
                                         "mean": entry["mean"],
                                         "ci95_low": entry["ci"][0],
                                         "ci95_high": entry["ci"][1]})
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.subplots_adjust(bottom=0.32)
-    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False,
-               fontsize=7, bbox_to_anchor=(0.5, 0.0), borderaxespad=0.0)
+    fig.subplots_adjust(bottom=0.18)
     FIGS.mkdir(parents=True, exist_ok=True)
     meta = {
         "sources": [str(RUNS_DIR), str(SUMMARY_CSV)],
