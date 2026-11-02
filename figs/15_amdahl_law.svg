@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="495.785pt" height="310.936152pt" viewBox="0 0 495.785 310.936152" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="499.835pt" height="318.517827pt" viewBox="0 0 499.835 318.517827" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-10-16T17:31:38.387034</dc:date>
+    <dc:date>2026-10-29T13:48:11.029896</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -21,44 +21,44 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 310.936152 
-L 495.785 310.936152 
-L 495.785 0 
+   <path d="M 0 318.517827 
+L 499.835 318.517827 
+L 499.835 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 43.915 276.344589 
-L 488.585 276.344589 
-L 488.585 49.37439 
-L 43.915 49.37439 
+    <path d="M 43.915 283.925327 
+L 492.635 283.925327 
+L 492.635 49.912627 
+L 43.915 49.912627 
 z
 " style="fill: #ffffff"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
-      <path d="M 43.915 276.344589 
-L 43.915 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 283.925327 
+L 43.915 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_2">
       <defs>
-       <path id="me7f01a2507" d="M 0 0 
+       <path id="m165ae8b9c7" d="M 0 0 
 L 0 3.5 
 " style="stroke: #262626; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#me7f01a2507" x="43.915" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="43.915" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
       <!-- 0.00 -->
-      <g style="fill: #262626" transform="translate(37.3525 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(37.3525 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-30" d="M 186 2074 
+        <path id="TeXGyrePagella-Regular-11" d="M 186 2074 
 C 186 1325 320 678 544 365 
 C 768 51 1126 -128 1523 -128 
 C 2490 -128 2976 704 2976 2342 
@@ -72,7 +72,7 @@ C 2438 659 2195 96 1606 96
 C 986 96 723 742 723 2304 
 z
 " transform="scale(0.015625)"/>
-        <path id="TeXGyrePagella-Regular-2e" d="M 429 339 
+        <path id="TeXGyrePagella-Regular-f" d="M 429 339 
 C 429 147 602 -32 787 -32 
 C 992 -32 1171 141 1171 339 
 C 1171 531 992 710 794 710 
@@ -80,29 +80,29 @@ C 602 710 429 531 429 339
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
-      <path d="M 103.204333 276.344589 
-L 103.204333 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 103.744333 283.925327 
+L 103.744333 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_4">
       <g>
-       <use xlink:href="#me7f01a2507" x="103.204333" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="103.744333" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
       <!-- 0.02 -->
-      <g style="fill: #262626" transform="translate(96.641833 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(97.181833 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-32" d="M 102 -19 
+        <path id="TeXGyrePagella-Regular-13" d="M 102 -19 
 C 576 -6 1056 0 1530 0 
 C 2016 0 2509 -6 2995 -19 
 C 2982 115 2982 179 2982 269 
@@ -123,29 +123,29 @@ L 102 -19
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
-      <path d="M 162.493667 276.344589 
-L 162.493667 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 163.573667 283.925327 
+L 163.573667 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_6">
       <g>
-       <use xlink:href="#me7f01a2507" x="162.493667" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="163.573667" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
       <!-- 0.04 -->
-      <g style="fill: #262626" transform="translate(155.931167 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(157.011167 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-34" d="M 13 1306 
+        <path id="TeXGyrePagella-Regular-15" d="M 13 1306 
 L 83 1158 
 L 1792 1158 
 L 1792 678 
@@ -175,29 +175,29 @@ L 416 1568
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-34" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-15" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
-      <path d="M 221.783 276.344589 
-L 221.783 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 223.403 283.925327 
+L 223.403 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_8">
       <g>
-       <use xlink:href="#me7f01a2507" x="221.783" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="223.403" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
       <!-- 0.06 -->
-      <g style="fill: #262626" transform="translate(215.2205 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(216.8405 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-36" d="M 205 1581 
+        <path id="TeXGyrePagella-Regular-17" d="M 205 1581 
 C 205 525 717 -128 1542 -128 
 C 2374 -128 2995 531 2995 1402 
 C 2995 2138 2554 2618 1875 2618 
@@ -217,29 +217,29 @@ C 1082 83 787 550 787 1408
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-36" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-17" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_9">
-      <path d="M 281.072333 276.344589 
-L 281.072333 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 283.232333 283.925327 
+L 283.232333 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_10">
       <g>
-       <use xlink:href="#me7f01a2507" x="281.072333" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="283.232333" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
       <!-- 0.08 -->
-      <g style="fill: #262626" transform="translate(274.509833 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(276.669833 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-38" d="M 192 1018 
+        <path id="TeXGyrePagella-Regular-19" d="M 192 1018 
 C 192 358 723 -128 1446 -128 
 C 2278 -128 2970 525 2970 1318 
 C 2970 1830 2733 2106 2003 2438 
@@ -266,29 +266,29 @@ C 1024 2906 819 3162 819 3482
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-38" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-19" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_11">
-      <path d="M 340.361667 276.344589 
-L 340.361667 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 343.061667 283.925327 
+L 343.061667 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_12">
       <g>
-       <use xlink:href="#me7f01a2507" x="340.361667" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="343.061667" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
       <!-- 0.10 -->
-      <g style="fill: #262626" transform="translate(333.799167 288.789121) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(336.499167 296.370327) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-31" d="M 384 3827 
+        <path id="TeXGyrePagella-Regular-12" d="M 384 3827 
 L 429 3552 
 L 493 3552 
 L 1318 3923 
@@ -309,60 +309,60 @@ C 1421 4224 966 4032 384 3827
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(124.999954 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_13">
-      <path d="M 399.651 276.344589 
-L 399.651 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 402.891 283.925327 
+L 402.891 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_14">
       <g>
-       <use xlink:href="#me7f01a2507" x="399.651" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="402.891" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
       <!-- 0.12 -->
-      <g style="fill: #262626" transform="translate(393.0885 288.789121) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(124.999954 0)"/>
+      <g style="fill: #262626" transform="translate(396.3285 296.370327) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_15">
-      <path d="M 458.940333 276.344589 
-L 458.940333 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 462.720333 283.925327 
+L 462.720333 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_16">
       <g>
-       <use xlink:href="#me7f01a2507" x="458.940333" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m165ae8b9c7" x="462.720333" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
       <!-- 0.14 -->
-      <g style="fill: #262626" transform="translate(452.377833 288.789121) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-30"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-34" transform="translate(124.999954 0)"/>
+      <g style="fill: #262626" transform="translate(456.157833 296.370327) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-11"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-15" transform="translate(125 0)"/>
       </g>
      </g>
     </g>
     <g id="text_9">
      <!-- Attention share of step time ($s$) -->
-     <g style="fill: #262626" transform="translate(207.3875 301.271152) scale(0.085 -0.085)">
+     <g style="fill: #262626" transform="translate(209.4125 308.852827) scale(0.085 -0.085)">
       <defs>
-       <path id="TeXGyrePagella-Regular-41" d="M 96 -19 
+       <path id="TeXGyrePagella-Regular-22" d="M 96 -19 
 C 326 -6 563 0 794 0 
 C 1050 0 1312 -6 1568 -19 
 L 1568 173 
@@ -395,7 +395,7 @@ L 3155 1722
 L 1536 1722 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-74" d="M 141 2419 
+       <path id="TeXGyrePagella-Regular-55" d="M 141 2419 
 L 627 2445 
 L 627 602 
 C 627 128 838 -77 1331 -77 
@@ -418,7 +418,7 @@ L 141 2554
 L 141 2419 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-65" d="M 166 1402 
+       <path id="TeXGyrePagella-Regular-46" d="M 166 1402 
 C 166 998 256 653 435 410 
 C 685 70 1120 -128 1600 -128 
 C 1837 -128 2074 -77 2336 38 
@@ -444,7 +444,7 @@ L 1581 1690
 C 1286 1690 1120 1696 774 1728 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-6e" d="M 38 -19 
+       <path id="TeXGyrePagella-Regular-4f" d="M 38 -19 
 C 301 -6 570 0 832 0 
 C 1094 0 1363 -6 1626 -19 
 L 1626 173 
@@ -475,7 +475,7 @@ L 38 173
 L 38 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-69" d="M 134 -19 
+       <path id="TeXGyrePagella-Regular-4a" d="M 134 -19 
 C 403 -6 666 0 934 0 
 C 1203 0 1466 -6 1734 -19 
 L 1734 173 
@@ -499,7 +499,7 @@ C 1254 3974 1126 4109 941 4109
 C 742 4109 614 3981 614 3789 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-6f" d="M 205 1389 
+       <path id="TeXGyrePagella-Regular-50" d="M 205 1389 
 C 205 486 774 -128 1600 -128 
 C 2586 -128 3290 557 3290 1517 
 C 3290 2381 2662 3002 1786 3002 
@@ -512,8 +512,8 @@ C 2694 544 2368 83 1850 83
 C 1222 83 800 698 800 1606 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-20" transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-73" d="M 192 26 
+       <path id="TeXGyrePagella-Regular-1" transform="scale(0.015625)"/>
+       <path id="TeXGyrePagella-Regular-54" d="M 192 26 
 C 525 -83 774 -128 1069 -128 
 C 1907 -128 2502 320 2502 947 
 C 2502 1146 2451 1293 2323 1421 
@@ -536,7 +536,7 @@ L 262 915
 C 262 474 243 282 192 26 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-68" d="M 38 -19 
+       <path id="TeXGyrePagella-Regular-49" d="M 38 -19 
 C 301 -6 570 0 832 0 
 C 1094 0 1363 -6 1626 -19 
 L 1626 173 
@@ -567,7 +567,7 @@ L 38 173
 L 38 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-61" d="M 205 710 
+       <path id="TeXGyrePagella-Regular-42" d="M 205 710 
 C 205 211 506 -77 1011 -77 
 C 1126 -77 1235 -58 1280 -26 
 L 2074 525 
@@ -597,7 +597,7 @@ C 1888 531 1485 288 1235 288
 C 979 288 755 525 755 800 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-72" d="M 134 -19 
+       <path id="TeXGyrePagella-Regular-53" d="M 134 -19 
 C 397 -6 659 0 922 0 
 C 1229 0 1530 -6 1837 -19 
 L 1837 173 
@@ -623,7 +623,7 @@ L 134 173
 L 134 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-66" d="M 147 -19 
+       <path id="TeXGyrePagella-Regular-47" d="M 147 -19 
 C 416 -6 678 0 947 0 
 C 1216 0 1478 -6 1747 -19 
 L 1747 173 
@@ -652,7 +652,7 @@ L 147 173
 L 147 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-70" d="M 51 -1606 
+       <path id="TeXGyrePagella-Regular-51" d="M 51 -1606 
 L 51 -1798 
 C 320 -1786 582 -1779 851 -1779 
 C 1120 -1779 1382 -1786 1651 -1798 
@@ -686,7 +686,7 @@ C 2989 781 2560 250 1984 250
 C 1632 250 1370 365 1120 627 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-6d" d="M 102 -19 
+       <path id="TeXGyrePagella-Regular-4e" d="M 102 -19 
 C 371 -6 646 0 915 0 
 C 1171 0 1421 -6 1677 -19 
 L 1677 173 
@@ -732,7 +732,7 @@ L 102 173
 L 102 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-28" d="M 794 1344 
+       <path id="TeXGyrePagella-Regular-9" d="M 794 1344 
 C 794 320 1331 -678 2214 -1562 
 C 2234 -1523 2259 -1491 2291 -1459 
 C 2323 -1427 2355 -1402 2394 -1382 
@@ -745,7 +745,7 @@ C 1331 3878 794 2880 794 1856
 L 794 1344 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Italic-73" d="M 58 102 
+       <path id="TeXGyrePagella-Italic-54" d="M 58 102 
 C 301 -19 518 -70 742 -70 
 C 1056 -70 1350 45 1677 301 
 C 2003 557 2138 794 2138 1114 
@@ -770,7 +770,7 @@ L 198 947
 C 166 621 128 397 58 102 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-29" d="M 525 -1382 
+       <path id="TeXGyrePagella-Regular-a" d="M 525 -1382 
 C 563 -1402 595 -1427 627 -1459 
 C 659 -1491 685 -1523 704 -1562 
 C 1587 -678 2125 320 2125 1344 
@@ -784,85 +784,85 @@ C 1715 403 1338 -570 525 -1382
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Regular-41" transform="translate(0 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(77.799988 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(110.399979 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(142.999969 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(190.899963 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(249.09996 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(281.699951 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6f" transform="translate(310.399948 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(364.999939 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(423.199936 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(448.199921 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-68" transform="translate(490.599915 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(548.799911 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(598.799896 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(638.299881 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(686.199875 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6f" transform="translate(711.19986 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-66" transform="translate(765.79985 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(799.099838 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(824.099823 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(866.499817 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(899.099808 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-70" transform="translate(946.999802 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(1007.099792 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(1032.099777 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(1064.699768 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6d" transform="translate(1093.399765 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(1181.699753 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(1229.599747 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(1254.599731 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(1300.199722 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1339.099716 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-22" transform="translate(0 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(77.799927 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(110.399902 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(142.999878 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(190.899826 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(249.099777 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(281.699753 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-50" transform="translate(310.399719 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(364.999664 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(423.199615 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(448.199585 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-49" transform="translate(490.599548 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(548.7995 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(598.799454 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(638.299423 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(686.199371 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-50" transform="translate(711.199341 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-47" transform="translate(765.799286 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(799.099258 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(824.099228 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(866.499191 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(899.099167 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-51" transform="translate(946.999115 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(1007.09906 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(1032.09903 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(1064.699005 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4e" transform="translate(1093.398972 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(1181.698883 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(1229.598831 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(1254.598801 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(1300.198761 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1339.098724 0.59375)"/>
      </g>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_17">
-      <path d="M 43.915 276.344589 
-L 488.585 276.344589 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 283.925327 
+L 492.635 283.925327 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_18">
       <defs>
-       <path id="mff3823a558" d="M 0 0 
+       <path id="m23b4979e9b" d="M 0 0 
 L -3.5 0 
 " style="stroke: #262626; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="276.344589" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="283.925327" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
       <!-- 1.000 -->
-      <g style="fill: #262626" transform="translate(20.04 279.066855) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 286.647827) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_19">
-      <path d="M 43.915 249.324328 
-L 488.585 249.324328 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 256.066672 
+L 492.635 256.066672 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_20">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="249.324328" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="256.066672" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
       <!-- 1.025 -->
-      <g style="fill: #262626" transform="translate(20.04 252.046593) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(20.04 258.789172) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-35" d="M 83 877 
+        <path id="TeXGyrePagella-Regular-16" d="M 83 877 
 C 230 512 307 307 397 26 
 C 576 -70 832 -128 1107 -128 
 C 1536 -128 1990 58 2342 365 
@@ -890,52 +890,52 @@ L 83 877
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(174.999939 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_21">
-      <path d="M 43.915 222.304066 
-L 488.585 222.304066 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 228.208017 
+L 492.635 228.208017 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_22">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="222.304066" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="228.208017" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
       <!-- 1.050 -->
-      <g style="fill: #262626" transform="translate(20.04 225.026331) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 230.930517) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_23">
-      <path d="M 43.915 195.283804 
-L 488.585 195.283804 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 200.349363 
+L 492.635 200.349363 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_24">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="195.283804" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="200.349363" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
       <!-- 1.075 -->
-      <g style="fill: #262626" transform="translate(20.04 198.006069) scale(0.075 -0.075)">
+      <g style="fill: #262626" transform="translate(20.04 203.071863) scale(0.075 -0.075)">
        <defs>
-        <path id="TeXGyrePagella-Regular-37" d="M 282 3053 
+        <path id="TeXGyrePagella-Regular-18" d="M 282 3053 
 L 474 3053 
 L 518 3411 
 C 570 3808 614 3859 909 3859 
@@ -956,129 +956,129 @@ C 301 3450 282 3053 282 3053
 z
 " transform="scale(0.015625)"/>
        </defs>
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(174.999939 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_25">
-      <path d="M 43.915 168.263542 
-L 488.585 168.263542 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 172.490708 
+L 492.635 172.490708 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_26">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="168.263542" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="172.490708" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
       <!-- 1.100 -->
-      <g style="fill: #262626" transform="translate(20.04 170.985808) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 175.213208) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_27">
-      <path d="M 43.915 141.24328 
-L 488.585 141.24328 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 144.632053 
+L 492.635 144.632053 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_28">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="141.24328" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="144.632053" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_15">
       <!-- 1.125 -->
-      <g style="fill: #262626" transform="translate(20.04 143.965546) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 147.354553) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_29">
-      <path d="M 43.915 114.223018 
-L 488.585 114.223018 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 116.773398 
+L 492.635 116.773398 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_30">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="114.223018" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="116.773398" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
       <!-- 1.150 -->
-      <g style="fill: #262626" transform="translate(20.04 116.945284) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 119.495898) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_8">
      <g id="line2d_31">
-      <path d="M 43.915 87.202756 
-L 488.585 87.202756 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 88.914744 
+L 492.635 88.914744 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_32">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="87.202756" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="88.914744" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_17">
       <!-- 1.175 -->
-      <g style="fill: #262626" transform="translate(20.04 89.925022) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 91.637244) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="ytick_9">
      <g id="line2d_33">
-      <path d="M 43.915 60.182494 
-L 488.585 60.182494 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
+      <path d="M 43.915 61.056089 
+L 492.635 61.056089 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #cccccc; stroke-width: 0.5; stroke-linecap: square"/>
      </g>
      <g id="line2d_34">
       <g>
-       <use xlink:href="#mff3823a558" x="43.915" y="60.182494" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
+       <use xlink:href="#m23b4979e9b" x="43.915" y="61.056089" style="fill: #262626; stroke: #262626; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_18">
       <!-- 1.200 -->
-      <g style="fill: #262626" transform="translate(20.04 62.90476) scale(0.075 -0.075)">
-       <use xlink:href="#TeXGyrePagella-Regular-31"/>
-       <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(49.999985 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(74.999969 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(124.999954 0)"/>
-       <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(174.999939 0)"/>
+      <g style="fill: #262626" transform="translate(20.04 63.778589) scale(0.075 -0.075)">
+       <use xlink:href="#TeXGyrePagella-Regular-12"/>
+       <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(50 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(75 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(125 0)"/>
+       <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(175 0)"/>
       </g>
      </g>
     </g>
     <g id="text_19">
      <!-- Training speedup ($1 / ((1-s) + s/k)$) -->
-     <g style="fill: #262626" transform="translate(13.575 231.624489) rotate(-90) scale(0.085 -0.085)">
+     <g style="fill: #262626" transform="translate(13.575 235.683977) rotate(-90) scale(0.085 -0.085)">
       <defs>
-       <path id="TeXGyrePagella-Regular-54" d="M 115 4429 
+       <path id="TeXGyrePagella-Regular-35" d="M 115 4429 
 C 147 4064 160 3814 160 3398 
 L 358 3398 
 L 384 3904 
@@ -1106,7 +1106,7 @@ L 1414 4410
 L 115 4429 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-67" d="M 205 -826 
+       <path id="TeXGyrePagella-Regular-48" d="M 205 -826 
 C 205 -1408 774 -1811 1587 -1811 
 C 2554 -1811 3315 -1203 3315 -422 
 C 3315 38 3008 358 2560 358 
@@ -1146,7 +1146,7 @@ C 2266 1466 1997 1178 1606 1178
 C 1178 1178 890 1510 890 2003 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-64" d="M 224 1382 
+       <path id="TeXGyrePagella-Regular-45" d="M 224 1382 
 C 224 870 397 448 710 192 
 C 928 6 1229 -77 1645 -77 
 C 1773 -77 1920 -51 1952 -26 
@@ -1179,7 +1179,7 @@ C 2362 486 2048 288 1747 288
 C 1184 288 781 832 781 1594 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-75" d="M 115 2560 
+       <path id="TeXGyrePagella-Regular-56" d="M 115 2560 
 L 352 2560 
 C 608 2560 634 2515 634 2093 
 L 634 1018 
@@ -1210,7 +1210,7 @@ C 787 2867 454 2778 115 2739
 L 115 2560 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-2f" d="M 512 -960 
+       <path id="TeXGyrePagella-Regular-10" d="M 512 -960 
 C 563 -947 621 -941 672 -941 
 C 730 -941 781 -947 838 -960 
 L 2598 4160 
@@ -1219,7 +1219,7 @@ C 2381 4141 2323 4147 2272 4160
 L 512 -960 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-2212" d="M 512 1408 
+       <path id="TeXGyrePagella-Regular-8d" d="M 512 1408 
 L 4352 1408 
 C 4339 1472 4333 1536 4333 1600 
 C 4333 1664 4339 1728 4352 1792 
@@ -1228,7 +1228,7 @@ C 525 1728 531 1664 531 1600
 C 531 1536 525 1472 512 1408 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-2b" d="M 512 1408 
+       <path id="TeXGyrePagella-Regular-c" d="M 512 1408 
 L 2240 1408 
 L 2240 -320 
 C 2304 -307 2368 -301 2432 -301 
@@ -1247,7 +1247,7 @@ C 525 1728 531 1664 531 1600
 C 531 1536 525 1472 512 1408 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Italic-6b" d="M 51 6 
+       <path id="TeXGyrePagella-Italic-4c" d="M 51 6 
 L 109 -58 
 L 538 51 
 L 685 845 
@@ -1278,152 +1278,152 @@ C 493 1786 384 1344 51 6
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(0 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(61.299988 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(100.799973 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(150.799957 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(179.499954 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(237.699951 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(266.399948 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-67" transform="translate(324.599945 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(380.199936 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(405.199921 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-70" transform="translate(447.599915 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(507.699905 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(555.599899 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(603.499893 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-75" transform="translate(664.599884 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-70" transform="translate(724.899872 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(784.999863 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(809.999847 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(855.599838 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2f" transform="translate(905.599823 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(954.199814 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(999.799805 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(1045.399796 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2212" transform="translate(1110.959778 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(1202.51976 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1241.419754 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2b" transform="translate(1302.579742 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(1394.139725 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2f" transform="translate(1433.039719 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(1481.639709 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1526.039703 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1571.639694 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(0 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(61.299942 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(100.799911 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(150.799866 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(179.499832 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(237.699783 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(266.39975 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-48" transform="translate(324.599701 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(380.199646 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(405.199615 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-51" transform="translate(447.599579 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(507.699524 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(555.599472 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(603.49942 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-56" transform="translate(664.599365 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-51" transform="translate(724.899307 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(784.999252 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(809.999222 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(855.599182 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-10" transform="translate(905.599136 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(954.199097 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(999.799057 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(1045.399017 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-8d" transform="translate(1110.958957 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(1202.518866 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1241.418829 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-c" transform="translate(1302.578775 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(1394.138684 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-10" transform="translate(1433.038647 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(1481.638608 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1526.038571 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1571.638531 0.59375)"/>
      </g>
     </g>
    </g>
    <g id="line2d_35">
-    <path d="M 43.915 276.344589 
-L 133.918347 265.2947 
-L 223.030571 254.129342 
-L 310.360551 242.963499 
-L 396.799409 231.686728 
-L 481.456022 220.418997 
-L 488.585 219.459828 
-L 488.585 219.459828 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #e69f00; stroke-width: 1.8; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 133.838848 272.646519 
+L 221.964218 261.369557 
+L 309.190351 249.982929 
+L 394.618006 238.607807 
+L 479.146423 227.128407 
+L 492.635 225.275528 
+L 492.635 225.275528 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #e69f00; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_36">
-    <path d="M 43.915 276.344589 
-L 104.511313 265.184165 
-L 164.216503 253.960123 
-L 223.030571 242.675699 
-L 280.953517 231.334321 
-L 337.985341 219.939615 
-L 394.126042 208.495404 
-L 449.375621 197.005719 
-L 488.585 188.711308 
-L 488.585 188.711308 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #009e73; stroke-width: 1.8; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 104.163978 272.589552 
+L 163.513717 261.195194 
+L 221.964218 249.745753 
+L 279.515481 238.244921 
+L 336.167505 226.696592 
+L 391.920291 215.104862 
+L 446.773838 203.474033 
+L 492.635 193.572933 
+L 492.635 193.572933 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #009e73; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_37">
-    <path d="M 43.915 276.344589 
-L 82.233257 265.051494 
-L 119.660391 253.790852 
-L 157.087525 242.295574 
-L 193.623537 230.840581 
-L 229.268427 219.435828 
-L 264.913317 207.797748 
-L 299.667084 196.219067 
-L 334.420852 184.404723 
-L 368.283497 172.659705 
-L 402.146142 160.677056 
-L 435.117665 148.77447 
-L 468.089188 136.632689 
-L 488.585 128.961343 
-L 488.585 128.961343 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #0072b2; stroke-width: 1.8; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 81.683016 272.555368 
+L 119.451032 260.950997 
+L 156.31981 249.389805 
+L 192.289349 237.881807 
+L 228.258888 226.140933 
+L 263.329188 214.462548 
+L 298.399489 202.549109 
+L 332.570551 190.708216 
+L 366.741613 178.630464 
+L 400.013437 166.63612 
+L 433.285261 154.403521 
+L 465.657846 142.266031 
+L 492.635 131.969028 
+L 492.635 131.969028 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #0072b2; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_38">
-    <path d="M 43.915 276.344589 
-L 77.777645 265.117834 
-L 111.640291 253.655398 
-L 144.611814 242.261005 
-L 177.583337 230.628846 
-L 209.663737 219.075706 
-L 241.744138 207.283144 
-L 272.933417 195.581472 
-L 304.122695 183.639187 
-L 334.420852 171.800602 
-L 364.719008 159.720724 
-L 394.126042 147.758329 
-L 423.533076 135.554514 
-L 452.048988 123.482976 
-L 480.5649 111.170481 
-L 488.585 107.663186 
-L 488.585 107.663186 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #d55e00; stroke-width: 1.8; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 78.086062 272.350224 
+L 111.357886 260.846308 
+L 144.629709 249.104887 
+L 177.002295 237.445771 
+L 209.37488 225.54765 
+L 240.848226 213.743843 
+L 272.321573 201.700002 
+L 302.895681 189.763413 
+L 333.46979 177.586274 
+L 363.144659 165.53029 
+L 392.819529 153.233792 
+L 421.59516 141.073351 
+L 450.370792 128.673022 
+L 479.146423 116.025636 
+L 492.635 110.010026 
+L 492.635 110.010026 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #d55e00; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_39">
-    <path d="M 43.915 276.344589 
-L 488.585 276.344589 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #999999; stroke-width: 0.5; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 492.635 283.925327 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #999999; stroke-width: 0.5; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
-    <path d="M 43.915 276.344589 
-L 43.915 49.37439 
+    <path d="M 43.915 283.925327 
+L 43.915 49.912627 
 " style="fill: none; stroke: #262626; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
-    <path d="M 43.915 276.344589 
-L 488.585 276.344589 
+    <path d="M 43.915 283.925327 
+L 492.635 283.925327 
 " style="fill: none; stroke: #262626; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="line2d_40">
-    <path d="M 192.138333 276.344589 
-L 192.138333 49.37439 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d55e00; stroke-width: 1.2"/>
+    <path d="M 193.488333 283.925327 
+L 193.488333 49.912627 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d55e00; stroke-width: 1.2"/>
    </g>
    <g id="line2d_41">
-    <path d="M 43.915 243.920275 
-L 488.585 243.920275 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke-dasharray: 1.2,1.98; stroke-dashoffset: 0; stroke: #0072b2; stroke-width: 1.2"/>
+    <path d="M 43.915 250.494941 
+L 492.635 250.494941 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke-dasharray: 1.2,1.98; stroke-dashoffset: 0; stroke: #0072b2; stroke-width: 1.2"/>
    </g>
    <g id="line2d_42">
-    <path d="M 43.915 276.344589 
-L 112.531413 265.269863 
-L 180.256703 254.114133 
-L 247.090872 242.879438 
-L 313.033918 231.567964 
-L 378.085842 220.18205 
-L 442.246643 208.724196 
-L 488.585 200.304406 
-L 488.585 200.304406 
-" clip-path="url(#p71a8a9cebf)" style="fill: none; stroke: #56b4e9; stroke-width: 2.5; stroke-linecap: square"/>
+    <path d="M 43.915 283.925327 
+L 112.257124 272.65676 
+L 179.70001 261.310789 
+L 246.243657 249.889669 
+L 311.888066 238.395811 
+L 376.633236 226.831785 
+L 440.479168 215.200321 
+L 492.635 205.525745 
+L 492.635 205.525745 
+" clip-path="url(#p0b61708b72)" style="fill: none; stroke: #56b4e9; stroke-width: 2.5; stroke-linecap: square"/>
    </g>
    <g id="legend_1">
     <g id="line2d_43">
-     <path d="M 50.665 13.019531 
-L 56.29 13.019531 
-L 61.915 13.019531 
+     <path d="M 50.665 13.2 
+L 56.29 13.2 
+L 61.915 13.2 
 " style="fill: none; stroke: #e69f00; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_20">
      <!-- $k = 1.5\times$ -->
-     <g style="fill: #262626" transform="translate(67.915 15.644531) scale(0.075 -0.075)">
+     <g style="fill: #262626" transform="translate(67.915 15.825) scale(0.075 -0.075)">
       <defs>
-       <path id="TeXGyrePagella-Regular-3d" d="M 512 704 
+       <path id="TeXGyrePagella-Regular-1e" d="M 512 704 
 L 4352 704 
 C 4339 768 4333 832 4333 896 
 C 4333 960 4339 1024 4352 1088 
@@ -1440,7 +1440,7 @@ C 525 2432 531 2368 531 2304
 C 531 2240 525 2176 512 2112 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-d7" d="M 512 378 
+       <path id="TeXGyrePagella-Regular-b4" d="M 512 378 
 C 563 346 614 301 659 256 
 C 704 211 749 160 781 109 
 L 2003 1331 
@@ -1460,25 +1460,25 @@ L 512 378
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(151.519974 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(201.519958 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(226.519943 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(292.079926 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(151.519858 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(201.519812 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(226.519781 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(292.079721 0.703125)"/>
      </g>
     </g>
     <g id="line2d_44">
-     <path d="M 50.665 24.321094 
-L 56.29 24.321094 
-L 61.915 24.321094 
+     <path d="M 50.665 24.6825 
+L 56.29 24.6825 
+L 61.915 24.6825 
 " style="fill: none; stroke: #56b4e9; stroke-width: 2.5; stroke-linecap: square"/>
     </g>
     <g id="text_21">
      <!-- $k = 1.78\times$ (FlashAttention-2) -->
-     <g style="fill: #262626" transform="translate(67.915 26.946094) scale(0.075 -0.075)">
+     <g style="fill: #262626" transform="translate(67.915 27.3075) scale(0.075 -0.075)">
       <defs>
-       <path id="TeXGyrePagella-Regular-46" d="M 141 -19 
+       <path id="TeXGyrePagella-Regular-27" d="M 141 -19 
 C 454 -6 762 0 1075 0 
 C 1389 0 1702 -6 2016 -19 
 L 2016 173 
@@ -1514,7 +1514,7 @@ L 141 173
 L 141 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-6c" d="M 134 -19 
+       <path id="TeXGyrePagella-Regular-4d" d="M 134 -19 
 C 403 -6 666 0 934 0 
 C 1203 0 1466 -6 1734 -19 
 L 1734 173 
@@ -1532,7 +1532,7 @@ L 134 173
 L 134 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-2d" d="M 109 1408 
+       <path id="TeXGyrePagella-Regular-e" d="M 109 1408 
 L 141 1376 
 L 1805 1376 
 L 1997 1805 
@@ -1542,91 +1542,91 @@ L 109 1408
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(151.519974 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(201.519958 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(226.519943 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-38" transform="translate(276.519928 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(342.07991 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(420.339905 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(445.33989 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(490.93988 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6c" transform="translate(546.539871 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(575.639862 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(625.639847 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-68" transform="translate(668.039841 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-41" transform="translate(726.239838 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(804.039825 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(836.639816 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(869.239807 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(917.139801 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(975.339798 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(1007.939789 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6f" transform="translate(1036.639786 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(1091.239777 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2d" transform="translate(1149.439774 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(1182.739761 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1232.739746 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(151.519858 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(201.519812 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(226.519781 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-19" transform="translate(276.519736 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(342.079675 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(420.339597 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(445.339566 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-27" transform="translate(490.939526 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4d" transform="translate(546.539471 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(575.639447 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(625.639401 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-49" transform="translate(668.039365 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-22" transform="translate(726.239316 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(804.039243 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(836.639218 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(869.239194 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(917.139142 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(975.339093 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(1007.939069 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-50" transform="translate(1036.639035 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(1091.23898 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-e" transform="translate(1149.438931 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(1182.738904 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1232.738858 0.59375)"/>
      </g>
     </g>
     <g id="line2d_45">
-     <path d="M 50.665 35.622656 
-L 56.29 35.622656 
-L 61.915 35.622656 
+     <path d="M 50.665 36.09 
+L 56.29 36.09 
+L 61.915 36.09 
 " style="fill: none; stroke: #009e73; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_22">
      <!-- $k = 2\times$ -->
-     <g style="fill: #262626" transform="translate(67.915 38.247656) scale(0.075 -0.075)">
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(151.519974 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(217.079956 0.703125)"/>
+     <g style="fill: #262626" transform="translate(67.915 38.715) scale(0.075 -0.075)">
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(151.519858 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(217.079797 0.703125)"/>
      </g>
     </g>
     <g id="line2d_46">
-     <path d="M 171.34 13.019531 
-L 176.965 13.019531 
-L 182.59 13.019531 
+     <path d="M 171.34 13.2 
+L 176.965 13.2 
+L 182.59 13.2 
 " style="fill: none; stroke: #0072b2; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_23">
      <!-- $k = 5\times$ -->
-     <g style="fill: #262626" transform="translate(188.59 15.644531) scale(0.075 -0.075)">
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(151.519974 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(217.079956 0.703125)"/>
+     <g style="fill: #262626" transform="translate(188.59 15.825) scale(0.075 -0.075)">
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(151.519858 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(217.079797 0.703125)"/>
      </g>
     </g>
     <g id="line2d_47">
-     <path d="M 171.34 24.321094 
-L 176.965 24.321094 
-L 182.59 24.321094 
+     <path d="M 171.34 24.6075 
+L 176.965 24.6075 
+L 182.59 24.6075 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.8; stroke-linecap: square"/>
     </g>
     <g id="text_24">
      <!-- $k = 10\times$ -->
-     <g style="fill: #262626" transform="translate(188.59 26.946094) scale(0.075 -0.075)">
-      <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(151.519974 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(201.519958 0.703125)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(267.079941 0.703125)"/>
+     <g style="fill: #262626" transform="translate(188.59 27.2325) scale(0.075 -0.075)">
+      <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(151.519858 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(201.519812 0.703125)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(267.079752 0.703125)"/>
      </g>
     </g>
     <g id="line2d_48">
-     <path d="M 222.04 13.019531 
-L 227.665 13.019531 
-L 233.29 13.019531 
+     <path d="M 222.04 13.2 
+L 227.665 13.2 
+L 233.29 13.2 
 " style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d55e00; stroke-width: 1.2"/>
     </g>
     <g id="text_25">
      <!-- Vanvliet scale ($s \approx 0.05$) -->
-     <g style="fill: #262626" transform="translate(239.29 15.644531) scale(0.075 -0.075)">
+     <g style="fill: #262626" transform="translate(239.29 15.825) scale(0.075 -0.075)">
       <defs>
-       <path id="TeXGyrePagella-Regular-56" d="M 51 4237 
+       <path id="TeXGyrePagella-Regular-37" d="M 51 4237 
 L 282 4218 
 C 416 4205 486 4141 563 3955 
 L 1766 998 
@@ -1652,7 +1652,7 @@ C 621 4410 333 4416 51 4429
 L 51 4237 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-76" d="M 38 2758 
+       <path id="TeXGyrePagella-Regular-57" d="M 38 2758 
 L 256 2746 
 C 371 2739 390 2682 454 2534 
 L 1555 -45 
@@ -1678,7 +1678,7 @@ C 531 2918 288 2925 38 2938
 L 38 2758 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-63" d="M 166 1344 
+       <path id="TeXGyrePagella-Regular-44" d="M 166 1344 
 C 166 480 774 -128 1632 -128 
 C 1965 -128 2445 -6 2509 90 
 L 2643 294 
@@ -1695,7 +1695,7 @@ C 1594 3002 1235 2880 851 2637
 C 403 2355 166 1907 166 1344 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-2248" d="M 512 422 
+       <path id="TeXGyrePagella-Regular-5c0" d="M 512 422 
 C 557 422 602 416 640 403 
 C 678 390 723 371 755 346 
 C 896 774 1114 966 1414 1050 
@@ -1733,42 +1733,42 @@ C 909 2720 698 2400 512 1830
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Regular-56" transform="translate(0 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(72.199982 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(122.199966 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-76" transform="translate(180.399963 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6c" transform="translate(236.899948 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(265.999939 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(294.699936 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(342.59993 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(375.199921 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(400.199905 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-63" transform="translate(442.599899 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(486.999893 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6c" transform="translate(536.999878 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(566.099869 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(613.999863 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(638.999847 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(684.599838 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2248" transform="translate(739.05983 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(830.419815 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(880.4198 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(905.419785 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(955.419769 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1005.419754 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(0 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(72.199936 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(122.19989 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-57" transform="translate(180.399841 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4d" transform="translate(236.89978 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(265.999756 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(294.699722 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(342.59967 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(375.199646 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(400.199615 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-44" transform="translate(442.599579 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(486.999542 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4d" transform="translate(536.999496 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(566.099472 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(613.99942 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(638.99939 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(684.59935 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-5c0" transform="translate(739.059299 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(830.419211 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(880.419165 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(905.419135 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(955.419089 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1005.419043 0.59375)"/>
      </g>
     </g>
     <g id="line2d_49">
-     <path d="M 222.04 24.321094 
-L 227.665 24.321094 
-L 233.29 24.321094 
+     <path d="M 222.04 24.6825 
+L 227.665 24.6825 
+L 233.29 24.6825 
 " style="fill: none; stroke-dasharray: 1.2,1.98; stroke-dashoffset: 0; stroke: #0072b2; stroke-width: 1.2"/>
     </g>
     <g id="text_26">
      <!-- Measured end-to-end ($\approx$3 %) -->
-     <g style="fill: #262626" transform="translate(239.29 26.946094) scale(0.075 -0.075)">
+     <g style="fill: #262626" transform="translate(239.29 27.3075) scale(0.075 -0.075)">
       <defs>
-       <path id="TeXGyrePagella-Regular-4d" d="M 102 -19 
+       <path id="TeXGyrePagella-Regular-2e" d="M 102 -19 
 C 352 -6 595 0 845 0 
 C 1101 0 1357 -6 1613 -19 
 L 1613 173 
@@ -1808,7 +1808,7 @@ L 102 173
 L 102 -19 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-33" d="M 96 979 
+       <path id="TeXGyrePagella-Regular-14" d="M 96 979 
 C 230 589 282 358 320 38 
 C 659 -77 941 -128 1178 -128 
 C 1690 -128 2278 160 2630 589 
@@ -1835,7 +1835,7 @@ C 474 550 390 698 269 1043
 L 96 979 
 z
 " transform="scale(0.015625)"/>
-       <path id="TeXGyrePagella-Regular-25" d="M 250 3341 
+       <path id="TeXGyrePagella-Regular-6" d="M 250 3341 
 C 250 2771 666 2355 1235 2355 
 C 1830 2355 2272 2810 2272 3424 
 C 2272 3987 1856 4410 1299 4410 
@@ -1867,38 +1867,38 @@ C 3763 147 3571 461 3571 1011
 z
 " transform="scale(0.015625)"/>
       </defs>
-      <use xlink:href="#TeXGyrePagella-Regular-4d" transform="translate(0 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(94.599991 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(142.499985 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(192.499969 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-75" transform="translate(234.899963 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(295.199951 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(334.699936 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(382.59993 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(443.699921 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(468.699905 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(516.599899 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(574.799896 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2d" transform="translate(635.899887 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(669.199875 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6f" transform="translate(701.799866 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2d" transform="translate(756.399857 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(789.699844 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-6e" transform="translate(837.599838 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(895.799835 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(956.899826 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(981.899811 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-2248" transform="translate(1043.059799 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-33" transform="translate(1134.419785 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(1184.419769 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-25" transform="translate(1209.419754 0.59375)"/>
-      <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(1293.419739 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(0 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(94.599915 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(142.499863 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(192.499817 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-56" transform="translate(234.89978 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(295.199722 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(334.699692 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(382.59964 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(443.699585 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(468.699554 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(516.599503 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(574.799454 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-e" transform="translate(635.899399 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(669.199371 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-50" transform="translate(701.799347 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-e" transform="translate(756.399292 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(789.699265 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-4f" transform="translate(837.599213 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(895.799164 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(956.899109 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(981.899078 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-5c0" transform="translate(1043.059024 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-14" transform="translate(1134.418936 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(1184.41889 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-6" transform="translate(1209.41886 0.59375)"/>
+      <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(1293.418784 0.59375)"/>
      </g>
     </g>
    </g>
    <g id="line2d_50">
     <defs>
-     <path id="m7e02969d4d" d="M 0 4 
+     <path id="m12287b5f58" d="M 0 4 
 C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
 C 3.578535 2.078319 4 1.060812 4 0 
 C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
@@ -1910,128 +1910,128 @@ C -2.078319 3.578535 -1.060812 4 0 4
 z
 " style="stroke: #d55e00"/>
     </defs>
-    <g clip-path="url(#p71a8a9cebf)">
-     <use xlink:href="#m7e02969d4d" x="192.138333" y="252.133442" style="fill: #d55e00; stroke: #d55e00"/>
+    <g clip-path="url(#p0b61708b72)">
+     <use xlink:href="#m12287b5f58" x="193.488333" y="258.962948" style="fill: #d55e00; stroke: #d55e00"/>
     </g>
    </g>
    <g id="line2d_51">
     <defs>
-     <path id="m36aed06e8d" d="M -3 3 
+     <path id="m0a4a1977a8" d="M -3 3 
 L 3 3 
 L 3 -3 
 L -3 -3 
 z
 " style="stroke: #0072b2; stroke-linejoin: miter"/>
     </defs>
-    <g clip-path="url(#p71a8a9cebf)">
-     <use xlink:href="#m36aed06e8d" x="246.866949" y="243.920275" style="fill: #0072b2; stroke: #0072b2; stroke-linejoin: miter"/>
+    <g clip-path="url(#p0b61708b72)">
+     <use xlink:href="#m0a4a1977a8" x="248.71541" y="250.494941" style="fill: #0072b2; stroke: #0072b2; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="patch_5">
-    <path d="M 348.467381 174.628239 
-Q 298.493474 208.71071 249.443238 242.163232 
+    <path d="M 351.878872 178.866443 
+Q 301.117273 214.111258 251.274047 248.718428 
 " style="fill: none; stroke: #0072b2; stroke-linecap: round"/>
-    <path d="M 253.210018 241.651992 
-L 249.443238 242.163232 
-L 251.294314 238.843064 
+    <path d="M 255.036423 248.175726 
+L 251.274047 248.718428 
+L 253.097311 245.382905 
 " style="fill: none; stroke: #0072b2; stroke-linecap: round"/>
    </g>
    <g id="text_27">
     <g id="patch_6">
-     <path d="M 310.717 173.201511 
-L 424.787 173.201511 
-Q 427.337 173.201511 427.337 170.651511 
-L 427.337 152.300542 
-Q 427.337 149.750542 424.787 149.750542 
-L 310.717 149.750542 
-Q 308.167 149.750542 308.167 152.300542 
-L 308.167 170.651511 
-Q 308.167 173.201511 310.717 173.201511 
+     <path d="M 313.147 177.429208 
+L 427.217 177.429208 
+Q 429.767 177.429208 429.767 174.879208 
+L 429.767 157.437208 
+Q 429.767 154.887208 427.217 154.887208 
+L 313.147 154.887208 
+Q 310.597 154.887208 310.597 157.437208 
+L 310.597 174.879208 
+Q 310.597 177.429208 313.147 177.429208 
 z
 " style="fill: #ffffff; stroke: #0072b2; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
     <!-- $k=1.78\times$ meets 3 % at $s\approx0.07$ -->
-    <g style="fill: #0072b2" transform="translate(310.717 158.471011) scale(0.085 -0.085)">
-     <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(0 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(59.959991 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(151.519974 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(201.519958 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(226.519943 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-38" transform="translate(276.519928 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(342.07991 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(420.339905 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-6d" transform="translate(445.33989 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(533.639877 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(581.539871 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(629.439865 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(662.039856 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(704.43985 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-33" transform="translate(729.439835 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(779.439819 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-25" transform="translate(804.439804 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(888.439789 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(913.439774 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(963.439758 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(996.039749 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(1021.039734 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2248" transform="translate(1075.499725 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(1166.859711 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(1216.859695 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(1241.85968 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(1291.859665 0.703125)"/>
+    <g style="fill: #0072b2" transform="translate(313.147 163.727208) scale(0.085 -0.085)">
+     <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(0 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(59.959949 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(151.519858 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(201.519812 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(226.519781 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-19" transform="translate(276.519736 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(342.079675 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(420.339597 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-4e" transform="translate(445.339566 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(533.639478 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(581.539426 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(629.439374 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(662.039349 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(704.439313 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-14" transform="translate(729.439282 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(779.439236 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-6" transform="translate(804.439206 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(888.43913 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(913.439099 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(963.439053 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(996.039029 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(1021.038998 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-5c0" transform="translate(1075.498947 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(1166.858859 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(1216.858813 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(1241.858783 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(1291.858737 0.703125)"/>
     </g>
     <!-- (1.3$\times$ the real share) -->
-    <g style="fill: #0072b2" transform="translate(310.717 168.263542) scale(0.085 -0.085)">
-     <use xlink:href="#TeXGyrePagella-Regular-28" transform="translate(0 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(45.599991 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(95.599976 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-33" transform="translate(120.59996 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(170.599945 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(233.299942 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(258.299927 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-68" transform="translate(290.899918 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(349.099915 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(396.999908 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(421.999893 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(461.499878 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(509.399872 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-6c" transform="translate(559.399857 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(588.499847 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-73" transform="translate(613.499832 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-68" transform="translate(655.899826 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-61" transform="translate(714.099823 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(764.099808 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(803.599792 0.59375)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-29" transform="translate(851.499786 0.59375)"/>
+    <g style="fill: #0072b2" transform="translate(313.147 172.490708) scale(0.085 -0.085)">
+     <use xlink:href="#TeXGyrePagella-Regular-9" transform="translate(0 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(45.59996 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(95.599915 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-14" transform="translate(120.599884 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(170.599838 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(233.299774 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(258.299744 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-49" transform="translate(290.899719 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(349.09967 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(396.999619 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(421.999588 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(461.499557 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(509.399506 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-4d" transform="translate(559.39946 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(588.499435 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-54" transform="translate(613.499405 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-49" transform="translate(655.899368 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-42" transform="translate(714.099319 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(764.099274 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(803.599243 0.59375)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-a" transform="translate(851.499191 0.59375)"/>
     </g>
    </g>
    <g id="patch_7">
-    <path d="M 237.620479 116.031413 
-Q 215.195178 183.351156 193.193891 249.398023 
+    <path d="M 239.391439 118.420016 
+Q 216.748774 187.966126 194.521458 256.236507 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 195.881302 246.709562 
-L 193.193891 249.398023 
-L 192.655569 245.635017 
+    <path d="M 197.190523 253.529831 
+L 194.521458 256.236507 
+L 193.957557 252.477249 
 " style="fill: none; stroke: #d55e00; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_28">
     <g id="patch_8">
-     <path d="M 206.960667 113.833966 
-L 277.595667 113.833966 
-Q 280.145667 113.833966 280.145667 111.283966 
-L 280.145667 92.891559 
-Q 280.145667 90.341559 277.595667 90.341559 
-L 206.960667 90.341559 
-Q 204.410667 90.341559 204.410667 92.891559 
-L 204.410667 111.283966 
-Q 204.410667 113.833966 206.960667 113.833966 
+     <path d="M 208.445667 116.216667 
+L 279.080667 116.216667 
+Q 281.630667 116.216667 281.630667 113.666667 
+L 281.630667 96.318167 
+Q 281.630667 93.768167 279.080667 93.768167 
+L 208.445667 93.768167 
+Q 205.895667 93.768167 205.895667 96.318167 
+L 205.895667 113.666667 
+Q 205.895667 116.216667 208.445667 116.216667 
 z
 " style="fill: #ffffff; stroke: #d55e00; stroke-width: 0.6; stroke-linejoin: miter"/>
     </g>
     <!-- $s=0.05,\; k=1.78\times$ -->
-    <g style="fill: #d55e00" transform="translate(206.960667 98.984997) scale(0.085 -0.085)">
+    <g style="fill: #d55e00" transform="translate(208.445667 102.608167) scale(0.085 -0.085)">
      <defs>
-      <path id="TeXGyrePagella-Regular-2c" d="M 102 -922 
+      <path id="TeXGyrePagella-Regular-d" d="M 102 -922 
 L 192 -992 
 L 454 -870 
 C 973 -198 1216 205 1395 698 
@@ -2041,25 +2041,25 @@ C 634 109 474 -307 102 -922
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#TeXGyrePagella-Italic-73" transform="translate(0 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(54.459991 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(146.019974 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(196.019958 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-30" transform="translate(221.019943 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-35" transform="translate(271.019928 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2c" transform="translate(321.019913 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Italic-6b" transform="translate(383.191176 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-3d" transform="translate(443.151167 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-31" transform="translate(534.711149 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(584.711134 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-37" transform="translate(609.711119 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-38" transform="translate(659.711104 0.703125)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-d7" transform="translate(725.271086 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Italic-54" transform="translate(0 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(54.459949 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(146.019858 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(196.019812 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-11" transform="translate(221.019781 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-16" transform="translate(271.019736 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-d" transform="translate(321.01969 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Italic-4c" transform="translate(383.190908 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1e" transform="translate(443.150857 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-12" transform="translate(534.710766 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(584.71072 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-18" transform="translate(609.71069 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-19" transform="translate(659.710644 0.703125)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-b4" transform="translate(725.270584 0.703125)"/>
     </g>
     <!-- $\rightarrow$ 2.2 % predicted -->
-    <g style="fill: #d55e00" transform="translate(206.960667 108.818966) scale(0.085 -0.085)">
+    <g style="fill: #d55e00" transform="translate(208.445667 111.201667) scale(0.085 -0.085)">
      <defs>
-      <path id="TeXGyrePagella-Regular-2192" d="M 512 1408 
+      <path id="TeXGyrePagella-Regular-3df" d="M 512 1408 
 L 4506 1408 
 C 4275 1171 4064 915 3872 640 
 C 3942 653 4006 659 4077 659 
@@ -2075,30 +2075,30 @@ C 531 1536 525 1472 512 1408
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#TeXGyrePagella-Regular-2192" transform="translate(15.559998 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(123.11998 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(148.119965 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-2e" transform="translate(198.119949 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-32" transform="translate(223.119934 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(273.119919 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-25" transform="translate(298.119904 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-20" transform="translate(382.119888 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-70" transform="translate(407.119873 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-72" transform="translate(467.219864 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(506.719849 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(554.619843 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-69" transform="translate(615.719833 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-63" transform="translate(644.41983 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-74" transform="translate(688.819824 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-65" transform="translate(721.419815 0.40625)"/>
-     <use xlink:href="#TeXGyrePagella-Regular-64" transform="translate(769.319809 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-3df" transform="translate(15.559985 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(123.119879 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(148.119849 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-f" transform="translate(198.119803 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-13" transform="translate(223.119772 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(273.119727 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-6" transform="translate(298.119696 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-1" transform="translate(382.11962 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-51" transform="translate(407.119589 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-53" transform="translate(467.219534 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(506.719504 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(554.619452 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-4a" transform="translate(615.719397 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-44" transform="translate(644.419363 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-55" transform="translate(688.819327 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-46" transform="translate(721.419302 0.40625)"/>
+     <use xlink:href="#TeXGyrePagella-Regular-45" transform="translate(769.31925 0.40625)"/>
     </g>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p71a8a9cebf">
-   <rect x="43.915" y="49.37439" width="444.67" height="226.9702"/>
+  <clipPath id="p0b61708b72">
+   <rect x="43.915" y="49.912627" width="448.72" height="234.0127"/>
   </clipPath>
  </defs>
 </svg>

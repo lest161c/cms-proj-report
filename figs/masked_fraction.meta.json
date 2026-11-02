@@ -1,8 +1,8 @@
 {
   "figure": "masked_fraction",
-  "created_utc": "2026-10-07T15:03:21.372512+00:00",
+  "created_utc": "2026-10-21T22:03:40.501632+00:00",
   "generator": "benchmark_training/scripts/analysis/cutoff_masked_fraction.py",
-  "git_commit": "dc8c4cc",
+  "git_commit": "1be41ce",
   "sources": [
     "benchmark_training/results/cutoff_masked_fraction/masked_fraction.csv"
   ],

@@ -310,3 +310,40 @@
   year={2025},
   doi={10.1038/s41592-024-02580-4}
 }
+
+% Correspondence-pretraining from geometrically transformed views.
+% Wang et al. verified via Crossref (DOI registry), 2026-10-23;
+% Jabri et al. verified via arXiv (2006.14613, "NeurIPS 2020 camera ready
+% version"), 2026-10-23.
+@inproceedings{wang2019learning,
+  title={Learning Correspondence From the Cycle-Consistency of Time},
+  author={Wang, Xiaolong and Jabri, Allan and Efros, Alexei A.},
+  booktitle={Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages={2561--2571},
+  year={2019},
+  doi={10.1109/CVPR.2019.00267}
+}
+
+@inproceedings{jabri2020spacetime,
+  title={Space-Time Correspondence as a Contrastive Random Walk},
+  author={Jabri, Allan and Owens, Andrew and Efros, Alexei A.},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2020},
+  url={https://arxiv.org/abs/2006.14613},
+  note={NeurIPS 2020}
+}
+
+% NVIDIA cuDNN SDPA documentation. Accessed 2026-10-29 (SPEC 0059).
+% States the SDPA operation computes attention "using the FlashAttention-2
+% algorithm" and lists masking support including additive bias (support
+% matrix, backend 9.18.1); the bias mask tensor is documented up to
+% (B, H, S_q, S_kv).
+@misc{nvidia2026attention,
+  author = {{NVIDIA}},
+  title = {Attention: Scaled Dot Product Attention},
+  howpublished = {NVIDIA cuDNN documentation, Frontend API, Operations},
+  year = {2026},
+  url = {https://docs.nvidia.com/deeplearning/cudnn/latest/operations/Attention.html},
+  urldate = {2026-10-29},
+  note = {Accessed 2026-10-29}
+}

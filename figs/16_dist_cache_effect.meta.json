@@ -1,6 +1,6 @@
 {
   "figure": "16_dist_cache_effect",
-  "created_utc": "2026-10-16T15:31:32.281295+00:00",
+  "created_utc": "2026-10-21T20:37:43.701728+00:00",
   "generator": "curated/generate_report.py",
   "sources": [
     "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/full_bench_v2_h100_cache_on.csv",
