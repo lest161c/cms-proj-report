@@ -280,12 +280,12 @@ Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & A
 \section{Spatial Cutoff: Masked-Fraction Statistic}
 \label{sec:app_masked_fraction}
 
-\cref{fig:app_masked_fraction} quantifies how restrictive the default spatial cutoff ($d_{\max} = 256$\,px, the trackastra default) is on the vanvliet data. For every frame, cells are the label instances of the frame's TRA mask, and a cell's masked fraction is the share of its same-frame cells lying farther than the cutoff; the frame value averages this over its cells. Across all $1{,}690$ frames of the $33$ experiments ($75{,}828$ cells; $1{,}571$ frames with at least two cells), the pair-weighted mean masked fraction is $42.7\%$ (median $23.2\%$); per-condition means range from $25.5\%$ (cib) to $54.4\%$ (rpsM). The statistic is computed by \texttt{benchmark\_training/scripts/analysis/cutoff\_masked\_fraction.py} from the per-frame values in \texttt{benchmark\_training/results/cutoff\_masked\_fraction/}.
+\cref{fig:app_masked_fraction} quantifies the default spatial cutoff ($d_{\max} = 256$\,px, the trackastra default) on the vanvliet data. For each frame, a cell's masked fraction is the share of the frame's TRA-mask cells lying farther than the cutoff, and the frame value averages this over its cells. Across all $1{,}690$ frames of the $33$ experiments ($75{,}828$ cells; $1{,}571$ frames with at least two cells), the pair-weighted mean masked fraction is $42.7\%$ (median $23.2\%$); per-condition means range from $25.5\%$ (cib) to $54.4\%$ (rpsM). Source values: \texttt{benchmark\_training/results/\allowbreak cutoff\_masked\_fraction/}.
 
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Distribution over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs; (b)~per condition, sparsest (cib) to densest (rpsM), the dashed line repeating the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Distribution over the $1{,}571$ frames with at least two cells, using 40 equal-width bins over [0,1], frame-weighted by directed cell pairs. (b)~per condition, sparsest (cib) to densest (rpsM), the dashed line repeating the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 
@@ -315,6 +315,12 @@ wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ &
 \caption{Fraction of warp-induced identity correspondences recovered from cell coordinates alone (92 vanvliet frames, 8 experiments, 15 warp draws per frame, seed $42$). The warp-family entry is empty for jitter-only rows, which apply no global transform; these rates characterise the supervision signal, not what a trained model learns (\cref{sec:pretext}).}
 \label{tab:app_pretext}
 \end{table}
+
+The coordinate-only solvers are single-start ICP~\cite{besl1992method},
+initialised by Hungarian assignment~\cite{kuhn1955hungarian}
+and refined by a least-squares affine fit~\cite{umeyama1991least}.
+A whitened rotation search and a family-grid search over the pretext's
+rotation and independent x/y scale family complete the comparison.
 
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
