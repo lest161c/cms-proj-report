@@ -1,6 +1,6 @@
 {
   "figure": "knn_sweep_metrics_bootstrap",
-  "created_utc": "2026-10-28T13:13:25.987885+00:00",
+  "created_utc": "2026-10-29T12:48:09.045387+00:00",
   "generator": "report-shorten/scripts/generate_knn_sweep_bootstrap_figure.py",
   "sources": [
     "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/results/knn_sweep_multiseed/runs",

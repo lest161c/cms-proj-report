@@ -1,8 +1,302 @@
 {
   "figure": "01_speed_vs_n_h100",
-  "created_utc": "2026-10-16T15:31:31.218079+00:00",
+  "created_utc": "2026-10-25T14:54:12.742783+00:00",
   "generator": "curated/generate_report.py",
-  "sources": "panel_speed_vs_n_h100() in curated/generate_report.py; data sources documented in its docstring",
-  "values": "plotted values defined in panel_speed_vs_n_h100() source",
-  "panel_docstring": "Two report figures from the VERIFIED H100 v2 grid (SPEC 0022 jobs\n4375584 + 4377261; dist_cache=on; backend labels probe-verified,\nstray-transpose bug fixed). Error rows (error='skip_k_ge_n') are\nexcluded before plotting.\n\nBody figure ``01_speed_vs_n_h100.pdf`` \u2014 single panel, five series\n(SPEC 0026 T1): dense_flash (K=0), dense_masked (K=0), mask_knn\n(K=16), gather_sdpa (K=16), flex_attn (K=0). Log-log axes\n(time_ms vs N).\n\nOkabe\u2013Ito slot assignment (vis_guidelines \u00a71; colourblind-safe,\nprint-safe, one hue per series):\n    dense_flash  \u2192 OI_BLACK    #000000  (baseline curve slot)\n    dense_masked \u2192 OI_VERMILION #D55E00  (ablation/loss slot)\n    mask_knn     \u2192 OI_SKYBLUE  #56B4E9  (variant-B slot)\n    gather_sdpa  \u2192 OI_ORANGE   #E69F00  (variant-A slot, \"ours\")\n    flex_attn    \u2192 OI_PURPLE   #CC79A7  (attention-overlay slot)\n\nLegend labels: H100_LABELS (CamelCase display names shared with\npanel_memory_vs_n), so both H100 panels cannot drift apart.\n\nAppendix figure ``01_speed_vs_n_h100_detail.pdf`` \u2014 (a) forward-time\nratio vs DenseMasked for the other four architectures (linear decimal\nticks); (b) the SparseGather (SDPA) K-sweep in ABSOLUTE forward time\nwith the DenseMasked reference (log-log). Panel (b) deliberately shows\nabsolute times, not ratios: the reference is step-shaped (launch\nplateau ~0.25 ms through N=2048, quadratic dominance from 4096), so\nratio normalization manufactures a spike (K=64 at N=2048, ratio 2.25)\non a perfectly smooth O(N.K) curve, while absolute times expose the\nO(N.K) scaling and the crossover with DenseMasked's quadratic term\ndirectly."
+  "sources": [
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/full_bench_b64_h100_cache_on_isolation_nograd.csv",
+    "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/full_bench_b64_h100_cache_off_isolation_nograd.csv"
+  ],
+  "values": [
+    {
+      "series": "dense_flash",
+      "batch": 64,
+      "source": "cache_on+cache_off",
+      "method": "dense_flash",
+      "backend": "",
+      "points": [
+        {
+          "N": 128,
+          "time_ms": 0.122
+        },
+        {
+          "N": 256,
+          "time_ms": 0.115
+        },
+        {
+          "N": 512,
+          "time_ms": 0.217
+        },
+        {
+          "N": 1024,
+          "time_ms": 0.564
+        },
+        {
+          "N": 2048,
+          "time_ms": 1.75
+        },
+        {
+          "N": 4096,
+          "time_ms": 5.726
+        },
+        {
+          "N": 8192,
+          "time_ms": 20.952
+        },
+        {
+          "N": 16384,
+          "time_ms": 79.205
+        },
+        {
+          "N": 32768,
+          "time_ms": 319.571
+        }
+      ],
+      "kind": "measured"
+    },
+    {
+      "series": "dense_masked",
+      "batch": 64,
+      "source": "cache_on",
+      "method": "dense_masked",
+      "backend": "cudnn_flash",
+      "points": [
+        {
+          "N": 128,
+          "time_ms": 0.225
+        },
+        {
+          "N": 256,
+          "time_ms": 0.427
+        },
+        {
+          "N": 512,
+          "time_ms": 1.412
+        },
+        {
+          "N": 1024,
+          "time_ms": 5.253
+        },
+        {
+          "N": 2048,
+          "time_ms": 20.202
+        },
+        {
+          "N": 4096,
+          "time_ms": 85.327
+        }
+      ]
+    },
+    {
+      "series": "dense_masked",
+      "batch": 64,
+      "kind": "projected",
+      "source": "cache_on",
+      "method": "dense_masked",
+      "fit": "quadratic: 5.333e-06\u00b7N^2 + -1.137e-03\u00b7N^1 + 4.565e-01\u00b7N^0",
+      "points": [
+        {
+          "N": 4096,
+          "time_ms": 85.327
+        },
+        {
+          "N": 8192.0,
+          "time_ms": 349.05519166666653
+        },
+        {
+          "N": 12288.0,
+          "time_ms": 791.7887675196848
+        },
+        {
+          "N": 16384.0,
+          "time_ms": 1413.478505052493
+        },
+        {
+          "N": 20480.0,
+          "time_ms": 2214.124404265091
+        },
+        {
+          "N": 24576.0,
+          "time_ms": 3193.726465157479
+        },
+        {
+          "N": 28672.0,
+          "time_ms": 4352.284687729656
+        },
+        {
+          "N": 32768.0,
+          "time_ms": 5689.799071981624
+        }
+      ]
+    },
+    {
+      "series": "mask_knn_K16",
+      "batch": 64,
+      "source": "cache_on",
+      "method": "sparse_mask",
+      "backend": "cudnn_flash",
+      "points": [
+        {
+          "N": 128,
+          "time_ms": 0.171
+        },
+        {
+          "N": 256,
+          "time_ms": 0.222
+        },
+        {
+          "N": 512,
+          "time_ms": 0.615
+        },
+        {
+          "N": 1024,
+          "time_ms": 1.941
+        },
+        {
+          "N": 2048,
+          "time_ms": 6.381
+        },
+        {
+          "N": 4096,
+          "time_ms": 21.938
+        },
+        {
+          "N": 8192,
+          "time_ms": 79.69
+        }
+      ]
+    },
+    {
+      "series": "mask_knn_K16",
+      "batch": 64,
+      "kind": "projected",
+      "source": "cache_on",
+      "method": "sparse_mask",
+      "fit": "quadratic: 1.069e-06\u00b7N^2 + 9.884e-04\u00b7N^1 + -1.021e-01\u00b7N^0",
+      "points": [
+        {
+          "N": 8192,
+          "time_ms": 79.69
+        },
+        {
+          "N": 11702.857142857143,
+          "time_ms": 157.80806913926023
+        },
+        {
+          "N": 15213.714285714286,
+          "time_ms": 262.2547685394963
+        },
+        {
+          "N": 18724.571428571428,
+          "time_ms": 393.04315264441556
+        },
+        {
+          "N": 22235.428571428572,
+          "time_ms": 550.1732214540183
+        },
+        {
+          "N": 25746.285714285714,
+          "time_ms": 733.644974968304
+        },
+        {
+          "N": 29257.142857142855,
+          "time_ms": 943.458413187273
+        },
+        {
+          "N": 32768.0,
+          "time_ms": 1179.6135361109255
+        }
+      ]
+    },
+    {
+      "series": "gather_sdpa_K16",
+      "batch": 64,
+      "source": "cache_on",
+      "method": "sparse_gather_matmul",
+      "backend": "matmul_cublas",
+      "points": [
+        {
+          "N": 128,
+          "time_ms": 1.088
+        },
+        {
+          "N": 256,
+          "time_ms": 2.13
+        },
+        {
+          "N": 512,
+          "time_ms": 4.225
+        },
+        {
+          "N": 1024,
+          "time_ms": 8.355
+        },
+        {
+          "N": 2048,
+          "time_ms": 16.63
+        },
+        {
+          "N": 4096,
+          "time_ms": 33.129
+        },
+        {
+          "N": 8192,
+          "time_ms": 66.777
+        },
+        {
+          "N": 16384,
+          "time_ms": 133.208
+        },
+        {
+          "N": 32768,
+          "time_ms": 266.814
+        }
+      ]
+    },
+    {
+      "series": "flex_attn",
+      "batch": 64,
+      "source": "cache_on+cache_off",
+      "method": "flex_attn",
+      "backend": "",
+      "points": [
+        {
+          "N": 128,
+          "time_ms": 0.161
+        },
+        {
+          "N": 256,
+          "time_ms": 0.178
+        },
+        {
+          "N": 512,
+          "time_ms": 0.508
+        },
+        {
+          "N": 1024,
+          "time_ms": 1.643
+        },
+        {
+          "N": 2048,
+          "time_ms": 5.741
+        },
+        {
+          "N": 4096,
+          "time_ms": 21.496
+        },
+        {
+          "N": 8192,
+          "time_ms": 83.778
+        },
+        {
+          "N": 16384,
+          "time_ms": 329.397
+        },
+        {
+          "N": 32768,
+          "time_ms": 1379.714
+        }
+      ],
+      "kind": "measured"
+    }
+  ]
 }

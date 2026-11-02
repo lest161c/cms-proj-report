@@ -90,9 +90,9 @@ For the K-sweep, training consumed every experiment with TRA ground truth from f
 
 The spatial cutoff ablation uses the same hyperparameters for both compared configurations: a four-frame window, dropout $0.05$, $d_{\text{model}}=320$, six encoder and six decoder layers, and $500$ epochs.
 
-\subsection{Feature Encoder Pretraining Protocol}
+\subsection{Earlier NT-Xent Encoder Protocol}
 
-We pretrained a lightweight convolutional encoder with the NT-Xent contrastive objective~\cite{chen2020simple}. On $64\times64$ grayscale patches extracted at cell centroids from unlabeled frames of the vanvliet dataset and of the DeepCell train/validation splits (never the DeepCell test split), we applied geometric distortions: affine rotation ($\pm 25^\circ$), scaling ($[0.7, 1.3]$), per-cell position jitter ($\sigma = 8$ pixels), and feature dropout ($p = 0.2$). For the NT-Xent objective we set the temperature to $\tau = 0.05$, and the encoder produced a $128$-dimensional embedding followed by a linear projection head ($128 \to 64$). We pretrained for $1{,}000$ steps on the unlabeled patches; the pretrained encoder then served as the frozen per-cell feature extractor in the learned-feature injection experiments (\cref{sec:cnn_injection}).
+The earlier NT-Xent baseline pretrained a lightweight convolutional encoder with the NT-Xent contrastive objective~\cite{chen2020simple}. On $64\times64$ grayscale patches extracted at cell centroids from unlabeled frames of the vanvliet dataset and of the DeepCell train/validation splits (never the DeepCell test split), we applied geometric distortions: affine rotation ($\pm 25^\circ$), scaling ($[0.7, 1.3]$), per-cell position jitter ($\sigma = 8$ pixels), and feature dropout ($p = 0.2$). For the NT-Xent objective we set the temperature to $\tau = 0.05$, and the encoder produced a $128$-dimensional embedding followed by a linear projection head ($128 \to 64$). We pretrained for $1{,}000$ steps on the unlabeled patches; the pretrained encoder then served as the frozen per-cell feature extractor in the learned-feature injection experiments (\cref{sec:cnn_injection}).
 
 \subsection{Learned-Feature Injection Protocol}
 \label{sec:injection_protocol}
@@ -100,9 +100,9 @@ We pretrained a lightweight convolutional encoder with the NT-Xent contrastive o
 Feature injection, training, and evaluation follow the reference protocol~\cite{achard2025thesis}. The features are embedded by a projection head and concatenated with the positional encodings and shallow features during token construction (\cref{sec:injection}). For the Bacteria (vanvliet) dataset we use $320\times320$ crops, batch size $55$, and a temporal cutoff of $1$ frame; for DeepCell we use $256\times256$ crops, batch size $128$, a temporal cutoff of $2$ frames, and a spatial position cutoff of $96$ pixels. Both use a four-frame window, $d_{\mathrm{model}} = 256$, dropout $0.05$, learning rate $10^{-4}$, $1{,}000$ epochs with $5$ warm-up epochs, $32{,}000$ samples per epoch, and a maximum of $2{,}048$ tokens, with feature augmentation (rotated views) and feature disambiguation enabled. Each dataset is trained over three seeds. Tracking metrics are computed with the traccuracy pipeline (v0.3.0).
 
 \subsection{Edge-Probing Protocol}
-\label{sec:probe_protocol_legacy}
+\label{sec:probe_protocol_binary}
 
-To assess what the frozen encoders actually encode, we trained linear and \ac{MLP} probes for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, the probe predicts whether the pair forms a valid association. Seven feature types were compared (regionprops 7D with and without positional encoding, HOCT-style 2D features with and without positional encoding, DINOv2, and the two CNN encoders) under $10$-fold cross-validation over $29$ frame pairs of the vanvliet dataset, repeated over three probe seeds ($42/43/44$). Probes were trained on a balanced $50$--$50\%$ positive/negative sampler and evaluated on the natural candidate distribution; input features were z-standardized per dataset split, following the HOCT protocol. This analysis calibrates the feature comparison: it establishes which feature information is available to the association machinery independently of end-to-end training (\cref{sec:ssl}, results in \cref{sec:edge_probing}).
+To assess what the frozen encoders actually encode, we trained linear and \ac{MLP} probes for edge prediction: given two cell embeddings $z_i^t, z_j^{t+1}$, the probe predicts whether the pair forms a valid association. Seven feature types were compared (regionprops 7D with and without positional encoding, HOCT-style 2D features with and without positional encoding, DINOv2, and the two \ac{CNN} encoders) under $10$-fold cross-validation over $29$ frame pairs of the vanvliet dataset, repeated over three probe seeds ($42/43/44$). Probes were trained on a balanced $50$--$50\%$ positive/negative sampler and evaluated on the natural candidate distribution; input features were z-standardized per dataset split, following the HOCT protocol. This analysis calibrates the feature comparison: it establishes which feature information is available to the association machinery independently of end-to-end training (\cref{sec:ssl}, results in \cref{sec:edge_probing}).
 
 \clearpage
 \section{Attention Benchmark: Full Configuration Detail}
@@ -135,7 +135,7 @@ The kernel/mask decomposition behind the masked-dense cost is shown in \cref{fig
     \label{fig:mask_decomposition}
 \end{figure}
 
-The inference-versus-grad-forward mode effect is within noise for the fused SDPA paths: at the representative measured shapes, grad-forward times and working sets agree with the inference values to within ${\sim}2\%$ (DenseFlash $320.4$ vs $319.6$\,ms and $6.5$ vs $6.4$\,GB at $N{=}32768$; grad-forward builds the autograd graph but does not call backward). The exception is the gather path: its manual gather and matmul keep large tensors for the backward pass, while the fused paths save compact state. At $N{=}32768$ that activation memory is the difference between the $50.9$\,GB inference working set and the SparseGather $K{=}16$ training-forward out-of-memory (source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}).
+The inference-versus-grad-forward mode effect is within noise for the SDPA paths: at the representative measured shapes, grad-forward times and working sets agree with the inference values to within ${\sim}2\%$ (DenseFlash $320.4$ vs $319.6$\,ms and $6.5$ vs $6.4$\,GB at $N{=}32768$; grad-forward builds the autograd graph but does not call backward). The exception is the gather path: its manual gather and matmul keep large tensors for the backward pass, while the fused paths save compact state. At $N{=}32768$ that activation memory is the difference between the $50.9$\,GB inference working set and the SparseGather $K{=}16$ training-forward out-of-memory (source: \texttt{benchmark\_attn/results/\allowbreak grad\_mode\_ablation.csv}).
 
 FlexAttention's steady-state values exclude
 one-time setup, which \cref{tab:app_flex_setup} records at $B{=}64$.
@@ -177,7 +177,7 @@ peak: transient high-water mark during prepare. Source:
 \centering
 \caption{Naming map for the compared architectures (one display name per
 concept). Dispatch names the SDPA backend selected on the H100; \emph{cuDNN} is
-the masked fused-attention path. Masked rows build and pass an explicit
+the masked SDPA path. Masked rows build and pass an explicit
 $N\times N$ mask (for CachedDistAttention, additionally the distance-decay
 bias) inside the timed forward.}
 \label{tab:attn_names}
@@ -280,12 +280,12 @@ Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & A
 \section{Spatial Cutoff: Masked-Fraction Statistic}
 \label{sec:app_masked_fraction}
 
-\cref{fig:app_masked_fraction} quantifies how restrictive the default spatial cutoff ($d_{\max} = 256$\,px, the trackastra default) is on the vanvliet data. For every frame, cells are the label instances of the frame's TRA mask, and a cell's masked fraction is the share of its same-frame cells lying farther than the cutoff; the frame value averages this over its cells. Across all $1{,}690$ frames of the $33$ experiments ($75{,}828$ cells; $1{,}571$ frames with at least two cells), the pair-weighted mean masked fraction is $42.7\%$ (median $23.2\%$); per-condition means range from $25.5\%$ (cib) to $54.4\%$ (rpsM). The statistic is computed by \texttt{benchmark\_training/scripts/analysis/cutoff\_masked\_fraction.py} from the per-frame values in \texttt{benchmark\_training/results/cutoff\_masked\_fraction/}.
+\cref{fig:app_masked_fraction} quantifies the default spatial cutoff ($d_{\max} = 256$\,px, the trackastra default) on the vanvliet data. For each frame, a cell's masked fraction is the share of the frame's TRA-mask cells lying farther than the cutoff, and the frame value averages this over its cells. Across all $1{,}690$ frames of the $33$ experiments ($75{,}828$ cells; $1{,}571$ frames with at least two cells), the pair-weighted mean masked fraction is $42.7\%$ (median $23.2\%$); per-condition means range from $25.5\%$ (cib) to $54.4\%$ (rpsM). Source values: \texttt{benchmark\_training/results/\allowbreak cutoff\_masked\_fraction/}.
 
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=\textwidth]{masked_fraction.png}
-    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Distribution over the $1{,}571$ frames with at least two cells, each frame weighted by its number of directed cell pairs; (b)~per condition, sparsest (cib) to densest (rpsM), the dashed line repeating the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
+    \caption{Masked fraction of the spatial cutoff on vanvliet (definition in the text). (a)~Distribution over the $1{,}571$ frames with at least two cells, using 40 equal-width bins over [0,1], frame-weighted by directed cell pairs. (b)~per condition, sparsest (cib) to densest (rpsM), the dashed line repeating the overall mean. Same-frame statistic: cross-frame attention within the temporal window is unaffected.}
     \label{fig:app_masked_fraction}
 \end{figure}
 
@@ -315,6 +315,12 @@ wider configuration (affine $25^\circ$ + jitter $8$ + dropout $0.1$) & $0.629$ &
 \caption{Fraction of warp-induced identity correspondences recovered from cell coordinates alone (92 vanvliet frames, 8 experiments, 15 warp draws per frame, seed $42$). The warp-family entry is empty for jitter-only rows, which apply no global transform; these rates characterise the supervision signal, not what a trained model learns (\cref{sec:pretext}).}
 \label{tab:app_pretext}
 \end{table}
+
+The coordinate-only solvers are single-start ICP~\cite{besl1992method},
+initialised by Hungarian assignment~\cite{kuhn1955hungarian}
+and refined by a least-squares affine fit~\cite{umeyama1991least}.
+A whitened rotation search and a family-grid search over the pretext's
+rotation and independent x/y scale family complete the comparison.
 
 \section{Cross-Dataset Evaluation (DeepCell)}
 \label{sec:app_deepcell}
