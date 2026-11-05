@@ -227,6 +227,68 @@ per-series coefficients and the fitted range are recorded in the
 \texttt{04\_memory\_vs\_n.meta.json}).
 
 \clearpage
+\section{Full-Model Inference Scaling: Detail}
+\label{sec:app_inference}
+
+The table and figures in this appendix come from the same full-model inference
+grid as \cref{sec:eval_inference}: the complete Trackastra inference chain
+(embedding, encoder, decoder, association head, output normalization, and, at
+$B{=}1$, the CPU greedy linker) with the four attention variants swapped in.
+The measurement uses a synthetic uniform layout, seed $42$, fp16, an H100 GPU
+and three repeats. It is timing only: the checkpoint was trained at
+$N\approx50$--$200$ cells per window, so no accuracy claim is made at high
+$N$. The $B{=}1$ total includes the CPU linker while the $B{=}64$ total skips
+it, so the two totals are not comparable. Data sources are
+\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_summary.csv}
+($B{=}1$) and
+\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_summary.csv}
+($B{=}64$) from the final memory-cleanup rerun, which supersedes the
+contaminated same-day run. The memory panels plot total peak reserved VRAM
+(caching allocator, including the model-weight baseline), not the incremental
+delta.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Variant & Total (ms) & Forward (ms) & Total speedup & Forward speedup & Linker share & Attention share & Peak reserved (MB) \\
+\midrule
+RelativePositionalAttention & $8{,}958.4$ & $615.9$ & $1.00$ & $1.00$ & $89.0\%$ & $6.6\%$ & $27{,}930$ \\
+CachedDistAttention & $8{,}769.3$ & $567.2$ & $1.022$ & $1.086$ & $89.7\%$ & $6.2\%$ & $36{,}140$ \\
+SparseMask ($K{=}16$) & $8{,}327.9$ & $170.8$ & $1.076$ & $3.606$ & $93.6\%$ & $1.8\%$ & $28{,}972$ \\
+SparseGather ($K{=}16$) & $8{,}215.5$ & $81.4$ & $1.090$ & $7.570$ & $95.1\%$ & $0.7\%$ & $29{,}234$ \\
+\bottomrule
+\end{tabular}
+}
+\caption{Full-model inference grid at $B{=}1$, $N{=}32768$. The total includes the CPU greedy linker; speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\label{tab:app_inference_b1}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{full_model_inference_grid_parts_time_fractions.pdf}
+    \caption{Full-model inference time composition at $B{=}1$: 100\% stacked fractions of \texttt{total\_ms} per variant and $N$, with the CPU greedy linker included. This is the full inference chain, not an isolated attention-kernel measurement; the linker dominates the total at large $N$ (\cref{sec:eval_inference}). Timing-only; caveats in \cref{sec:eval_inference}.}
+    \label{fig:app_inference_time_fractions_b1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{full_model_inference_grid_b64_parts_memory.pdf}
+    \caption{Total peak reserved VRAM of the full-model inference chain at $B{=}64$ per variant and $N$ (caching allocator, including model weights), not the incremental delta and not an isolated attention-kernel measurement. Missing points are out-of-memory cells: RelativePositionalAttention and CachedDistAttention fail at $N{=}8192$ in all three repeats. Timing-only; caveats in \cref{sec:eval_inference}.}
+    \label{fig:app_inference_memory_b64}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{full_model_inference_grid_b64_parts_forward_time.pdf}
+    \caption{Full-model forward time at $B{=}64$ per variant and $N$ (mean over the successful repeats, log-log). This times the complete chain (embedding, encoder, decoder, association head, output normalization), not an isolated attention kernel. RelativePositionalAttention and CachedDistAttention run out of memory at $N{=}8192$ and are absent there. Timing-only; caveats in \cref{sec:eval_inference}.}
+    \label{fig:app_inference_forward_time_b64}
+\end{figure}
+
+\clearpage
 \section{Spatial Cutoff Ablation: Per-Fold Results}
 \label{sec:app_cv_perfold}
 
