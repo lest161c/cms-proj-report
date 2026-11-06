@@ -265,7 +265,7 @@ SparseGather ($K{=}16$) & $8{,}215.5$ & $81.4$ & $1.090$ & $7.570$ & $95.1\%$ & 
 \bottomrule
 \end{tabular}
 }
-\caption{Synthetic fixed-ten-frame full-model inference stress test at $B{=}1$, $N{=}32768$. At this packing the window holds about $3277$ cells per frame, so the CPU greedy linker dominates; this is not the production-like regime. Speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$. In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
 \label{tab:app_inference_b1}
 \end{table}
 
