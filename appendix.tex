@@ -237,8 +237,10 @@ $B{=}1$, the CPU greedy linker) with the four attention variants swapped in.
 The measurement uses a synthetic uniform layout, seed $42$, fp16, an H100 GPU
 and three repeats. It is timing only: the checkpoint was trained at
 $N\approx50$--$200$ cells per window, so no accuracy claim is made at high
-$N$. The $B{=}1$ total includes the CPU linker while the $B{=}64$ total skips
-it, so the two totals are not comparable. Data sources are
+$N$. The $B{=}1$ table is the fixed-ten-frame stress test and includes the
+CPU linker while the $B{=}64$ total skips it, so the two totals are not
+comparable. The natural real-sequence aggregate is reported in
+\cref{fig:real_sequence_stage_shares}. Data sources are
 \texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_summary.csv}
 ($B{=}1$) and
 \texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_summary.csv}
@@ -263,16 +265,10 @@ SparseGather ($K{=}16$) & $8{,}215.5$ & $81.4$ & $1.090$ & $7.570$ & $95.1\%$ & 
 \bottomrule
 \end{tabular}
 }
-\caption{Full-model inference grid at $B{=}1$, $N{=}32768$. The total includes the CPU greedy linker; speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\caption{Synthetic fixed-ten-frame full-model inference stress test at $B{=}1$, $N{=}32768$. At this packing the window holds about $3277$ cells per frame, so the CPU greedy linker dominates; this is not the production-like regime. Speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
 \label{tab:app_inference_b1}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{full_model_inference_grid_parts_time_fractions.pdf}
-    \caption{Full-model inference time composition at $B{=}1$: 100\% stacked fractions of \texttt{total\_ms} per variant and $N$, with the CPU greedy linker included. This is the full inference chain, not an isolated attention-kernel measurement; the linker dominates the total at large $N$ (\cref{sec:eval_inference}). Timing-only; caveats in \cref{sec:eval_inference}.}
-    \label{fig:app_inference_time_fractions_b1}
-\end{figure}
 
 \begin{figure}[H]
     \centering

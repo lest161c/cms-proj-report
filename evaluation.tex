@@ -70,11 +70,18 @@ SparseGather ($K{=}16$) & $1.356$ & $1.523$ & $16{,}194$ & $2{,}118.8$ & $1{,}05
 \end{table}
 
 \begin{sloppypar}
-At $B{=}1$ the total includes the CPU linker (\cref{fig:app_inference_time_fractions_b1}). At $N{=}32768$ the linker is $89.0$--$95.1\%$ of the total, and attention is $0.7\%$ (SparseGather) to $6.6\%$ (RelativePositionalAttention) of the total. SparseGather is $7.57\times$ faster on the forward but $1.09\times$ on the total; SparseMask is $3.61\times$ and $1.08\times$. All four variants fit in $27.9$--$36.1$\,GB reserved at that shape because shared $N\times N$ allocations dominate, so the sparse operator-level memory advantage is not visible at $B{=}1$.
+The synthetic $B{=}1$ grid puts all $N$ tokens into a fixed ten-frame window, which at $N{=}32768$ is about $3277$ cells per frame, far outside the real data (vanvliet median $16$, mean $45$, maximum $460$ cells per frame). To measure the natural end-to-end regime we instead ran Trackastra's actual inference path over real vanvliet sequence prefixes totalling $32{,}768$ detections: $13$ sequences, $666$ frames, mean $49.2$ cells per frame. The compute time is $22.0$\,s (total including I/O $29.1$\,s). Prediction accounts for $60.8\%$ of compute, feature extraction $18.8\%$, \texttt{build\_graph} $12.0\%$, normalization $6.3\%$, and greedy linking $1.8\%$; the linker share is therefore $13.8\%$, not the $89$--$95\%$ of the fixed-ten-frame stress test (\cref{fig:real_sequence_stage_shares}). Throughput is $1488.8$ detections/s.
 \end{sloppypar}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{real_sequence_pipeline_stage_shares.pdf}
+    \caption{Real-sequence aggregate inference at $N{=}32{,}768$: stage shares of the compute time over $13$ vanvliet sequence prefixes ($666$ frames, mean $49.2$ cells/frame). The CPU greedy linker is $13.8\%$ of compute, so the $89$--$95\%$ linker share of the synthetic fixed-ten-frame grid is an artifact of packing $N$ cells into ten frames, not a production property. Timing only; H100, fp16, job 4538990.}
+    \label{fig:real_sequence_stage_shares}
+\end{figure}
+
 \begin{sloppypar}
-The $B{=}1$ and $B{=}64$ totals are not comparable: the former includes the linker, the latter skips it. The picture is therefore regime dependent. At $B{=}64$ sparse attention reduces total time and makes $N{=}8192$ feasible; at $B{=}1$ the linker caps the end-to-end gain even when the forward is much faster. Detail for both regimes is in \cref{sec:app_inference}.
+The synthetic $B{=}1$ and $B{=}64$ totals are not comparable: the former includes the linker in a ten-frame stress test, the latter skips it. At $B{=}64$ sparse attention reduces total time and makes $N{=}8192$ feasible; the real-sequence aggregate shows that in the production-like regime the linker is not the limiting share. Detail for the synthetic stress test and the $B{=}64$ grid is in \cref{sec:app_inference}.
 \end{sloppypar}
 
 \subsection{KNN Neighbour Sweep: Tracking Accuracy Across $K$}
