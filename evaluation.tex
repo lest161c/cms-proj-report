@@ -42,11 +42,11 @@ Token reordering, sorting tokens by spatial proximity following the point-cloud 
 \label{sec:eval_inference}
 
 \begin{sloppypar}
-The isolated benchmarks above measure individual attention kernels; production inference runs the complete Trackastra chain. We therefore timed the full chain (embedding, encoder, decoder, association head, output normalization, and, at $B{=}1$, the CPU greedy linker) with the four attention variants swapped in. The experiment uses a synthetic uniform layout, seed $42$, fp16 and an H100 GPU, with three repeats. It is timing only: the checkpoint was trained at $N\approx50$--$200$ cells per window, so no accuracy claim is made at high $N$.
+The isolated benchmarks above measure individual attention kernels; production inference runs the complete Trackastra chain. We therefore timed the full chain (embedding, encoder, decoder, association head, output normalization, and, at $B{=}1$, the CPU greedy linker) with the five attention variants swapped in, including FlexAttention. The experiment uses a synthetic uniform layout, seed $42$, fp16 and an H100 GPU, with three repeats (job 4558334, corrected linker protocol; totals are not comparable with earlier grid runs). It is timing only: the checkpoint was trained at $N\approx50$--$200$ cells per window, so no accuracy claim is made at high $N$.
 \end{sloppypar}
 
 \begin{sloppypar}
-At $B{=}64$ the linker is skipped, so the total is forward plus output normalization. At $N{=}4096$ attention accounts for $94.1\%$ of the forward for RelativePositionalAttention, $93.3\%$ for CachedDistAttention, $81.9\%$ for SparseMask, and $91.2\%$ for SparseGather. SparseMask spends $51.4\%$ of its total in output normalization. SparseMask is the fastest configuration at every measured $B{=}64$ $N$: $2.019\times$ on the total and $3.082\times$ on the forward against RelativePositionalAttention at $N{=}4096$, where SparseGather reaches $1.356\times$ and $1.523\times$. At $N{=}8192$ RelativePositionalAttention and CachedDistAttention run out of memory in all repeats, while SparseMask completes in $1885$\,ms with $85{,}638$\,MB total reserved and SparseGather in $2{,}118.8$\,ms with $48{,}774$\,MB. Memory is the binding constraint at that shape.
+At $B{=}64$ the linker is skipped, so the total is forward plus output normalization. At $N{=}4096$ attention accounts for $94.1\%$ of the forward for RelativePositionalAttention, $93.3\%$ for CachedDistAttention, $82.0\%$ for SparseMask, $91.3\%$ for SparseGather, and $89.4\%$ for FlexAttention. SparseMask spends $52.4\%$ of its total in output normalization. SparseMask is the fastest configuration at $N{\geq}1024$: $1.990\times$ on the total and $3.083\times$ on the forward against RelativePositionalAttention at $N{=}4096$, where SparseGather reaches $1.352\times$ and $1.522\times$ and FlexAttention $1.411\times$ and $1.869\times$. At $N{=}512$ FlexAttention and SparseMask tie ($74.4$ vs $74.8$\,ms total, $1.319\times$ vs $1.313\times$). SparseGather's total stays below the baseline up to $N{=}2048$ ($0.80$--$0.90\times$; the batched small-$K$ gather pays per-token gather copies that only pay off once the dense kernel's quadratic cost dominates). At $N{=}8192$ RelativePositionalAttention and CachedDistAttention run out of memory in all repeats, while SparseMask completes in $1{,}975.5$\,ms with $85{,}638$\,MB total reserved, SparseGather in $2{,}203.1$\,ms with $56{,}966$\,MB, and FlexAttention in $2{,}807.7$\,ms with $50{,}054$\,MB. Memory is the binding constraint at that shape.
 \end{sloppypar}
 
 \begin{table}[tbp]
@@ -60,12 +60,13 @@ At $B{=}64$ the linker is skipped, so the total is forward plus output normaliza
 Variant & Total & Forward & Peak reserved (MB) & Total (ms) & Forward (ms) & Peak reserved (MB) \\
 \midrule
 RelativePositionalAttention & $1.00$ & $1.00$ & $25{,}378$ & OOM & OOM & OOM \\
-CachedDistAttention & $1.061$ & $1.087$ & $37{,}698$ & OOM & OOM & OOM \\
-SparseMask ($K{=}16$) & $2.019$ & $3.082$ & $22{,}338$ & $1{,}885$ & $853.7$ & $85{,}638$ \\
-SparseGather ($K{=}16$) & $1.356$ & $1.523$ & $16{,}194$ & $2{,}118.8$ & $1{,}055.2$ & $48{,}774$ \\
+CachedDistAttention & $1.055$ & $1.087$ & $37{,}698$ & OOM & OOM & OOM \\
+SparseMask ($K{=}16$) & $1.990$ & $3.083$ & $22{,}338$ & $1{,}975.5$ & $853.4$ & $85{,}638$ \\
+SparseGather ($K{=}16$) & $1.352$ & $1.522$ & $16{,}194$ & $2{,}203.1$ & $1{,}054.5$ & $56{,}966$ \\
+FlexAttention & $1.411$ & $1.869$ & $13{,}762$ & $2{,}807.7$ & $1{,}543.2$ & $50{,}054$ \\
 \bottomrule
 \end{tabular*}
-\caption{Full-model inference grid at $B{=}64$ (linker skipped, so total is forward plus output normalization). Speedups are against RelativePositionalAttention at the same $N$; peak VRAM is total reserved (caching allocator, includes model weights), not the incremental delta. OOM means all three repeats ran out of memory. Synthetic uniform layout, seed $42$, fp16, H100; timing only, no accuracy claim.}
+\caption{Full-model inference grid at $B{=}64$ (linker skipped, so total is forward plus output normalization; job 4558334, five variants). Speedups are against RelativePositionalAttention at the same $N$; peak VRAM is total reserved (caching allocator, includes model weights), not the incremental delta. OOM means all three repeats ran out of memory. Synthetic uniform layout, seed $42$, fp16, H100; timing only, no accuracy claim.}
 \label{tab:full_model_inference_b64}
 \end{table}
 
@@ -81,7 +82,7 @@ To measure the end-to-end regime on real data, we ran Trackastra's actual infere
 \end{figure}
 
 \begin{sloppypar}
-The synthetic $B{=}1$ and $B{=}64$ totals are not comparable: the former includes the linker in a ten-frame stress test, the latter skips it. At $B{=}64$ sparse attention reduces total time and makes $N{=}8192$ feasible. The real-sequence aggregate above is the end-to-end measurement; detail for the synthetic stress test and the $B{=}64$ grid is in \cref{sec:app_inference}.
+The synthetic $B{=}1$ and $B{=}64$ totals are not comparable: the former includes the linker in a ten-frame stress test, the latter skips it. At $B{=}64$ sparse attention reduces total time and makes $N{=}8192$ feasible; FlexAttention matches SparseMask at the smallest $N$ and falls behind as $N$ grows. The real-sequence aggregate above is the end-to-end measurement; detail for the synthetic stress test and the $B{=}64$ grid is in \cref{sec:app_inference}.
 \end{sloppypar}
 
 \subsection{KNN Neighbour Sweep: Tracking Accuracy Across $K$}

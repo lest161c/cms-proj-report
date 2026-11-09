@@ -233,21 +233,23 @@ per-series coefficients and the fitted range are recorded in the
 The table and figures in this appendix come from the same full-model inference
 grid as \cref{sec:eval_inference}: the complete Trackastra inference chain
 (embedding, encoder, decoder, association head, output normalization, and, at
-$B{=}1$, the CPU greedy linker) with the four attention variants swapped in.
-The measurement uses a synthetic uniform layout, seed $42$, fp16, an H100 GPU
-and three repeats. It is timing only: the checkpoint was trained at
-$N\approx50$--$200$ cells per window, so no accuracy claim is made at high
-$N$. The $B{=}1$ table is the fixed-ten-frame stress test and includes the
-CPU linker while the $B{=}64$ total skips it, so the two totals are not
-comparable. The natural real-sequence aggregate is reported in
+$B{=}1$, the CPU greedy linker) with the five attention variants swapped in,
+including FlexAttention. The measurement uses a synthetic uniform layout, seed
+$42$, fp16, an H100 GPU and three repeats. It is timing only: the checkpoint
+was trained at $N\approx50$--$200$ cells per window, so no accuracy claim is
+made at high $N$. The $B{=}1$ table is the fixed-ten-frame stress test and
+includes the CPU linker while the $B{=}64$ total skips it, so the two totals
+are not comparable. The natural real-sequence aggregate is reported in
 \cref{fig:real_sequence_stage_shares}. Data sources are
-\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_summary.csv}
+\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_v2\_summary.csv}
 ($B{=}1$) and
-\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_summary.csv}
-($B{=}64$) from the final memory-cleanup rerun, which supersedes the
-contaminated same-day run. The memory panels plot total peak reserved VRAM
-(caching allocator, including the model-weight baseline), not the incremental
-delta.
+\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_v2\_summary.csv}
+($B{=}64$) from the v2 rerun (job 4558334, 2026-11-09), which uses the
+corrected linker protocol and is the first run with usable FlexAttention rows
+(the 2026-11-06 v2 attempt lost every FlexAttention row to a module-level
+NSA-package import). The v2 totals are not comparable with earlier grid runs.
+The memory panels plot total peak reserved VRAM (caching allocator, including
+the model-weight baseline), not the incremental delta.
 
 \begin{table}[tbp]
 \centering
@@ -258,14 +260,15 @@ delta.
 \toprule
 Variant & Total (ms) & Forward (ms) & Total speedup & Forward speedup & Linker share & Attention share & Peak reserved (MB) \\
 \midrule
-RelativePositionalAttention & $8{,}958.4$ & $615.9$ & $1.00$ & $1.00$ & $89.0\%$ & $6.6\%$ & $27{,}930$ \\
-CachedDistAttention & $8{,}769.3$ & $567.2$ & $1.022$ & $1.086$ & $89.7\%$ & $6.2\%$ & $36{,}140$ \\
-SparseMask ($K{=}16$) & $8{,}327.9$ & $170.8$ & $1.076$ & $3.606$ & $93.6\%$ & $1.8\%$ & $28{,}972$ \\
-SparseGather ($K{=}16$) & $8{,}215.5$ & $81.4$ & $1.090$ & $7.570$ & $95.1\%$ & $0.7\%$ & $29{,}234$ \\
+RelativePositionalAttention & $163{,}418.8$ & $616.2$ & $1.00$ & $1.00$ & $99.3\%$ & $0.4\%$ & $29{,}978$ \\
+CachedDistAttention & $161{,}615.5$ & $566.6$ & $1.011$ & $1.09$ & $99.4\%$ & $0.3\%$ & $36{,}140$ \\
+SparseMask ($K{=}16$) & $172{,}141.5$ & $171.2$ & $0.949$ & $3.60$ & $99.6\%$ & $0.1\%$ & $31{,}020$ \\
+SparseGather ($K{=}16$) & $172{,}029.5$ & $81.5$ & $0.950$ & $7.56$ & $99.7\%$ & $0.03\%$ & $31{,}282$ \\
+FlexAttention & $181{,}331.5$ & $371.2$ & $0.901$ & $1.66$ & $99.5\%$ & $0.2\%$ & $30{,}074$ \\
 \bottomrule
 \end{tabular}
 }
-\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$. In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. All rows share a total allocated peak of $27{,}710$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$ (job 4558334, corrected linker protocol). In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. Linker dominance makes the totals attention-irrelevant: no variant beats the baseline end-to-end, and total speedups below $1$ measure flex's per-shape compilation and sparse-path variance against a shared linker cost. All rows share a total allocated peak of ${\approx}29{,}758$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
 \label{tab:app_inference_b1}
 \end{table}
 
