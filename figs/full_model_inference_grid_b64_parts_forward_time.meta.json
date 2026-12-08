@@ -1,6 +1,6 @@
 {
   "figure": "full_model_inference_grid_b64_parts_forward_time",
-  "created_utc": "2026-11-09T15:11:31.314618+00:00",
+  "created_utc": "2026-11-30T07:57:02.003984+00:00",
   "generator": "curated/generate_report.py",
   "sources": [
     "/home/leonard.starke@mediainterface.de/Dokumente/Uni/research-proj/benchmark_attn/results/full_model_inference_grid_v2_summary.csv",
