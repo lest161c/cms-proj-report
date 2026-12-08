@@ -111,7 +111,7 @@ To assess what the frozen encoders actually encode, we trained linear and \ac{ML
     \label{fig:app_speed_detail}
 \end{figure}
 
-\cref{fig:app_speed_detail} details the H100 benchmark (\cref{sec:eval_speed}) against CachedDistAttention (the dense-masked baseline; dashed line at $1.0$ in panel~(a), dashed reference curve in panel~(b)). DenseFlash runs $1.75$--$14.4\times$ faster than CachedDistAttention across the measured range, and FlexAttention stays flat at ${\sim}0.22$\,ms with linear memory. At $N{=}8192$ the SparseGather context-size sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. Per-$N$/per-$K$ values for the omitted curves are tabulated in the source artifact only: \texttt{benchmark\_attn/results/\allowbreak full\_bench\_v2\_h100\_cache\_on.csv} records the implementation-progression and relative-position rows (methods \texttt{gather\_fused}, \texttt{gather\_matmul}, \texttt{knn\_relpos}; backends \texttt{flash} and \texttt{matmul\_cublas}), while the dedicated sparse-softmax variant's forward and backward times are recorded in \texttt{benchmark\_attn/results/\allowbreak sparse\_backward\_results\_v2.csv} and reported with the backward benchmark (\cref{sec:eval_speed}).
+\cref{fig:app_speed_detail} details the H100 benchmark against CachedDistAttention (the dense-masked baseline). DenseFlash runs $1.75$--$14.4\times$ faster across the measured range, and FlexAttention stays near $0.22$\,ms with linear memory. At $N{=}8192$ the SparseGather context-size sweep spans $0.47$--$2.97$\,ms and $45$--$751$\,MB from $K{=}2$ to $K{=}64$. Per-$N$/per-$K$ values for the omitted curves are in the source artifacts \texttt{full\_bench\_v2\_h100\_cache\_on.csv} and \texttt{sparse\_backward\_results\_v2.csv}.
 
 The per-layer distance-cache effect discussed in \cref{sec:eval_speed} is isolated in \cref{fig:dist_cache_effect}.
 
@@ -187,6 +187,7 @@ CachedDistAttention & \texttt{dense\_masked} (cache on), \texttt{knn\_neighbors}
 DenseFlash & \texttt{dense\_flash}, \texttt{knn\_neighbors}$=-2$ & flash \\
 SparseGather & \texttt{gather\_sdpa}/\allowbreak\texttt{gather\_fused}/\allowbreak\texttt{gather\_matmul}, \texttt{knn\_neighbors}$>0$ & flash / cuBLAS \\
 SparseMask & \texttt{mask\_knn}, \texttt{knn\_neighbors}$>0$ & cuDNN \\
+FlexAttention & \texttt{flex\_attn} & Triton \\
 \bottomrule
 \end{tabularx}
 }
@@ -196,9 +197,9 @@ Token reordering is evaluated with the attention benchmark in \cref{sec:eval_spe
 
 The external MiniMax block-sparse kernel is measured but stays off the practical frontier at every $N$ ($0.55$\,ms and $48$\,MB at $N{=}256$; $293$\,ms and $44$\,GB at $N{=}8192$), so it remains a reference configuration rather than a candidate architecture.
 
-The backward pass completes the isolated picture. The consolidated backward benchmark measures forward, backward, and total step time for six configurations: DenseFlash, CachedDistAttention, SparseMask, SparseGather (Gather-KNN), a dedicated SparseSoftmaxAttention variant that computes softmax over only the $K$ gathered neighbours, and FlexAttention. At $N = 8192$ ($K = 16$) the sparse configurations keep backward flash-class: SparseSoftmaxAttention reaches $1.70$\,ms and SparseMask $1.69$\,ms, about $1.8\times$ the DenseFlash backward ($0.94$\,ms), so the concern that autograd through a masked or gathered attention necessarily costs $O(N^2)$ did not materialize on this stack. Because SparseSoftmaxAttention computes softmax over only the $K$ gathered neighbours, its backward is structurally $O(N \cdot K)$ rather than $O(N^2)$; across the six measured sequence lengths at fixed $K{=}16$ the measured backward stays near $1.0$\,ms from $N{=}128$ ($0.99$\,ms) to $N{=}2048$ ($1.03$\,ms) before rising to $1.70$\,ms at $N{=}8192$, consistent with the neighbour-count scaling rather than a quadratic blow-up at the measured sizes. The heaviest sparse backward is SparseGather's at $2.55$\,ms, ahead of FlexAttention's $2.38$\,ms, so FlexAttention's forward advantage partially erodes under training-scale gradients. The quadratic cost on this stack lives in the forward pass of CachedDistAttention ($5.82$\,ms forward versus $1.68$\,ms backward).
+The backward pass completes the isolated picture. A consolidated benchmark measures forward, backward, and total step time for six configurations (DenseFlash, CachedDistAttention, SparseMask, SparseGather, a dedicated SparseSoftmaxAttention variant, and FlexAttention). At $N{=}8192$ ($K{=}16$) the sparse backwards stay flash-class: SparseSoftmaxAttention and SparseMask take $1.70$ and $1.69$\,ms, about $1.8\times$ the DenseFlash backward ($0.94$\,ms), so autograd through a masked or gathered attention did not cost $O(N^2)$ on this stack. SparseSoftmaxAttention's backward scales with $K$, staying near $1.0$\,ms from $N{=}128$ to $2048$ before rising to $1.70$\,ms at $N{=}8192$; SparseGather is heaviest at $2.55$\,ms, ahead of FlexAttention's $2.38$\,ms. The quadratic cost lives in CachedDistAttention's forward pass ($5.82$ vs.\ $1.68$\,ms backward).
 
-Two of the accounted components sit outside the attention kernel and are quoted here for completeness. The block-wise parental-softmax normalization of \cref{sec:trackastra} is computed in vectorized form, replacing a per-block loop over the $N \times N$ association matrix with a single block-wise reduction. This yields a $1.47\times$ operator speedup on the reduction-arithmetic sub-step only. The whole chain is synchronization-bound; no norm-only end-to-end speedup is measured. An identity ablation sharpens this picture: replacing the chain with a pass-through (profiler-free, identical configuration) cuts batch-compute time from $202.5$ to $124.2$\,s per epoch, so the normalization chain is the largest single component of the training step at $38.7\,\%$ of the step wall. Its cost is host-side, not arithmetic. The per-element Python loop over the batch forces $240$ device synchronizations per step (block-boundary scalars read back from the GPU), and the chain's GPU kernels account for only $1.6$--$2.1\,\%$ of the step wall. The production whole-chain speedup is therefore $k \approx 1.00$: both the serial and vectorized implementations perform the same $240$ device synchronizations per step, and only the arithmetic between them changes. This is also why the production end-to-end gain is not resolvable: the vectorization accelerates the reduction arithmetic between the synchronizations, which both norm implementations perform; the remaining optimization candidate is a synchronization-free batched normalization, not fused arithmetic. The fast-regionprops implementation reports a $10$--$80\times$ operator speedup over scikit-image~\cite{weigert2025fastregionprops}; in the profiled \texttt{wrfeat} configuration the region properties are a one-time dataset-construction cost, precomputed before training starts, so they do not recur in the per-epoch loader and the measured data wait of $0.5\,\%$ carries none of them. A faster extractor therefore changes dataset setup and inference latency, not the epoch wall clock, and the $1.00$ prediction is structural (no recurring epoch share) rather than an inference from the worker slack.
+Two accounted components sit outside the attention kernel. The block-wise parental-softmax normalization is vectorized, yielding a $1.47\times$ speedup on the reduction-arithmetic sub-step only; the whole chain is synchronization-bound, so no norm-only end-to-end speedup is measured. An identity ablation (replacing the chain with a pass-through) cuts batch-compute time from $202.5$ to $124.2$\,s per epoch, making the normalization chain the largest single component at $38.7\,\%$ of the step wall; its cost is host-side, and its GPU kernels are only $1.6$--$2.1\,\%$, because the per-element Python loop forces $240$ device synchronizations per step. The production speedup is therefore $k\approx1.00$: both implementations perform the same synchronizations, and the remaining candidate is a synchronization-free batched normalization. The fast-regionprops extractor reports a $10$--$80\times$ operator speedup, but region properties are a one-time dataset-construction cost, so it changes setup and inference latency, not the epoch wall clock.
 
 \subsection{Projection equations for unmeasured points}
 \label{sec:app_projection}
@@ -227,22 +228,15 @@ per-series coefficients and the fitted range are recorded in the
 \label{sec:app_inference}
 
 The table and figures in this appendix come from the same full-model inference
-grid as \cref{sec:eval_inference}: the complete Trackastra inference chain
-(embedding, encoder, decoder, association head, output normalization, and, at
-$B{=}1$, the CPU greedy linker) with the five attention variants swapped in,
-including FlexAttention. The measurement places cells on a seeded uniform-random
-point cloud in a square frame, seed
-$42$, fp16, an H100 GPU and three repeats. It is timing only: the checkpoint
-was trained at $N\approx50$--$200$ cells per window, so no accuracy claim is
+grid as \cref{sec:eval_inference}: the complete Trackastra chain with the
+attention variants swapped in, on a seeded uniform-random point cloud (seed
+$42$, fp16, H100, three repeats). It is timing only, so no accuracy claim is
 made at high $N$. The $B{=}1$ table is the fixed-ten-frame stress test and
-includes the CPU linker while the $B{=}64$ total skips it, so the two totals
-are not comparable. The natural real-sequence aggregate is reported in
-\cref{fig:real_sequence_stage_shares}. Data sources are
-\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_v2\_summary.csv}
-($B{=}1$) and
-\texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_v2\_summary.csv}
-($B{=}64$). The memory panels plot total peak reserved VRAM (caching allocator, including
-the model-weight baseline), not the incremental delta.
+includes the CPU linker, while the $B{=}64$ total skips it, so the two totals
+are not comparable. The memory panel plots total peak reserved VRAM (caching
+allocator, including the model-weight baseline), not the incremental delta.
+Data sources: \texttt{full\_model\_inference\_grid\_v2\_summary.csv} ($B{=}1$)
+and \texttt{full\_model\_inference\_grid\_b64\_v2\_summary.csv} ($B{=}64$).
 
 \begin{table}[tbp]
 \centering
@@ -261,7 +255,7 @@ FlexAttention & $181{,}331.5$ & $371.2$ & $0.901$ & $1.66$ & $99.5\%$ & $0.2\%$ 
 \bottomrule
 \end{tabular}
 }
-\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$. In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. Linker dominance makes the totals attention-irrelevant: no variant beats the baseline end-to-end, and total speedups below $1$ measure per-shape compilation and sparse-path variance against a shared linker cost. All rows share a total allocated peak of ${\approx}29{,}758$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\caption{Synthetic fixed-ten-frame full-model inference at $B{=}1$, $N{=}32768$ (about $3277$ cells per frame): the CPU linker dominates the totals, so no variant beats the baseline end-to-end. Speedups are against RelativePositionalAttention at the same shape; timing only, caveats in \cref{sec:eval_inference}.}
 \label{tab:app_inference_b1}
 \end{table}
 
@@ -271,13 +265,6 @@ FlexAttention & $181{,}331.5$ & $371.2$ & $0.901$ & $1.66$ & $99.5\%$ & $0.2\%$ 
     \includegraphics[width=\textwidth]{full_model_inference_grid_b64_parts_memory.pdf}
     \caption{Total peak reserved VRAM of the full-model inference chain at $B{=}64$ per variant and $N$ (caching allocator, including model weights), not the incremental delta and not an isolated attention-kernel measurement. Missing points are out-of-memory cells: RelativePositionalAttention and CachedDistAttention fail at $N{=}8192$ in all three repeats. Timing-only; caveats in \cref{sec:eval_inference}.}
     \label{fig:app_inference_memory_b64}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{full_model_inference_grid_b64_parts_forward_time.pdf}
-    \caption{Full-model forward time at $B{=}64$ per variant and $N$ (mean over the successful repeats, log-log). This times the complete chain (embedding, encoder, decoder, association head, output normalization), not an isolated attention kernel. RelativePositionalAttention and CachedDistAttention run out of memory at $N{=}8192$ and are absent there. Timing-only; caveats in \cref{sec:eval_inference}.}
-    \label{fig:app_inference_forward_time_b64}
 \end{figure}
 
 \clearpage
@@ -323,7 +310,7 @@ Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & A
 \multicolumn{2}{l}{Mean $\pm$ std} & 0.9848 $\pm$ 0.0239 & 0.9825 $\pm$ 0.0261 & 195.77 $\pm$ 244.60 & 244.92 $\pm$ 262.38 & & & \\
 \bottomrule
 \end{tabular*}
-\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); CachedDist. abbreviates CachedDistAttention; per-fold values at seeds $42$ and $43$, protocol in \cref{sec:training_config}. The table reports absolute paired differences (DenseFlash $-$ CachedDistAttention); relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. $\Delta$AOGM decomposes as $\Delta$AOGM-A (association: edge errors, the only association term under GT detections) plus $\Delta$AOGM-D (detection: node errors, here exclusively dropped detections at node weight $10$); the missed-division count ($\Delta$NS) is zero in every cell. The decomposition comes from an eval-only re-run of the same checkpoints under the unchanged eval protocol, whose TRA and AOGM reproduce the values above within rounding (collection: \texttt{results/cv\_rerun/cv500\_decomp/}). The $\pm$ in the mean rows is the across-condition spread, not measurement noise.}
+\caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: CachedDistAttention (spatial cutoff) versus DenseFlash (no cutoff), per fold at seeds $42$ and $43$ (protocol: \cref{sec:training_config}). $\Delta$ = DenseFlash $-$ CachedDistAttention, with A and D the association and detection decompositions.}
 \label{tab:cv_results}
 \end{table}
 
