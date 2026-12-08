@@ -86,16 +86,16 @@ We trained the full Trackastra model with seven configurations: the dense baseli
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 $K$ & TRA & AOGM & TRA & AOGM & TRA & AOGM \\
 \midrule
-dense & $0.9842 \pm 0.0000$ & $40.2 \pm 0.1$ & $0.9954 \pm 0.0000$ & $31.7 \pm 0.0$ & $0.9951 \pm 0.0001$ & $43.3 \pm 1.7$ \\
-$2$          & $0.9770 \pm 0.0007$ & $73.2 \pm 2.1$ & --- & --- & $0.9879 \pm 0.0006$ & $222.3 \pm 6.0$ \\
-$4$          & $0.9828 \pm 0.0001$ & $48.1 \pm 1.0$ & $0.9948 \pm 0.0000$ & $59.8 \pm 1.6$ & $0.9916 \pm 0.0005$ & $135.2 \pm 3.1$ \\
-$8$          & $0.9842 \pm 0.0000$ & $40.6 \pm 0.1$ & --- & --- & $0.9943 \pm 0.0001$ & $73.0 \pm 1.9$ \\
-$16$         & $0.9842 \pm 0.0000$ & $40.4 \pm 0.2$ & $0.9954 \pm 0.0000$ & $31.7 \pm 0.0$ & $0.9949 \pm 0.0001$ & $51.0 \pm 1.7$ \\
-$32$         & $0.9841 \pm 0.0002$ & $41.0 \pm 1.5$ & $0.9953 \pm 0.0002$ & $37.4 \pm 9.9$ & $0.9950 \pm 0.0002$ & $43.9 \pm 4.5$ \\
-$64$         & $0.9839 \pm 0.0003$ & $42.0 \pm 1.6$ & $0.9953 \pm 0.0001$ & $37.0 \pm 5.0$ & $0.9949 \pm 0.0003$ & $48.4 \pm 0.3$ \\
+dense & $0.9842 \pm 0.0000$ & $200.8 \pm 0.3$ & $0.9954 \pm 0.0000$ & $31.7 \pm 0.0$ & $0.9951 \pm 0.0001$ & $43.3 \pm 1.7$ \\
+$2$          & $0.9770 \pm 0.0007$ & $365.8 \pm 10.3$ & --- & --- & $0.9879 \pm 0.0006$ & $222.3 \pm 6.0$ \\
+$4$          & $0.9828 \pm 0.0001$ & $240.5 \pm 5.2$ & $0.9948 \pm 0.0000$ & $59.8 \pm 1.6$ & $0.9916 \pm 0.0005$ & $135.2 \pm 3.1$ \\
+$8$          & $0.9842 \pm 0.0000$ & $203.0 \pm 0.6$ & --- & --- & $0.9943 \pm 0.0001$ & $73.0 \pm 1.9$ \\
+$16$         & $0.9842 \pm 0.0000$ & $201.8 \pm 0.9$ & $0.9954 \pm 0.0000$ & $31.7 \pm 0.0$ & $0.9949 \pm 0.0001$ & $51.0 \pm 1.7$ \\
+$32$         & $0.9841 \pm 0.0002$ & $204.9 \pm 7.4$ & $0.9953 \pm 0.0002$ & $37.4 \pm 9.9$ & $0.9950 \pm 0.0002$ & $43.9 \pm 4.5$ \\
+$64$         & $0.9839 \pm 0.0003$ & $209.9 \pm 8.0$ & $0.9953 \pm 0.0001$ & $37.0 \pm 5.0$ & $0.9949 \pm 0.0003$ & $48.4 \pm 0.3$ \\
 \bottomrule
 \end{tabular}
-\caption{Multi-seed K-sweep on vanvliet: mean $\pm$ standard deviation across three seeds (protocol: \cref{sec:training_config}). The training-condition columns are means over the five training conditions; the \emph{trpL} columns are single-condition values. The \emph{trpL, in training} columns cover the configurations trained with \texttt{trpL} included; $K{=}2$ and $K{=}8$ were trained with \texttt{trpL} held out, so those cells are empty.}
+\caption{Multi-seed K-sweep on vanvliet: mean $\pm$ standard deviation across three seeds (protocol: \cref{sec:training_config}). The training-condition columns are means over the five training conditions; the \emph{trpL} columns are single-condition values. Both AOGM column groups report per-condition means, not sums. The \emph{trpL, in training} columns cover the configurations trained with \texttt{trpL} included; $K{=}2$ and $K{=}8$ were trained with \texttt{trpL} held out, so those cells are empty.}
 \label{tab:knn_sweep_multi}
 \end{table}
 
