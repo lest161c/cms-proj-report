@@ -6,52 +6,51 @@ The vanvliet dataset~\cite{vanvliet2018} comprises $33$ sequences, $1{,}690$ fra
 \subsection{Efficient Sparse Attention Architectures}
 \label{sec:sparse_attn}
 
-We compare five attention architectures in a controlled benchmark, fixing one display name per concept (\cref{tab:attn_names}) and their cost (\cref{tab:complexity}). Here, dense means materializing the full $N \times N$ score matrix, and sparse describes an implementation that avoids that dense $N^2$ memory and compute; a cutoff yields a sparse attention pattern, but an implementation that applies one is not therefore sparse:
+We compare six attention architectures in a controlled benchmark, fixing one display name per concept (\cref{tab:attn_names}) and their cost (\cref{tab:complexity}). Here, dense means materializing the full $N \times N$ score matrix, and sparse describes an implementation that avoids that dense $N^2$ memory and compute; a cutoff yields a sparse attention pattern, but an implementation that applies one is not therefore sparse:
 \begin{enumerate}
 \item \textbf{RelativePositionalAttention} (dense masked SDPA, Trackastra baseline): A dense implementation that materializes the full $N \times N$ scores; per-layer pairwise distance computation with distance-decay bias and a spatial cutoff mask, which yields a sparse attention pattern; the explicit mask dispatches to cuDNN's SDPA kernel on the measured H100 stack, which reads the $N \times N$ mask tensor the module builds in HBM.
-    \item \textbf{DenseFlash:} Standard SDPA without any mask in fp16, i.e.\ the unmasked flash path. This is a trainable configuration (\texttt{knn\_neighbors}$=-2$) that removes the spatial cutoff entirely.
-\item \textbf{SparseGather}: Gathers selected key and value vectors and runs SDPA on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
-\item \textbf{SparseMask}: Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead; the explicit mask dispatches to cuDNN's SDPA kernel on the measured H100 stack, which reads the $N \times N$ mask tensor the module builds in HBM.
 \item \textbf{CachedDistAttention:} Like RelativePositionalAttention, a dense implementation with the same spatial cutoff and distance-decay bias. It computes the $N \times N$ pairwise distance matrix once per forward pass and shares it across all $L$ transformer layers, so the $L$ per-layer distance computations collapse to one per forward pass (and mask construction drops from $L$ to one); the resulting attention semantics are identical to RelativePositionalAttention, with only the redundant per-layer distance work removed.
+\item \textbf{SparseMask}: Constructs a Boolean $N \times N$ mask via scatter-based operations and runs a single SDPA call on native tensor shape, eliminating gather overhead; the explicit mask dispatches to cuDNN's SDPA kernel on the measured H100 stack, which reads the $N \times N$ mask tensor the module builds in HBM.
+\item \textbf{SparseGather}: Gathers selected key and value vectors and runs SDPA on $B \cdot N$ independent $1 \times K$ subproblems, achieving $\mathcal{O}(NKd_h)$ compute and $\mathcal{O}(NK)$ memory.
+\item \textbf{DenseFlash:} Standard SDPA without any mask in fp16, i.e.\ the unmasked flash path. It supports no spatial cutoff.
+\item \textbf{FlexAttention:} Compiles the spatial cutoff into a block mask through the dedicated FlexAttention API, skipping fully masked blocks; memory stays linear in $N$ at the cost of one-time per-shape compilation.
 \end{enumerate}
 
 \begin{table}[tbp]
 \centering
-\caption{Complexity of the compared attention architectures. A $\times$ in
-the Native FA-2 column marks the absence of native FlashAttention-2, not of a
-flash-class kernel (masked rows dispatch to cuDNN's SDPA path). Measured
-cost: \cref{sec:eval_speed}.}
+\caption{Complexity of the compared attention architectures. \emph{Mask support}
+marks architectures that pass an explicit attention mask (a full $N\times N$
+mask or a compiled block mask); SparseGather instead realizes the cutoff by
+gathering neighbours. Measured cost: \cref{sec:eval_speed}.}
 \label{tab:complexity}
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Native FA-2} & \textbf{Locality} \\
+\textbf{Architecture} & \textbf{Compute} & \textbf{Memory} & \textbf{Mask support} & \textbf{Locality} \\
 \midrule
-RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
-CachedDistAttention & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
-DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & $\times$ \\
-SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & \checkmark & \checkmark \\
-SparseMask & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & $\times$ & \checkmark \\
+RelativePositionalAttention (Trackastra) & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & \checkmark & \checkmark \\
+CachedDistAttention & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & \checkmark & \checkmark \\
+SparseMask & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N^2)$ & \checkmark & \checkmark \\
+SparseGather & $\mathcal{O}(N k d)$ & $\mathcal{O}(N k)$ & $\times$ & \checkmark \\
+DenseFlash & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & $\times$ & $\times$ \\
+FlexAttention & $\mathcal{O}(N^2 d)$ & $\mathcal{O}(N)$ & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
-\subsubsection*{Equivalence Validation}
-\label{sec:equiv_val}
-
-To confirm that SparseGather and SparseMask produce functionally equivalent associations, we compared their outputs across $18$ configurations (the three smallest sequence lengths of the measured grid, $N \le 512$, \cref{sec:compute_env}; $K \in \{4, 16\}$, three seeds, fp16 on CUDA). The forward outputs agree to a maximum absolute difference below $5 \times 10^{-4}$ and the backward gradients to a maximum relative error below $8 \times 10^{-4}$; the cosine similarity between the two outputs is $1$ to within fp32 precision (maximum $\approx 1.0000001$), obtained in $\sim 2$ GPU-minutes rather than the $600+$ GPU-minutes of a full training run. This low cost is what makes the validation useful: because the two implementations are demonstrably equivalent, the tracking accuracy measured in the $K$-sweep for one implementation can be transferred to the other without retraining. In the multi-seed sweep (\cref{tab:knn_sweep_multi}), in-sample tracking accuracy is nearly identical for all $K \geq 8$ (within $4\times10^{-4}$ \ac{TRA} of the dense masked baseline, CachedDistAttention), while $K{=}4$ and $K{=}2$ lose $0.0015$ and $0.0072$ TRA, suggesting that the effective receptive field (the spatial radius over which a token can influence other tokens through the attention stack) is captured in-sample by ${\sim}8$ nearest neighbors, and on the held-out condition only at $K{\approx}16$--$32$ (\cref{sec:knn_sweep}).
+Within the measured regime, SparseGather and SparseMask are functionally equivalent: across $18$ configurations ($N\le512$, $K\in\{4,16\}$, three seeds, fp16) their forward outputs agree to a maximum absolute difference below $5\times10^{-4}$ and their backward gradients to a maximum relative error below $8\times10^{-4}$ (cosine similarity $1$ within fp32), so tracking accuracy measured for one transfers to the other. CachedDistAttention is equivalent to RelativePositionalAttention by construction (only the per-layer distance work is cached), and at $K{=}16$--$32$ the KNN variants reproduce the dense masked baseline's in-sample tracking accuracy (\cref{sec:knn_sweep}); DenseFlash removes the cutoff and FlexAttention re-expresses it as a block mask, so neither is covered by the equivalence check.
 
 \subsection{Feature-Encoder Training with the DynaCLR Recipe}
 \label{sec:ssl}
 
-We train a lightweight convolutional encoder with the DynaCLR time-aware \ac{NTXent} recipe~\cite{hirata2025dynacl}: a positive pair is the same cell in consecutive frames, the remaining batch entries serve as negatives, and each view is augmented. The loss uses no semantic annotations, but the same-cell pairing and the patch centres come from the ground-truth tracking masks, the same tracking-derived supervision that DynaCLR builds its pairs on, not manually annotated states. DynaCLR is described as self-supervised in the literature; our implementation forms positive pairs from the dataset's ground-truth tracking masks, so we treat it as tracking-derived contrastive training. We call this encoder pretrained because it is trained before the tracker and then frozen, after which the tracker is trained on annotated data. The encoder is a ScaledCNN producing a $128$-dimensional embedding, trained with this objective (temperature $0.3$). The encoder has $1.47$\,M parameters; the released SAM2.1-Hiera-B+ checkpoint has $80.8$\,M. The experiment is a controlled size comparison: whether a small, target-domain ScaledCNN trained with the DynaCLR recipe can be competitive with a large frozen foundation model, not whether it sets a new state of the art. The pretrained encoder then serves as the frozen per-cell feature extractor in the injection experiments below.
+We train a lightweight convolutional encoder with the DynaCLR time-aware \ac{NTXent} recipe~\cite{hirata2025dynacl}: a positive pair is the same cell in consecutive frames, and the remaining batch entries serve as negatives. The loss uses no semantic annotations, but the same-cell pairing and the patch centres come from the ground-truth tracking masks, the same tracking-derived supervision that DynaCLR builds its pairs on, not manually annotated states. DynaCLR is described as self-supervised in the literature; our implementation forms positive pairs from the dataset's ground-truth tracking masks, so we treat it as tracking-derived contrastive training. We call this encoder pretrained because it is trained before the tracker and then frozen, after which the tracker is trained on annotated data. The encoder is a ScaledCNN producing a $128$-dimensional embedding, trained with this objective (temperature $0.3$). The encoder has $1.47$\,M parameters; the released SAM2.1-Hiera-B+ checkpoint has $80.8$\,M. The experiment is a controlled size comparison: whether a small, target-domain ScaledCNN trained with the DynaCLR recipe can be competitive with a large frozen foundation model, not whether it sets a new state of the art. The pretrained encoder then serves as the frozen per-cell feature extractor in the injection experiments below.
 
 \subsection{Learned Feature Injection}
 \label{sec:injection}
 
-We integrate the learned per-cell features into the tracker following the reference line of work~\cite{achard2025thesis}. A projection head (a linear layer and a LayerNorm) embeds the external features, which are then concatenated with the Fourier positional encodings and the shallow regionprops features to form the input tokens, i.e.\ during token construction rather than as an additive branch inside the encoder. Relative to the default input, the shallow-feature part uses a reduced regionprops subset, and the parental softmax is dropped because combining it with dropout caused exploding gradients in his runs. Feature augmentation (rotated views of the same cell) and feature disambiguation (a rotation-based scheme that removes the rotational ambiguity of the learned features) are applied during training, and the association head is trained on annotated data. AOGM together with its AOGM-A (linking) and AOGM-D (detection) decompositions, and Division F1 are computed with the traccuracy pipeline, over three seeds per dataset on the Bacteria (vanvliet) and DeepCell benchmarks.
+We integrate the learned per-cell features into the tracker following the reference line of work~\cite{achard2025thesis}. A projection head (a linear layer and a LayerNorm) embeds the external features, which are then concatenated with the Fourier positional encodings and the shallow regionprops features to form the input tokens, i.e.\ during token construction rather than as an additive branch inside the encoder. Relative to the default input, Achard uses a reduced regionprops subset and drops the parental softmax because combining it with dropout caused exploding gradients in his runs. The reference protocol applies feature augmentation (rotated views of the same cell) and feature disambiguation (a rotation-based scheme that removes the rotational ambiguity of the learned features) during training, and the association head is trained on annotated data. AOGM together with its AOGM-A (linking) and AOGM-D (detection) decompositions, and Division F1 are computed with the traccuracy pipeline, over three seeds per dataset on the Bacteria (vanvliet)~\cite{vanvliet2018} and DeepCell~\cite{schwartz2023} benchmarks.
 
 \subsection{Edge-Probing Protocol}
 \label{sec:probe_protocol}

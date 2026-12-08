@@ -230,7 +230,8 @@ The table and figures in this appendix come from the same full-model inference
 grid as \cref{sec:eval_inference}: the complete Trackastra inference chain
 (embedding, encoder, decoder, association head, output normalization, and, at
 $B{=}1$, the CPU greedy linker) with the five attention variants swapped in,
-including FlexAttention. The measurement uses a synthetic uniform layout, seed
+including FlexAttention. The measurement places cells on a seeded uniform-random
+point cloud in a square frame, seed
 $42$, fp16, an H100 GPU and three repeats. It is timing only: the checkpoint
 was trained at $N\approx50$--$200$ cells per window, so no accuracy claim is
 made at high $N$. The $B{=}1$ table is the fixed-ten-frame stress test and
