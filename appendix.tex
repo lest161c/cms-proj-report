@@ -90,10 +90,6 @@ For the K-sweep, training consumed every experiment with TRA ground truth from f
 
 The spatial cutoff ablation uses the same hyperparameters for both compared configurations: a four-frame window, dropout $0.05$, $d_{\text{model}}=320$, six encoder and six decoder layers, and $500$ epochs.
 
-\subsection{Earlier NT-Xent Encoder Protocol}
-
-The earlier NT-Xent baseline pretrained a lightweight convolutional encoder with the NT-Xent contrastive objective~\cite{chen2020simple}. On $64\times64$ grayscale patches extracted at cell centroids from unlabeled frames of the vanvliet dataset and of the DeepCell train/validation splits (never the DeepCell test split), we applied geometric distortions: affine rotation ($\pm 25^\circ$), scaling ($[0.7, 1.3]$), per-cell position jitter ($\sigma = 8$ pixels), and feature dropout ($p = 0.2$). For the NT-Xent objective we set the temperature to $\tau = 0.05$, and the encoder produced a $128$-dimensional embedding followed by a linear projection head ($128 \to 64$). We pretrained for $1{,}000$ steps on the unlabeled patches; the pretrained encoder then served as the frozen per-cell feature extractor in the learned-feature injection experiments (\cref{sec:cnn_injection}).
-
 \subsection{Learned-Feature Injection Protocol}
 \label{sec:injection_protocol}
 
@@ -244,11 +240,7 @@ are not comparable. The natural real-sequence aggregate is reported in
 \texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_v2\_summary.csv}
 ($B{=}1$) and
 \texttt{benchmark\_attn/results/\allowbreak full\_model\_inference\_grid\_b64\_v2\_summary.csv}
-($B{=}64$) from the v2 rerun (job 4558334, 2026-11-09), which uses the
-corrected linker protocol and is the first run with usable FlexAttention rows
-(the 2026-11-06 v2 attempt lost every FlexAttention row to a module-level
-NSA-package import). The v2 totals are not comparable with earlier grid runs.
-The memory panels plot total peak reserved VRAM (caching allocator, including
+($B{=}64$). The memory panels plot total peak reserved VRAM (caching allocator, including
 the model-weight baseline), not the incremental delta.
 
 \begin{table}[tbp]
@@ -268,7 +260,7 @@ FlexAttention & $181{,}331.5$ & $371.2$ & $0.901$ & $1.66$ & $99.5\%$ & $0.2\%$ 
 \bottomrule
 \end{tabular}
 }
-\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$ (job 4558334, corrected linker protocol). In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. Linker dominance makes the totals attention-irrelevant: no variant beats the baseline end-to-end, and total speedups below $1$ measure flex's per-shape compilation and sparse-path variance against a shared linker cost. All rows share a total allocated peak of ${\approx}29{,}758$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
+\caption{Synthetic fixed-ten-frame full-model inference grid at $B{=}1$, $N{=}32768$. In this packing the window holds about $3277$ cells per frame. Speedups are against RelativePositionalAttention at the same shape. Linker dominance makes the totals attention-irrelevant: no variant beats the baseline end-to-end, and total speedups below $1$ measure per-shape compilation and sparse-path variance against a shared linker cost. All rows share a total allocated peak of ${\approx}29{,}758$\,MB, so the peak reserved values differ only through allocator segments. Timing-only; caveats in \cref{sec:eval_inference}.}
 \label{tab:app_inference_b1}
 \end{table}
 
@@ -314,7 +306,6 @@ Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & A
 5 & trpL  & 0.995139 & 0.994618 & 40.800 & 66.100 & $+25.30$ & $+19.30$ & $+6.00$ \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & 0.9850 $\pm$ 0.0237 & 0.9829 $\pm$ 0.0258 & 186.80 $\pm$ 235.39 & 232.65 $\pm$ 257.79 & & & \\
-\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference (DenseFlash $-$ CachedDistAttention): mean $+45.9$ AOGM, $-0.0021$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0068,-0.0001]$ TRA; decomposition mean $+31.6$ AOGM-A, $+14.2$ AOGM-D} \\
 \midrule
 \multicolumn{9}{l}{\emph{Seed $43$ replicate}}\\
 & & \multicolumn{2}{c}{TRA} & \multicolumn{2}{c}{AOGM} & \multicolumn{3}{c}{$\Delta$ (DenseFlash $-$ CachedDistAttention)} \\
@@ -329,9 +320,6 @@ Fold & Held-out & CachedDist. & DenseFlash & CachedDist. & DenseFlash & AOGM & A
 5 & trpL  & 0.995133 & 0.994665 & 41.000 & 61.500 & $+20.50$ & $+20.50$ & $+0.00$ \\
 \midrule
 \multicolumn{2}{l}{Mean $\pm$ std} & 0.9848 $\pm$ 0.0239 & 0.9825 $\pm$ 0.0261 & 195.77 $\pm$ 244.60 & 244.92 $\pm$ 262.38 & & & \\
-\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{Paired difference: mean $+49.1$ AOGM, $-0.0023$ TRA; range $[+10.8,+79.1]$ AOGM, $[-0.0072,-0.0003]$ TRA; decomposition mean $+32.3$ AOGM-A, $+16.8$ AOGM-D} \\
-\midrule
-\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\emph{Pooled (12 fold-seed cells): paired mean $+47.5$ AOGM, $-0.0022$ TRA; 95\% CI $[+32.1,+62.0]$ AOGM, $[-0.0036,-0.0011]$ TRA; range $[+2.4,+83.7]$ AOGM, $[-0.0072,-0.0001]$ TRA; decomposition mean $+32.0$ AOGM-A (association), $+15.5$ AOGM-D (detection)}} \\
 \bottomrule
 \end{tabular*}
 \caption{500-epoch rerun of the 6-fold leave-one-condition-out cross-validation on vanvliet: the masked baseline (CachedDistAttention, spatial cutoff) vs.\ DenseFlash (no cutoff); CachedDist. abbreviates CachedDistAttention; per-fold values at seeds $42$ and $43$, protocol in \cref{sec:training_config}. The table reports absolute paired differences (DenseFlash $-$ CachedDistAttention); relative changes are not used because \texttt{cib}'s $2$--$8$ AOGM baseline makes the ratio unstable. $\Delta$AOGM decomposes as $\Delta$AOGM-A (association: edge errors, the only association term under GT detections) plus $\Delta$AOGM-D (detection: node errors, here exclusively dropped detections at node weight $10$); the missed-division count ($\Delta$NS) is zero in every cell. The decomposition comes from an eval-only re-run of the same checkpoints under the unchanged eval protocol, whose TRA and AOGM reproduce the values above within rounding (collection: \texttt{results/cv\_rerun/cv500\_decomp/}). The $\pm$ in the mean rows is the across-condition spread, not measurement noise.}
