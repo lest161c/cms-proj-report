@@ -15,3 +15,11 @@
 main.pdf
 # Agent bookkeeping (local, uncommitted)
 /docs/agent-state/
+
+# Non-content artifacts (page previews, duplicate figures, helper scripts)
+pngs/
+resources/
+scripts/
+CRITICAL.md
+proposal.txt
+.vscode/
