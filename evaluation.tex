@@ -36,7 +36,7 @@ A decomposition benchmark separates kernel, mask, and dispatch costs (\cref{fig:
 These are isolated measurements; their end-to-end weight is measured, not extrapolated. Per-epoch wall time in the multi-seed K-sweep is flat across $K$ ($198$--$205$\,s/epoch configuration medians, three seeds; dense is the only offset at $212$--$216$\,s), within cluster node variance, and \cref{sec:eval_amdahl} explains why kernel-level differences cannot surface in it.
 
 \paragraph{Token reordering.}
-We tested token reordering, sorting tokens by spatial proximity following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}. On real vanvliet centroids ($2{,}202$; $L{=}12$, fp16) its effect on SparseGather was $0.992$--$1.023\times$ on the local A500 and $0.97$--$1.03\times$ on random coordinates, so the variant was discarded. Reordering was not applied to the mask-based variants.
+We tested token reordering, sorting tokens by spatial proximity following the point-cloud serialization of Point Transformer V3~\cite{wu2024point}. On real vanvliet centroids ($2{,}202$; $L{=}12$, fp16) its effect on SparseGather was $0.992$--$1.023\times$ on the local A500 and $0.97$--$1.03\times$ on random coordinates. On the H100, a sorted-token control on FlexAttention at $B{=}64$ reduced the analytic block-mask density from $1.0$ to $0.10$--$0.32$ but left steady-state time unchanged (sorted/unsorted ratios $0.997$--$1.000$). Reordering was not applied to SparseMask.
 
 \subsection{Full-Model Inference Scaling}
 \label{sec:eval_inference}
