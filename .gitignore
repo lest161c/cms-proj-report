@@ -12,7 +12,7 @@
 *.fdb_latexmk
 *.bcf
 *.run.xml
-main.pdf
+# main.pdf is tracked as the rendered report
 # Agent bookkeeping (local, uncommitted)
 /docs/agent-state/
 
