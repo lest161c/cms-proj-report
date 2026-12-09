@@ -1,0 +1,17 @@
+{
+  "figure": "15_amdahl_law",
+  "generator": "benchmark_attn/analysis/generate_amdahl_figure.py",
+  "sources": [
+    "benchmark_attn/results/full_bench_b64_h100_cache_on.csv",
+    "results/epoch_profile/trace_aggregation.json",
+    "report-shorten/evaluation.tex sec:eval_amdahl"
+  ],
+  "parameters": {
+    "attention_share_s": 0.098,
+    "sparsemask_part_speedup_k_k16": 2.3,
+    "sparsemask_part_speedup_k_k32": 2.17,
+    "measured_per_epoch_speedup": 1.029,
+    "predicted_e2e_at_s_0_098_k_2_30": 1.0586394182085979
+  },
+  "note": "SparseMask k values are B=64, N=512 per-layer forward ratios against CachedDistAttention. K=16 is the vanvliet-scale safe default; K=32 is the accuracy-first held-out optimum. Slower larger-K measurements are omitted."
+}
